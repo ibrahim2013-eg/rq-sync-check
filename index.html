@@ -388,7 +388,8 @@ body:has(#main.habmode) #hd b{font-size:13px}
 .habfix .hminor button.on{background:#5447a5;color:white}
 .habfix .hmajor button span{font-size:9px!important;margin-top:1px!important}
 #habpane .gbrow{min-height:36px!important;margin:1px 0 3px!important}
-#habpane .qhabit{background:linear-gradient(180deg,#052b14,#114a28);color:#e8e6e1;border-radius:20px;padding:10px 12px;margin:4px 0 8px;display:flex;align-items:center;gap:10px}
+#habpane .qhabit{background:linear-gradient(180deg,#052b14,#114a28);color:#e8e6e1;border-radius:20px;padding:10px 12px;margin:4px 0 8px} .qhabit-main{display:flex;align-items:center;gap:8px}
+#qhabit-times{display:flex;flex-wrap:wrap;align-items:end;gap:6px;margin-top:8px}#qhabit-times[hidden],#qhabit-edit[hidden]{display:none}#qhabit-times label{flex:1;font-size:12px}#qhabit-times input{display:block;width:100%;min-height:30px;border:0;border-radius:7px;font:inherit;margin-top:3px}#qhabit-times small{flex-basis:100%;color:#fdd2c6;font-size:12px}#qhabit-times small:empty{display:none}
 #habpane .qhabit-copy{flex:1;min-width:0}#habpane .qhabit-moon{font-size:28px;line-height:1}
 #habpane .qhabit-copy b{font-size:16px;color:#fff}#habpane .qhabit-copy small{display:block;color:#a9d6bb;font-size:11px;margin-top:1px}
 #habpane .qhabit button{border:0;border-radius:14px;padding:6px 12px;background:#4abe78;color:#04140a;font:800 13px system-ui;min-height:36px}
@@ -991,13 +992,23 @@ window.TABLAB={goals:'أهدافي'};
   window.__qanetNight=nightAt;
   window.__qanetLogged=function(d){return (load().recs||[]).some(function(r){return r.d===d;});};
   window.__qanetHabit=function(){
-    var N=nightAt(),label=!N.configured?'اضبط وقت العشاء والفجر':(N.inWindow?'وقت قيام الليل دلوقتي':'من بعد العشاء لحد قبل الفجر');
-    var saved=load(),logged=(saved.recs||[]).some(function(r){return r.d===N.date;});
-    return '<div id="qcard" class="qhabit" aria-label="قيام الليل · قانت"><div class="qhabit-moon">🌙</div><div class="qhabit-copy"><b>قيام الليل · قانت</b><small id="qhabit-state">'+label+(logged?' · متسجّل ✓':'')+'</small></div><button id="qopen" type="button">افتح</button></div>';
+    var N=nightAt(),label=N.configured?(N.inWindow?'وقت قيام الليل دلوقتي':'من بعد العشاء لحد قبل الفجر'):'قيام الليل من بعد العشاء لحد قبل الفجر. سجّل الوقتين هنا.',
+      done=window.__qanetLogged(N.date),cur=cfg();
+    var form='<div id="qhabit-times"'+(N.configured?' hidden':'')+'><label>العشاء<input id="qhabit-isha" type="time" value="'+(hhmm(cur.isha)===null?'':cur.isha)+'"></label><label>الفجر<input id="qhabit-fajr" type="time" value="'+(hhmm(cur.fajr)===null?'':cur.fajr)+'"></label><button id="qhabit-save" type="button">حفظ</button><small id="qhabit-error" role="alert"></small></div>';
+    return '<div id="qcard" class="qhabit" aria-label="قيام الليل · قانت"><div class="qhabit-main"><div class="qhabit-moon">🌙</div><div class="qhabit-copy"><b>قيام الليل · قانت</b><small id="qhabit-state">'+label+(done?' · متسجّل ✓':'')+'</small></div><button id="qopen" type="button">افتح</button><button id="qhabit-edit" type="button" aria-label="تغيير وقت العشاء والفجر"'+(N.configured?'':' hidden')+'>✏️</button></div>'+form+'</div>';
   };
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#qopen');if(b){e.preventDefault();open('home');}});
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#qopen,#qhabit-edit,#qhabit-save');if(!b)return;e.preventDefault();
+    if(b.id==='qopen'){open('home');return;}
+    var box=document.getElementById('qhabit-times'),ii=document.getElementById('qhabit-isha'),ff=document.getElementById('qhabit-fajr');
+    if(!box||!ii||!ff)return;
+    if(b.id==='qhabit-edit'){box.hidden=!box.hidden;if(!box.hidden)ii.focus();return;}
+    var i=hhmm(ii.value),f=hhmm(ff.value),er=document.getElementById('qhabit-error');
+    if(i===null||f===null||i<=f){if(er)er.textContent='اختار العشاء بالليل والفجر الصبح.';return;}
+    setCfg({isha:ii.value,fajr:ff.value});box.hidden=true;document.getElementById('qhabit-edit').hidden=false;updateNight();
+  });
   document.addEventListener('visibilitychange',updateNight);
-  function updateNight(){var e=document.getElementById('qhabit-state');if(!e||document.hidden)return;var n=nightAt(),done=(load().recs||[]).some(function(r){return r.d===n.date;});e.textContent=(!n.configured?'اضبط وقت العشاء والفجر':n.inWindow?'وقت قيام الليل دلوقتي':'من بعد العشاء لحد قبل الفجر')+(done?' · متسجّل ✓':'');}
+  function updateNight(){var e=document.getElementById('qhabit-state');if(!e||document.hidden)return;var n=nightAt(),done=(load().recs||[]).some(function(r){return r.d===n.date;});e.textContent=(!n.configured?'قيام الليل من بعد العشاء لحد قبل الفجر. سجّل الوقتين هنا.':n.inWindow?'وقت قيام الليل دلوقتي':'من بعد العشاء لحد قبل الفجر')+(done?' · متسجّل ✓':'');}
   setInterval(updateNight,60000);
 
 })();
