@@ -373,7 +373,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
 #hd>span{min-width:0;flex-wrap:wrap}
 #dt{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
-</head>
+<style>
+body:has(#main.habmode) #top{padding:4px 12px 0}
+body:has(#main.habmode) #hd{margin:0;min-height:32px}
+body:has(#main.habmode) #hd b{font-size:13px}
+#main.habmode{padding-top:2px}
+.habfix .vdbar{margin:0 0 3px;gap:4px;min-height:30px}
+.habfix .vdbar .vdd,.habfix .vdbar .vdn{min-height:30px;height:30px;padding:2px 5px;border-radius:9px;font-size:12px}
+.habfix .hminor,.habfix .hmajor{display:grid;gap:4px;margin:0 0 4px}
+.habfix .hminor{grid-template-columns:repeat(5,minmax(0,1fr))}
+.habfix .hmajor{grid-template-columns:repeat(3,minmax(0,1fr))}
+.habfix .hminor button,.habfix .hmajor button{min-width:0;min-height:33px;margin:0;padding:3px 2px!important;font-size:11px!important;line-height:1.12!important;border-radius:9px!important;box-shadow:none!important;white-space:normal}
+.habfix .hminor button{background:#fff;color:#4c4470}
+.habfix .hminor button.on{background:#5447a5;color:white}
+.habfix .hmajor button span{font-size:9px!important;margin-top:1px!important}
+#habpane .gbrow{min-height:36px!important;margin:1px 0 3px!important}
+#habpane .qhabit{background:linear-gradient(180deg,#052b14,#114a28);color:#e8e6e1;border-radius:20px;padding:10px 12px;margin:4px 0 8px;display:flex;align-items:center;gap:10px}
+#habpane .qhabit-copy{flex:1;min-width:0}#habpane .qhabit-moon{font-size:28px;line-height:1}
+#habpane .qhabit-copy b{font-size:16px;color:#fff}#habpane .qhabit-copy small{display:block;color:#a9d6bb;font-size:11px;margin-top:1px}
+#habpane .qhabit button{border:0;border-radius:14px;padding:6px 12px;background:#4abe78;color:#04140a;font:800 13px system-ui;min-height:36px}
+</style></head>
 <body>
 <div id="lockov"><div class="lt" id="lk-t">🔒 رايق</div><div class="ls" id="lk-s">ارسم النمط</div><div id="lk-pad"></div><div id="lk-rec" style="display:none"><input id="lk-ri" inputmode="numeric" maxlength="6" placeholder="كود الاسترجاع"><br><button class="lf" id="lk-rok">تأكيد</button><div id="lk-wt" class="ls" style="margin-top:8px"></div></div><button class="lf" id="lk-fg">نسيت النمط؟</button></div>
 <script>try{var _l=JSON.parse(localStorage.getItem('brain.lock')||'null');if(_l&&_l.on)document.documentElement.classList.add('lk')}catch(e){}</script>
@@ -833,7 +852,7 @@ window.TABLAB={goals:'أهدافي'};
       h+='<div class="qbar"><button class="on">الرئيسية</button><button id="qadd">+ سجل</button><button id="qlog">السجل</button><button id="qcalc">الحاسبة</button></div>';
     }else if(view==='add'){
       h+='<div class="qc"><b style="font-size:16px">إضافة سجل</b><div class="hint">اكتب من فين لفين، أو ضيف سور كاملة. الحالة بتتحسب لوحدها من عدد الآيات.</div>';
-      h+='<label>التاريخ</label><input type="date" id="qd" value="'+today()+'"><div class="hint" id="qdl" style="margin-top:4px">'+arDate(today())+'</div>';
+      var nt=nightAt(), nightDate=nt.configured&&nt.inWindow?nt.date:today();h+='<label>تاريخ الليلة</label><input type="date" id="qd" value="'+nightDate+'"><div class="hint" id="qdl" style="margin-top:4px">'+arDate(nightDate)+'</div>';
       h+='<div class="two"><div><label>من سورة</label><select id="qs1"></select></div><div><label>من الآية</label><input type="number" id="qa1" min="1" value="1"></div></div>'
         +'<div class="two" style="margin-top:8px"><div><label>لحد سورة</label><select id="qs2"></select></div><div><label>إلى الآية</label><input type="number" id="qa2" min="1" value="1"></div></div>';
       h+='<label>سور كاملة (اختياري)</label><select id="qfull"></select><div class="chips" id="qfch"></div>';
@@ -844,7 +863,7 @@ window.TABLAB={goals:'أهدافي'};
     }else if(view==='calc'){
       var T=thirdStart();
       h+='<div class="qc"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">🌙</div><div style="flex:1"><div class="lab" style="margin:0">بداية الثلث الأخير</div><div class="hint" style="margin:2px 0 0">خطط لتلاوتك الليلة</div></div><div style="font-size:26px;font-weight:800">'+T.txt+'</div></div></div>';
-      h+='<div class="qc" style="margin-top:10px"><div class="lab">مواقيتك (تقدر تعدلها)</div><div class="two"><div><label>المغرب</label><input type="time" id="cm" value="'+T.mgh+'"></div><div><label>الفجر</label><input type="time" id="cf" value="'+T.fjr+'"></div></div></div>';
+      h+='<div class="qc" style="margin-top:10px"><div class="lab">مواقيتك (تقدر تعدلها)</div><div class="two"><div><label>المغرب</label><input type="time" id="cm" value="'+T.mgh+'"></div><div><label>الفجر</label><input type="time" id="cf" value="'+(nightAt().fajr||'')+'"></div></div><div style="margin-top:8px"><label>العشاء (بداية وقت قيام الليل)</label><input type="time" id="ci" value="'+(nightAt().isha||'')+'"></div><div class="hint">اضبط العشاء والفجر حسب مواقيت مكانك. المغرب هنا لحساب الثلث الأخير، مش لبداية العادة.</div></div>';
       h+='<div class="qc" style="margin-top:10px"><div class="lab">الآيات المستهدفة</div><div class="qbar" style="margin:6px 0 0">'
         +'<button data-seg="10" class="'+(calcTarget===10?'on':'')+'">١٠</button>'
         +'<button data-seg="100" class="'+(calcTarget===100?'on':'')+'">١٠٠</button>'
@@ -914,7 +933,7 @@ window.TABLAB={goals:'أهدافي'};
     var w=ov.querySelector('#qw');
     var d=load();
     d.recs.push({id:'q'+Date.now(),d:q('#qd')||today(),segs:[[a,a1,b,a2]],full:fullSel.slice(),witr:(w&&w.checked)?1:0});
-    save(d);fullSel=[];view='home';
+    save(d);updateNight();fullSel=[];view='home';
     try{render()}catch(e){
       var L=recLine(d.recs[d.recs.length-1]);
       ov.innerHTML='<div class="qtop"><b>🌙 قيام الليل</b><button class="qx" id="qcl">اقفل</button></div>'
@@ -952,26 +971,35 @@ window.TABLAB={goals:'أهدافي'};
     cs.innerHTML=opt;cs.value=1;
     cs.onchange=calcOut;
     var ca=ov.querySelector('#ca');if(ca)ca.oninput=calcOut;
-    var cm=ov.querySelector('#cm'),cf=ov.querySelector('#cf');
+    var cm=ov.querySelector('#cm'),cf=ov.querySelector('#cf'),ci=ov.querySelector('#ci');
     if(cm)cm.onchange=function(){setCfg({maghrib:this.value});render()};
-    if(cf)cf.onchange=function(){setCfg({fajr:this.value});render()};
+    if(cf)cf.onchange=function(){setCfg({fajr:this.value});updateNight();render()};
+    if(ci)ci.onchange=function(){setCfg({isha:this.value});updateNight();};
     calcOut();
   }
-  function mountCard(){
-    var nv=document.querySelector('#nav button.on');
-    if(!nv||nv.getAttribute('data-t')!=='hab')return;
-    var m=document.getElementById('main');
-    if(!m||document.getElementById('qcard'))return;
-    var c=document.createElement('div');
-    c.id='qcard';
-    c.style.cssText='background:linear-gradient(180deg,#052b14,#114a28);border-radius:20px;padding:16px;margin:0 0 12px;color:#e8e6e1;display:flex;align-items:center;gap:12px';
-    c.innerHTML='<div style="font-size:30px">🌙</div><div style="flex:1"><div style="font-weight:800;font-size:17px;color:#fff">قيام الليل · قانت</div><div style="color:#a9d6bb;font-size:13px;margin-top:2px">سجّل قراءتك، وشوف مرتبتك</div></div><button id="qopen" style="border:0;border-radius:14px;padding:10px 14px;font:800 14px system-ui;background:#4abe78;color:#04140a">افتح</button>';
-    m.insertBefore(c,m.firstChild);
-    var b=document.getElementById('qopen');if(b)b.onclick=function(){open('home')};
-    window.__qanetOpen=function(){try{open('home')}catch(e){}};
+  function hhmm(v){
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v||''))return null;
+    return Number(v.slice(0,2))*60+Number(v.slice(3));
   }
-  try{new MutationObserver(function(){mountCard()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-  setTimeout(mountCard,1500);
+  function nightAt(now){
+    now=now||new Date();var c=cfg(),i=hhmm(c.isha),f=hhmm(c.fajr),n=now.getHours()*60+now.getMinutes();
+    var day=new Date(now.getTime());if(f!==null&&n<f){day.setDate(day.getDate()-1);}
+    var civil=function(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2);};
+    var configured=i!==null&&f!==null&&i>f;
+    return {configured:configured,inWindow:configured&&(n>=i||n<f),date:civil(day),isha:c.isha||'',fajr:c.fajr||''};
+  }
+  window.__qanetNight=nightAt;
+  window.__qanetLogged=function(d){return (load().recs||[]).some(function(r){return r.d===d;});};
+  window.__qanetHabit=function(){
+    var N=nightAt(),label=!N.configured?'اضبط وقت العشاء والفجر':(N.inWindow?'وقت قيام الليل دلوقتي':'من بعد العشاء لحد قبل الفجر');
+    var saved=load(),logged=(saved.recs||[]).some(function(r){return r.d===N.date;});
+    return '<div id="qcard" class="qhabit" aria-label="قيام الليل · قانت"><div class="qhabit-moon">🌙</div><div class="qhabit-copy"><b>قيام الليل · قانت</b><small id="qhabit-state">'+label+(logged?' · متسجّل ✓':'')+'</small></div><button id="qopen" type="button">افتح</button></div>';
+  };
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#qopen');if(b){e.preventDefault();open('home');}});
+  document.addEventListener('visibilitychange',updateNight);
+  function updateNight(){var e=document.getElementById('qhabit-state');if(!e||document.hidden)return;var n=nightAt(),done=(load().recs||[]).some(function(r){return r.d===n.date;});e.textContent=(!n.configured?'اضبط وقت العشاء والفجر':n.inWindow?'وقت قيام الليل دلوقتي':'من بعد العشاء لحد قبل الفجر')+(done?' · متسجّل ✓':'');}
+  setInterval(updateNight,60000);
+
 })();
 
 </script>
@@ -2388,8 +2416,9 @@ function vGrid(){
   h+='<div class="tbar"><i style="width:'+pct+'%;background:#4CC38A"></i></div>';
   h+='<div class="gtbl"><div class="ghead"><span class="gn">البند</span><span class="gi0"></span><span class="gh">خلصته</span><span class="gh">لأ</span><span class="gh">بعدين</span></div>';
   for(i=0;i<SLOTS.length;i++){
-    s=SLOTS[i][0];a=slotItems(s).slice();if(!a.length)continue;var _fd=-1,_nu=0;
-    h+='<div class="gslot">'+slotName(s)+(s===cs?'<b>الآن</b>':'')+'</div>';
+    s=SLOTS[i][0];a=slotItems(s).filter(function(id){return id!=='qiyam';});if(!a.length&&s!=='night')continue;var _fd=-1,_nu=0;
+    h+='<div class="gslot">'+slotName(s)+(s===cs&&s!=='night'?'<b>الآن</b>':'')+'</div>';
+    if(s==='night'&&window.__qanetHabit)h+=window.__qanetHabit();
     for(j=0;j<a.length;j++){
       var id=a[j],v=tget(id),dn=itemDone(id),lt=(v===-1),l=LAB[id]||['•',id],ex='';
       if(isCounter(id)&&v>0&&!dn)ex='<em>(عملت '+ar(v)+')</em>';
@@ -2679,6 +2708,7 @@ function cntEdit(id){
 function isCounter(id){return CNTIDS.indexOf(id)>=0}
 function isTier(id){return !!TIERDEF[id]}
 function itemDone(id){
+  if(id==='qiyam'&&window.__qanetNight&&window.__qanetLogged){var n=window.__qanetNight();if(window.__qanetLogged(!VD&&n.inWindow?n.date:vkey()))return true;}
   var v=tget(id);
   if(id.indexOf('p_')===0)return v===1||v===2;
   if(isCounter(id))return v>=ctgt(id);
@@ -2760,7 +2790,7 @@ var CHR='all',MON=['يناير','فبراير','مارس','أبريل','مايو
 function hbBar(h){if(REP||DTSW)return h;return '<button class="hback" data-hb="hab">‹ العادات اليومية</button>'+h}
 function dkey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function tgd(ds,f){var r=T[ds+'|'+f];return r?(Number(r.v)||0):0}
-function doneD(ds,id){var v=tgd(ds,id);if(id.indexOf('p_')===0)return v===1||v===2;if(isCounter(id))return v>=ctgt(id);if(isTier(id))return v>0;return v===1}
+function doneD(ds,id){if(id==='qiyam'&&window.__qanetLogged&&window.__qanetLogged(ds))return true;var v=tgd(ds,id);if(id.indexOf('p_')===0)return v===1||v===2;if(isCounter(id))return v>=ctgt(id);if(isTier(id))return v>0;return v===1}
 function goodIdsFor(ds){var d=new Date(ds+'T12:00:00'),t=(DTM[ds]&&DTN[DTM[ds]])?DTM[ds]:DTW[d.getDay()],o=ITEMS[t]||{},a=[],s;for(s in o)o[s].forEach(function(x){a.push(x)});return a}
 function dayStat(ds){
   var ids=goodIdsFor(ds),done=0,no=0,i;
@@ -5917,12 +5947,14 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
   function strip(h) { return String(h || '').replace(/^\s*<button class="hback"[\s\S]*?<\/button>/, ''); }
 
   function topChips() {
-    var h = dbarH();
-    if (EV) h = h.replace('class="vdb ev"', 'class="vdb ev on"');
-    h += nowBarH();
-    if (SUM) h = h.replace('background:#FFF1BF;color:#7C4A03', 'background:#E8A93B;color:#2B2A3A');
-    if (NOWIN) h = h.replace('background:#FFE0D1;color:#8A3B12', 'background:#E8734A;color:#fff');
-    return h;
+    var date=dbarH().split('<div class="vdbar2">')[0];
+    return date+'<div class="hminor" role="group" aria-label="اليوم والمتابعة">'
+      +'<button class="vdb'+(VD?'':' on')+'" data-vd="0">النهاردة</button>'
+      +'<button class="vdb'+(VD===1?' on':'')+'" data-vd="1">امس</button>'
+      +'<button class="vdb ev'+(EV?' on':'')+'" data-ev="1">تقييم العادات</button>'
+      +'<button class="vdb'+(SUM?' on':'')+'" data-sum="1">خلاصة يومك</button>'
+      +'<button class="vdb'+(NOWIN?' on':'')+'" data-nowin="1">دلوقتي</button></div>';
+
   }
 
   function tabs() {
@@ -5936,7 +5968,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
       return '<button type="button" data-hb="' + k + '" style="flex:1 1 0;min-width:0;border:0;border-radius:16px;padding:9px 5px;font:inherit;font-weight:800;font-size:14.5px;line-height:1.2;box-shadow:' + (on ? '0 2px 8px #0002' : 'none') + ';background:' + (on ? fg : bg) + ';color:' + (on ? '#fff' : fg) + '">' + em + ' ' + lbl
         + '<span style="display:block;font-size:11px;font-weight:600;opacity:.92;margin-top:2px">' + sub + '</span></button>';
     }
-    return '<div style="display:flex;gap:7px;margin:0 0 4px">'
+    return '<div class="hmajor" role="group" aria-label="أقسام العادات">'
       + chip('track', '✅', 'عادات حلوة', 'خلصت ' + ar(dn) + ' من ' + ar(ids.length), '#D8F1DF', '#1F5E3C')
       + chip('bad', '🌿', 'بتجنبها', 'تجنبت ' + ar(a) + ' من ' + ar(NEG.length), '#DDEBFF', '#1E4E8C')
       + chip('chart', '📈', 'مخطط زمني', 'تقدمك', '#E7E1FF', '#4B3F9E')
@@ -5957,7 +5989,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     if (EV) return strip(vEval());
     if (REP) return strip(vRep());
     if (DTSW) return '<div class="dtbar"></div>' + daySwitchH();
-    return strip(vGrid()) + '<div class="dfoot">الفضل مكتوب من القرآن والسنة الصحيحة بس. لو حديث مش متأكد منه، مش موجود هنا.</div>';
+    return (VD?vdNote(true):'') + strip(vGrid()) + '<div class="dfoot">الفضل مكتوب من القرآن والسنة الصحيحة بس. لو حديث مش متأكد منه، مش موجود هنا.</div>';
   }
 
   function paneKey() { return [tab, EV ? 1 : 0, SUM ? 1 : 0, NOWIN ? 1 : 0, REP ? 1 : 0, DTSW ? 1 : 0, VD].join('|'); }
@@ -6004,7 +6036,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
 
   var st = document.createElement('style');
   st.textContent = '#main.habmode{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0!important}'
-    + '#main.habmode>.habfix{flex:0 0 auto;background:#F3F0FA;padding:2px 0 6px;box-shadow:0 6px 10px -8px #0003;position:relative;z-index:2}'
+    + '#main.habmode>.habfix{flex:0 0 auto;background:#F3F0FA;padding:0 0 4px;box-shadow:0 6px 10px -8px #0003;position:relative;z-index:2}'
     + '#main.habmode>#habpane{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--navh,84px) + 16px)}'
     + '#habpane .gbrow{height:auto!important;min-height:46px;overflow:visible!important;background:#fff;border-radius:12px;padding:4px 8px;margin:2px 0 6px;box-shadow:0 1px 4px rgba(80,70,140,.08)}';
   document.head.appendChild(st);
