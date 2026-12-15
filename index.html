@@ -2176,6 +2176,59 @@ function _dhkBlock(id){
   var t=(typeof DHK!=='undefined'&&DHK[id])?DHK[id]:'';
   return t?'<div id="cnt-dhk" style="flex:0 1 auto;max-height:38%;overflow:auto;background:#fff;border-radius:18px;padding:12px 14px;margin:10px 0 0;font-size:19px;line-height:2;color:#1F1B33;text-align:right;direction:rtl">'+t+'</div>':'';
 }
+
+function _rayeqTopOverlay(){
+  var out=[],all=document.body.getElementsByTagName('*');
+  for(var i=0;i<all.length;i++){
+    var e=all[i];if(e===document.body||e.id==='lockov')continue;
+    var cs;try{cs=getComputedStyle(e)}catch(x){continue}
+    if(cs.position!=='fixed')continue;
+    if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0)continue;
+    var r=e.getBoundingClientRect();
+    if(r.width<innerWidth*0.6||r.height<innerHeight*0.35)continue;
+    if(r.bottom<=0||r.top>=innerHeight)continue;
+    out.push({e:e,z:parseInt(cs.zIndex,10)||0,i:i});
+  }
+  out.sort(function(a,b){return (a.z-b.z)||(a.i-b.i)});
+  return out.length?out[out.length-1].e:null;
+}
+function _rayeqCloseOverlay(e){
+  var b=e.querySelector('[id$="-x"],[data-close],.qx,.close,.ov-x');
+  if(b){try{b.click();return}catch(x){}}
+  if(e.classList&&e.classList.contains('on')){e.classList.remove('on');var c1=getComputedStyle(e);if(c1.display==='none')return}
+  try{e.click()}catch(x){}
+  var c2=getComputedStyle(e);
+  if(c2.display!=='none'&&c2.visibility!=='hidden'&&parseFloat(c2.opacity)!==0){
+    if(e.classList&&e.classList.contains('on'))e.classList.remove('on');else e.style.display='none';
+  }
+}
+function _rayeqStateCloser(){
+  try{
+    if(typeof HAB!=='undefined'&&HAB)return function(){HAB=null;try{render()}catch(e){}};
+    if(typeof SUM!=='undefined'&&SUM)return function(){SUM=false;try{render()}catch(e){}};
+    if(typeof EV!=='undefined'&&EV)return function(){EV=0;try{render()}catch(e){}};
+    if(typeof REP!=='undefined'&&REP)return function(){REP=false;try{render()}catch(e){}};
+    if(typeof ALLOpen!=='undefined'&&ALLOpen)return function(){ALLOpen=false;try{render()}catch(e){}};
+    if(typeof DTSW!=='undefined'&&DTSW)return function(){DTSW=0;try{render()}catch(e){}};
+    if(typeof wsub!=='undefined'&&wsub)return function(){wsub=null;try{render()}catch(e){}};
+    if(typeof sub!=='undefined'&&sub)return function(){sub=null;try{render()}catch(e){}};
+  }catch(e){}
+  return null;
+}
+window.__rayeqBack=function(){
+  try{
+    var c=document.getElementById('cntov');
+    if(c&&getComputedStyle(c).display!=='none'){var b=document.getElementById('cnt-x');if(b)b.click();else{c.style.display='none';try{render()}catch(x){}}return true}
+    var q=document.getElementById('qn');
+    if(q&&(q.classList.contains('on')||getComputedStyle(q).display!=='none')){q.classList.remove('on');return true}
+    var el=_rayeqTopOverlay();
+    if(el){_rayeqCloseOverlay(el);try{render()}catch(x){}return true}
+    var f=_rayeqStateCloser();
+    if(f){f();return true}
+    if(typeof topLayer==='function'){var g=topLayer();if(g){try{g()}catch(x){}return true}}
+  }catch(x){}
+  return false;
+};
 function cntOpen(id){
   var L2=(typeof LAB!=='undefined'&&LAB[id])?LAB[id]:['🌟',id],ic=L2[0],nm=L2[1],v=Math.max(0,tget(id)),tg=ctgt(id);
   var o=document.getElementById('cntov');
@@ -2380,7 +2433,7 @@ function lkSetup(keepRec){
   });
 }
 function gset(id,v){
-  if(v===1&&(id==='qiyam'||id==='salawat')){if(tget(id)<=0)tset(id,1);return;}
+  if(v===1&&id==='qiyam'){if(tget(id)<=0)tset(id,1);return;}
   if(v===1){if(hopts(id)){hPick(id);return}
   if(isCounter(id))tset(id,100);else if(isTier(id))tset(id,TIERDEF[id]);else tset(id,1)}
   else if(v===-1){tset(id,-1)}
@@ -2638,7 +2691,7 @@ var ITEMS={"free": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_f
 var ITEMS0=JSON.parse(JSON.stringify(ITEMS));
 var LAB={"ruq2_fatiha":["📖","الفاتحة ١٠٠ مرة (نية الشفاء)"],"ruq2_kursi":["🛡️","آية الكرسي ١٠٠ مرة"],"ruq2_shifa":["💚","آيات الشفاء"],"ruq2_asar":["🔥","فأصابها إعصار فيه نار فاحترقت ×٧"],"ruq2_jinn":["📜","سورة الجن"],"ruq2_takwir":["📜","سورة التكوير"],"ruq2_ikhlas":["📖","الإخلاص ١٠٠ مرة"],"ruq2_falaq":["📖","الفلق ١٠٠ مرة"],"ruq2_nas":["📖","الناس ١٠٠ مرة"],"ruq_fatiha":["📖","الفاتحة ١٠٠ مرة (نية الشفاء)"],"ruq_kursi":["🛡️","آية الكرسي ١٠٠ مرة"],"ruq_shifa":["💚","آيات الشفاء"],"ruq_asar":["🔥","فأصابها إعصار فيه نار فاحترقت ×٧"],"ruq_jinn":["📜","سورة الجن"],"ruq_takwir":["📜","سورة التكوير"],"ruq_ikhlas":["📖","الإخلاص ١٠٠ مرة"],"ruq_falaq":["📖","الفلق ١٠٠ مرة"],"ruq_nas":["📖","الناس ١٠٠ مرة"],"p_fajr":["🕌","الفجر في وقتها"],"p_dhuhr":["🕌","الظهر في وقتها"],"p_asr":["🕌","العصر في وقتها"],"p_maghrib":["🕌","المغرب في وقتها"],"p_isha":["🕌","العشاء في وقتها"],"raw_fajr2":["🌙","سنة الفجر"],"raw_dhuhr4":["🌙","٤ قبل الظهر"],"raw_dhuhr2":["🌙","ركعتين بعد الظهر"],"raw_maghrib2":["🌙","ركعتين بعد المغرب"],"raw_isha2":["🌙","ركعتين بعد العشاء"],"shaf":["🌙","الشفع"],"witr":["🌙","الوتر"],"qiyam":["🌙","قيام الليل"],"baqarah":["📖","سورة البقرة"],"verses":["🔢","آيات النهاردة"],"qaf":["📜","سورة ق"],"istighfar":["🌿","استغفار"],"salawat":["💛","الصلاة على النبي والصيغة الإبراهيمية"],"tahlil":["🌟","تاج الذكر"],"gym":["🏋️","الجيم"],"german":["🇩🇪","ألماني ١٠ دقايق"],"qaf_fajr":["📜","سورة ق بعد الفجر"],"qaf_dhuhr":["📜","سورة ق بعد الظهر"],"qaf_asr":["📜","سورة ق بعد العصر"],"qaf_maghrib":["📜","سورة ق بعد المغرب"],"qaf_isha":["📜","سورة ق بعد العشاء"],"duha_pr":["☀️","صلاة الضحى"],"kursi_fajr":["📖","آية الكرسي بعد الفجر"],"tasb_fajr":["🌟","التسبيح بعد الفجر"],"kursi_dhuhr":["📖","آية الكرسي بعد الظهر"],"tasb_dhuhr":["🌟","التسبيح بعد الظهر"],"kursi_asr":["📖","آية الكرسي بعد العصر"],"tasb_asr":["🌟","التسبيح بعد العصر"],"kursi_maghrib":["📖","آية الكرسي بعد المغرب"],"tasb_maghrib":["🌟","التسبيح بعد المغرب"],"kursi_isha":["📖","آية الكرسي بعد العشاء"],"tasb_isha":["🌟","التسبيح بعد العشاء"],"hifz":["🛡️","أذكار الحماية قبل الجيم"]};
 var LAB0=JSON.parse(JSON.stringify(LAB));
-var CNTIDS=["istighfar", "tahlil", "ruq_fatiha", "ruq_kursi", "ruq_ikhlas", "ruq_falaq", "ruq_nas", "ruq_asar", "ruq2_fatiha", "ruq2_kursi", "ruq2_ikhlas", "ruq2_falaq", "ruq2_nas", "ruq2_asar"];
+var CNTIDS=["istighfar", "salawat", "tahlil", "ruq_fatiha", "ruq_kursi", "ruq_ikhlas", "ruq_falaq", "ruq_nas", "ruq_asar", "ruq2_fatiha", "ruq2_kursi", "ruq2_ikhlas", "ruq2_falaq", "ruq2_nas", "ruq2_asar"];
 var TIERDEF={"german": 10, "verses": 10, "gym": 1, "duha_pr": 2};
 var DTOVER=null;
 try{DTOVER=JSON.parse(localStorage.getItem('brain.dt')||'null')}catch(e){DTOVER=null}
@@ -2685,14 +2738,14 @@ function cntEdit(id){
 function isCounter(id){return CNTIDS.indexOf(id)>=0}
 function isTier(id){return !!TIERDEF[id]}
 function itemDone(id){
-  var v=tget(id);if(id==='qiyam'||id==='salawat')return v>0;
+  var v=tget(id);if(id==='qiyam')return v>0;
   if(id.indexOf('p_')===0)return v===1||v===2;
   if(isCounter(id))return v>=ctgt(id);
   if(isTier(id))return v>0;
   return v===1;
 }
 function toggleItem(id){
-  var v=tget(id);if(id==='qiyam'||id==='salawat'){tset(id,v>0?0:1);return;}
+  var v=tget(id);if(id==='qiyam'){tset(id,v>0?0:1);return;}
   if(id.indexOf('p_')===0){tset(id,v===1||v===2?0:1);return}
   if(isCounter(id)){tset(id,v>=ctgt(id)?0:v+ctgt(id));return}
   if(isTier(id)){tset(id,v>0?0:TIERDEF[id]);return}
@@ -2766,7 +2819,7 @@ var CHR='all',MON=['يناير','فبراير','مارس','أبريل','مايو
 function hbBar(h){if(REP||DTSW)return h;return '<button class="hback" data-hb="hab">‹ العادات اليومية</button>'+h}
 function dkey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function tgd(ds,f){var r=T[ds+'|'+f];return r?(Number(r.v)||0):0}
-function doneD(ds,id){var v=tgd(ds,id);if(id==='qiyam'||id==='salawat')return v>0;if(id.indexOf('p_')===0)return v===1||v===2;if(isCounter(id))return v>=ctgt(id);if(isTier(id))return v>0;return v===1}
+function doneD(ds,id){var v=tgd(ds,id);if(id==='qiyam')return v>0;if(id.indexOf('p_')===0)return v===1||v===2;if(isCounter(id))return v>=ctgt(id);if(isTier(id))return v>0;return v===1}
 function goodIdsFor(ds){var d=new Date(ds+'T12:00:00'),t=(DTM[ds]&&DTN[DTM[ds]])?DTM[ds]:DTW[d.getDay()],o=ITEMS[t]||{},a=[],s;for(s in o)o[s].forEach(function(x){a.push(x)});return a}
 function dayStat(ds){
   var ids=goodIdsFor(ds),done=0,no=0,i;
