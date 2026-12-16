@@ -3573,7 +3573,8 @@ function navSave(){var o=T['cfg|nav']||{id:'cfg|nav'};o.v=1;o.x=JSON.stringify(n
     if(!mv&&!cx){gsw=1;setTimeout(function(){gsw=0},350);navApply();try{if(b.onclick)b.onclick.call(b);else b.click()}catch(x){}return}
     gsw=1;setTimeout(function(){gsw=0},400);
     var ord=[].map.call(document.querySelectorAll('.hmg button'),function(x){return x.getAttribute('data-hgo')}).filter(function(k){return NAVDEF.indexOf(k)>-1});
-    if(ord.length===NAVDEF.length&&ord.join()!==navWant().join()){var o=T['cfg|nav']||{id:'cfg|nav'};o.v=1;o.x=JSON.stringify(ord);o.u=Date.now();T['cfg|nav']=o;Tpend['cfg|nav']=1;tpersist();tsync();toast('اتحفظ الترتيب ✓')}
+    navWant().forEach(function(k){if(ord.indexOf(k)<0)ord.push(k)});
+    if(ord.join()!==navWant().join()){var o=T['cfg|nav']||{id:'cfg|nav'};o.v=1;o.x=JSON.stringify(ord);o.u=Date.now();T['cfg|nav']=o;Tpend['cfg|nav']=1;tpersist();tsync();toast('اتحفظ الترتيب ✓')}
     navApply();render()}
   document.addEventListener('pointerup',function(){gend(0)});document.addEventListener('pointercancel',function(){gend(1)});
 })();
@@ -6810,7 +6811,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-16 15:55';
+  var BUILD = '2026-12-16 16:00';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -6899,6 +6900,46 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     } catch (e) {}
     return out;
   };
+})();
+</script>
+
+<script>
+/* ===== ترتيب تايلات الرئيسية بيثبت =====
+   الضغطة الطويلة والسحب كانوا بيعملوا الترتيب في الشاشة، بس الرئيسية كانت بترجع
+   ترسم التايلات بترتيبها الأصلي كل مرة، فكان بيرجع مكانه. هنا بنعيد ترتيب تايلات
+   الرئيسية على الترتيب المحفوظ بعد كل رسم، وأول ما التطبيق يفتح. */
+(function () {
+  if (window.__RYQ_HORD) return; window.__RYQ_HORD = 1;
+
+  function want() {
+    try { if (typeof navWant === 'function') return navWant() || []; } catch (e) {}
+    return [];
+  }
+
+  function applyHome() {
+    try {
+      var g = document.querySelector('.hmg');
+      if (!g) return;
+      var w = want(), i, b;
+      if (!w.length) return;
+      for (i = 0; i < w.length; i++) {
+        b = g.querySelector('[data-hgo="' + w[i] + '"]');
+        if (b) g.appendChild(b);
+      }
+    } catch (e) {}
+  }
+  window.__applyHomeOrder = applyHome;
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      try { if (tab === 'home') applyHome(); } catch (e) {}
+      return out;
+    };
+  }
+  setTimeout(applyHome, 600);
+  setTimeout(applyHome, 2500);
 })();
 </script>
 
