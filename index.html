@@ -6319,6 +6319,296 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </script>
 
 <script>
+/* ===== تاب «طعام» جوه المصروفات =====
+   بنود الأكل اللي بيشتريها على طول (زي رز بلبن)، كل بند باسمه.
+   مفيش أي سعر افتراضي: البند بيتسجل بالسعر اللي اختاره هو بنفسه من قبل،
+   أو بسعر بيكتبه بنفسه، وأي سعر جديد بيدخل في اختياراته لوحده. */
+(function () {
+  if (window.__RYQ_FOOD) return; window.__RYQ_FOOD = 1;
+
+  var K = 'cfg|wk|food';
+  var OPEN = '';
+
+  function store() {
+    var o = null;
+    try { o = wGet(K, null); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object') o = {};
+    if (!o.items) o.items = [];
+    return o;
+  }
+  function save(o) { wPut(K, o); }
+  function money(n) { try { return wF(n); } catch (e) { return String(n); } }
+
+  /* الأسعار اللي دفعها هو: المحفوظة على البند + اللي اتسجل فعلاً في المصروفات */
+  function prices(it) {
+    var out = [], seen = {}, ym, k, i, arr, e;
+    function add(v) {
+      v = r2(Number(v) || 0);
+      if (!v || v <= 0) return;
+      var key = String(v);
+      if (seen[key]) return;
+      seen[key] = 1; out.push(v);
+    }
+    (it.vals || []).forEach(add);
+    try { ym = wMon(); } catch (x) { ym = null; }
+    if (ym) {
+      for (k = 0; k < 4; k++) {
+        arr = wExp(wMShift(ym, -k)) || [];
+        for (i = arr.length - 1; i >= 0; i--) {
+          e = arr[i];
+          if (e && e.c === 'fd' && e.n === it.n) add(e.a);
+        }
+      }
+    }
+    return out.slice(0, 8);
+  }
+
+  function todayLine() {
+    var d, ym, arr, out = [];
+    try { d = wToday(); } catch (e) { return ''; }
+    ym = d.slice(0, 7);
+    arr = wExp(ym) || [];
+    arr.forEach(function (e) {
+      if (e && e.c === 'fd' && e.d === d && e.n) out.push(esc(e.n) + ' ' + (e.a == null ? '؟' : money(e.a) + ' ج'));
+    });
+    if (!out.length) return '';
+    return '<div style="background:#EAF7EE;border:1px solid #BFE3CB;border-radius:16px;padding:11px 13px;margin:0 0 12px;font-size:15px;color:#1F5E3C;font-weight:700">'
+      + 'النهاردة سجّلت: ' + out.join(' · ') + '</div>';
+  }
+
+  function tabs(active) {
+    var on = 'background:#6C5CE7;color:#fff', off = 'background:#EFEBFC;color:#4B3F9E';
+    var base = 'flex:1 1 0;border:0;border-radius:16px;padding:14px 8px;font:inherit;font-weight:800;font-size:16.5px';
+    return '<div style="display:flex;gap:10px;margin:0 0 12px">'
+      + '<button type="button" data-wk="go:exp" style="' + base + ';' + (active === 'exp' ? on : off) + '">🧾 المصروفات</button>'
+      + '<button type="button" data-wk="go:food" style="' + base + ';' + (active === 'food' ? on : off) + '">🍚 طعام</button>'
+      + '</div>';
+  }
+
+  function row(it) {
+    var open = OPEN === it.id;
+    return '<button type="button" data-fd="' + esc(it.id) + '" style="width:100%;box-sizing:border-box;border:0;border-radius:18px;background:'
+      + (open ? '#E7F3D9' : '#fff') + ';padding:17px 15px;margin:0 0 10px;font:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 1px 6px #0001;text-align:right">'
+      + '<span style="font-size:19px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(it.n) + '</span>'
+      + '<span style="flex:0 0 auto;font-size:14.5px;font-weight:700;color:' + (open ? '#1F5E3C' : '#6E68A8') + '">' + (open ? 'اختر السعر ▲' : 'بكام؟') + '</span></button>';
+  }
+
+  function panel(it) {
+    var ps = prices(it), h = '';
+    h += '<div id="fdpanel" style="background:#fff;border-radius:18px;padding:14px;margin:-4px 0 14px;box-shadow:0 2px 10px #0002">';
+    h += '<div style="font-size:17px;font-weight:800;color:#2B2A3A">' + esc(it.n) + '</div>';
+    h += '<div style="font-size:14px;color:#6B6880;margin:2px 0 10px">بكام جبته المرة دي؟</div>';
+    if (ps.length) {
+      h += '<div style="font-size:13px;color:#6B6880;margin:0 0 8px">الأسعار اللي دفعتها قبل كده — دوسة واحدة وبيتسجل</div>';
+      h += '<div style="display:flex;flex-wrap:wrap;gap:10px">';
+      ps.forEach(function (v) {
+        h += '<button type="button" data-fdpay="' + v + '" style="border:0;border-radius:16px;background:#DDF0D2;color:#1F5E3C;font:inherit;font-weight:800;font-size:22px;padding:15px 20px;min-width:98px">' + money(v) + ' ج</button>';
+      });
+      h += '</div>';
+    } else {
+      h += '<div style="font-size:14px;color:#7C4A03;background:#FFF9E6;border:1px solid #F0E0A8;border-radius:14px;padding:11px;margin:0 0 10px;line-height:1.6">'
+        + 'مفيش سعر محفوظ للصنف ده لسه. اكتب اللي دفعته، وهو هيبقى في اختياراتك المرة الجاية.</div>';
+    }
+    h += '<div style="display:flex;gap:8px;margin-top:12px;align-items:stretch">'
+      + '<input id="fdin" type="text" inputmode="decimal" autocomplete="off" placeholder="سعر تاني" style="flex:1 1 auto;min-width:0;width:auto;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #D8D2F0;font:inherit;font-size:20px;text-align:center;margin:0">'
+      + '<button type="button" data-fdsave="1" style="flex:0 0 auto;border:0;border-radius:14px;background:#6C5CE7;color:#fff;font:inherit;font-weight:800;font-size:17px;padding:14px 18px">سجّل</button>'
+      + '</div>';
+    h += '<div style="display:flex;gap:8px;margin-top:10px">'
+      + '<button type="button" data-fdclose="1" style="flex:1;border:0;border-radius:14px;background:#F1EFF8;color:#4B3F9E;font:inherit;font-weight:700;padding:12px">إغلاق</button>'
+      + '<button type="button" data-fdedit="1" style="flex:1;border:0;border-radius:14px;background:#F1EFF8;color:#4B3F9E;font:inherit;font-weight:700;padding:12px">✏️ الاسم</button>'
+      + '</div>';
+    return h + '</div>';
+  }
+
+  function screen(ym) {
+    var o = store(), its = (o.items || []).slice(), tot = 0, h = '';
+    its.sort(function (a, b) { return (b.u || 0) - (a.u || 0); });
+    (wExp(ym) || []).forEach(function (e) { if (e && e.c === 'fd') tot += Number(e.a) || 0; });
+    h += tabs('food');
+    h += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px">'
+      + '<div style="font-weight:800;font-size:19px">🍚 طعام</div>'
+      + '<div style="font-size:13.5px;color:#6B6880">' + wMName(ym) + ': <b style="color:#2B2A3A">' + money(tot) + ' ج</b></div></div>';
+    h += todayLine();
+    if (!its.length) {
+      h += '<div style="background:#FFF9E6;border:1px solid #F0E0A8;border-radius:16px;padding:14px;margin:0 0 12px;font-size:15px;line-height:1.7;color:#7C4A03">'
+        + 'لسه مفيش أصناف. دوس <b>➕ صنف جديد</b> واكتب اسم الحاجة اللي بتشتريها على طول.</div>';
+    }
+    its.forEach(function (it) {
+      h += row(it);
+      if (OPEN === it.id) h += panel(it);
+    });
+    h += '<button type="button" data-fdnew="1" style="width:100%;box-sizing:border-box;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:#EFEBFC;color:#4B3F9E;margin:2px 0 10px">➕ صنف جديد</button>';
+    h += '<div style="font-size:12.5px;color:#8C88A3;line-height:1.7">مفيش سعر افتراضي: بتختار من الأسعار اللي دفعتها قبل كده أو بتكتب السعر بنفسك، وأي سعر جديد بيتضاف لاختياراتك لوحده.</div>';
+    return h;
+  }
+
+  function findItem(id) {
+    var o = store(), i, a = o.items || [];
+    for (i = 0; i < a.length; i++) if (a[i] && a[i].id === id) return a[i];
+    return null;
+  }
+
+  function log(it, v) {
+    v = r2(Number(v) || 0);
+    if (!v || v <= 0) { toast('اكتب السعر'); return; }
+    var d = wToday(), ym = d.slice(0, 7), arr = (wExp(ym) || []).slice();
+    arr.push({ id: wid(), c: 'fd', n: it.n, a: v, d: d, k: 0 });
+    OPEN = '';
+    wExpPut(ym, arr);
+    var o = store();
+    (o.items || []).forEach(function (x) {
+      if (x && x.id === it.id) {
+        var vs = (x.vals || []).filter(function (y) { return r2(y) !== v; });
+        vs.unshift(v);
+        x.vals = vs.slice(0, 8);
+        x.u = Date.now();
+      }
+    });
+    save(o);
+    toast('اتسجل: ' + it.n + ' ' + money(v) + ' ج');
+  }
+
+  function newForm() {
+    if (typeof wkOpen !== 'function') return;
+    wkOpen('➕ صنف جديد', [{ l: 'اسم الصنف (زي: رز بلبن)', v: '' }], function (v) {
+      var n = String((v && v[0]) || '').replace(/[<>&"']/g, '').replace(/^\s+|\s+$/g, '');
+      if (!n) { toast('اكتب اسم الصنف'); return false; }
+      var o = store(), dup = null;
+      (o.items || []).forEach(function (x) { if (x && x.n === n) dup = x; });
+      if (!dup) {
+        o.items.unshift({ id: wid(), n: n.slice(0, 40), vals: [], u: Date.now() });
+        save(o);
+      }
+      OPEN = '';
+      toast(dup ? 'الصنف ده موجود أصلاً' : 'اتضاف الصنف');
+      return true;
+    }, null, 'مفيش سعر هنا خالص. أول مرة تسجله بتكتب السعر بنفسك، وبعدها بيبقى في اختياراتك.');
+  }
+
+  function editForm(it) {
+    if (typeof wkOpen !== 'function') return;
+    wkOpen('✏️ ' + it.n, [{ l: 'اسم الصنف', v: it.n }], function (v) {
+      var n = String((v && v[0]) || '').replace(/[<>&"']/g, '').replace(/^\s+|\s+$/g, '');
+      if (!n) { toast('اكتب اسم الصنف'); return false; }
+      var o = store();
+      (o.items || []).forEach(function (x) { if (x && x.id === it.id) x.n = n.slice(0, 40); });
+      save(o);
+      return true;
+    }, function () {
+      var o = store();
+      o.items = (o.items || []).filter(function (x) { return !x || x.id !== it.id; });
+      save(o);
+      OPEN = '';
+      toast('اتشال الصنف (المصروفات اللي اتسجلت بيه زي ما هي)');
+    }, 'مسح الصنف مش بيمسح المصروفات اللي اتسجلت بيه.');
+  }
+
+  /* تسجيل أول مرة: رز بلبن ٤٠ جنيه (طبقين) يوم ١٦ ديسمبر ٢٠٢٦ */
+  function seed() {
+    var o = store();
+    if (o.seeded) return;
+    var has = false;
+    (o.items || []).forEach(function (x) { if (x && String(x.n || '').indexOf('رز بلبن') === 0) has = true; });
+    if (!has) {
+      o.items.unshift({ id: 'fd_rp', n: 'رز بلبن', vals: [40], u: Date.now() });
+    }
+    o.seeded = 1;
+    try { save(o); } catch (e) {}
+    try {
+      var d = '2026-12-16', ym = d.slice(0, 7), arr = (wExp(ym) || []).slice(), dup = false;
+      arr.forEach(function (e) { if (e && e.d === d && String(e.n || '').indexOf('رز بلبن') > -1) dup = true; });
+      if (!dup) {
+        arr.push({ id: wid(), c: 'fd', n: 'رز بلبن', a: 40, d: d, k: 0 });
+        wExpPut(ym, arr);
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target, kind = '', id = '', val = '';
+    while (t && t !== document) {
+      if (t.getAttribute) {
+        if (t.getAttribute('data-fd') !== null) { kind = 'item'; id = t.getAttribute('data-fd'); break; }
+        if (t.getAttribute('data-fdpay') !== null) { kind = 'pay'; val = t.getAttribute('data-fdpay'); break; }
+        if (t.getAttribute('data-fdsave') !== null) { kind = 'save'; break; }
+        if (t.getAttribute('data-fdclose') !== null) { kind = 'close'; break; }
+        if (t.getAttribute('data-fdedit') !== null) { kind = 'edit'; break; }
+        if (t.getAttribute('data-fdnew') !== null) { kind = 'new'; break; }
+      }
+      t = t.parentNode;
+    }
+    if (!kind) return;
+    if (kind === 'new') { e.preventDefault(); newForm(); return; }
+    var it = findItem(id || OPEN);
+    if (kind === 'item') {
+      e.preventDefault();
+      OPEN = (OPEN === id) ? '' : id;
+      render();
+      try {
+        var p = document.getElementById('fdpanel');
+        if (p && p.getBoundingClientRect().bottom > (window.innerHeight || 700) - 90) p.scrollIntoView({ block: 'center' });
+      } catch (x) {}
+      return;
+    }
+    if (!it) return;
+    if (kind === 'close') { e.preventDefault(); OPEN = ''; render(); return; }
+    if (kind === 'edit') { e.preventDefault(); editForm(it); return; }
+    if (kind === 'pay') { e.preventDefault(); log(it, val); return; }
+    if (kind === 'save') {
+      e.preventDefault();
+      var inp = document.getElementById('fdin');
+      log(it, inp ? wNum(inp.value) : 0);
+      return;
+    }
+  }, true);
+
+  /* الشاشة جوه تاب المصروفات */
+  var _vt = window.vExpTab;
+  window.vExpTab = function () {
+    var ym;
+    try { ym = wMon(); } catch (e) { ym = null; }
+    try {
+      if (String(wsub) === 'food') return screen(ym);
+      var h = _vt.apply(this, arguments);
+      if ((!wsub || String(wsub) === 'exp') && ym) {
+        var t = tabs('exp');
+        if (String(h).indexOf('data-wk="go:food"') < 0) h = t + String(h);
+      }
+      return h;
+    } catch (e) {
+      return _vt.apply(this, arguments);
+    }
+  };
+
+  /* من غير ما نبان جوه تاب المصروفات إلا في شاشة طعام */
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      try {
+        var m = document.getElementById('main');
+        if (!m) return out;
+        var onFood = (tab === 'exp' && String(wsub) === 'food');
+        if (onFood) m.classList.add('foodmode'); else m.classList.remove('foodmode');
+        if (!onFood && OPEN) OPEN = '';
+      } catch (e) {}
+      return out;
+    };
+  }
+
+  var st = document.createElement('style');
+  st.textContent = '#main.foodmode>#mon-card{display:none!important}'
+    + '#main.foodmode>#qf-space{display:none!important}'
+    + '#fdin::placeholder{color:#B9B3D0;font-size:16px}';
+  document.head.appendChild(st);
+
+  function boot() { setTimeout(function () { try { seed(); } catch (e) {} }, 1200); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<script>
 /* RYQ_POKE */
 (function(){var n=0;function poke(){try{if(typeof render==='function'&&document.getElementById('main'))render()}catch(e){}if(++n<4)setTimeout(poke,400)}setTimeout(poke,200)})();
 </script>
