@@ -6804,6 +6804,85 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </script>
 
 <script>
+/* ===== نسخة التطبيق + زرار تحديث حقيقي =====
+   بيبين على الرئيسية رقم النسخة (تاريخ ووقت)، وفيه زرار «حديث التطبيق» بيشيل
+   الـ service worker والكاش ويجيب الملف الجديد من السيرفر. بياناته في localStorage
+   مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
+(function () {
+  if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
+  var BUILD = '2026-12-16 15:45';
+  window.__BUILD = BUILD;
+
+  function hard() {
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { try { r.unregister(); } catch (e) {} });
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    try {
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (ks) {
+          ks.forEach(function (k) { try { caches.delete(k); } catch (e) {} });
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    setTimeout(function () {
+      try { location.replace(location.pathname + '?u=' + Date.now()); }
+      catch (e) { try { location.reload(); } catch (x) {} }
+    }, 350);
+  }
+  window.__hardUpdate = hard;
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      try {
+        if (tab === 'home') {
+          var m = document.getElementById('main');
+          if (m && !document.getElementById('bld')) {
+            var d = document.createElement('div');
+            d.id = 'bld';
+            d.style.cssText = 'margin:10px 0 0;padding:10px 12px;background:#fff;border:1px solid #E4E1F0;border-radius:16px;font-size:12.5px;color:#6B6880;display:flex;align-items:center;justify-content:space-between;gap:8px';
+            d.innerHTML = '<span>نسخة التطبيق: ' + BUILD + '</span>'
+              + '<button type="button" id="bld-up" style="border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:800;background:#6C5CE7;color:#fff">🔄 حدّث التطبيق</button>';
+            m.appendChild(d);
+            var b = document.getElementById('bld-up');
+            if (b) b.onclick = hard;
+          }
+        }
+      } catch (e) {}
+      return out;
+    };
+  }
+
+  function check() {
+    try {
+      fetch('./index.html?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (t) {
+          var m = String(t).match(/var BUILD = '([^']+)'/);
+          if (!m || !m[1] || m[1] === BUILD) return;
+          if (document.getElementById('newb')) return;
+          var b = document.createElement('div');
+          b.id = 'newb';
+          b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:#1F5E3C;color:#fff;border-radius:16px;padding:12px 14px;font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 22px #0003';
+          b.innerHTML = '<span>فيه نسخة جديدة (' + m[1] + ')</span>'
+            + '<button type="button" id="nb-up" style="border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:800;background:#fff;color:#1F5E3C">حدّث</button>';
+          document.body.appendChild(b);
+          var x = document.getElementById('nb-up');
+          if (x) x.onclick = hard;
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  setTimeout(check, 3000);
+})();
+</script>
+
+<script>
 /* RYQ_POKE */
 (function(){var n=0;function poke(){try{if(typeof render==='function'&&document.getElementById('main'))render()}catch(e){}if(++n<4)setTimeout(poke,400)}setTimeout(poke,200)})();
 </script>

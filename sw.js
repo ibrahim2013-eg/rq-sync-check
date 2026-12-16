@@ -2,7 +2,7 @@
    الوثيقة (index.html): الشبكة الأول، والكاش بديل لو النت قطع — فالنسخة الجديدة توصل على طول.
    ملفات الأيقونات والمانيفست: من الكاش الأول مع تحديث في الخلفية.
    أي طلب برّه نفس الموقع (جوجل، درايف) بيعدّي من غير ما يتلمس. */
-var CACHE = 'rayeq-shell-v2';
+var CACHE = 'rayeq-shell-v3';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
