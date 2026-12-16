@@ -5017,6 +5017,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     vs.unshift(v);
     byq[String(qty)] = vs.slice(0, 8);
     it.valsByQty = byq;
+    it.a = v;
     if (qty === 1) { var v1 = (it.vals || []).filter(function (x) { return r2(x) !== v; }); v1.unshift(v); it.vals = v1.slice(0, 8); }
     it.u = Date.now();
     saveItem(it);
@@ -6406,260 +6407,129 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </script>
 
 <script>
-/* ===== تاب «طعام» جوه المصروفات =====
-   بنود الأكل اللي بيشتريها على طول (زي رز بلبن)، كل بند باسمه.
-   مفيش أي سعر افتراضي: البند بيتسجل بالكمية وبالسعر اللي اختاره هو بنفسه
-   من قبل، أو بسعر بيكتبه بنفسه، وأي سعر جديد بيدخل في اختياراته لوحده.
-   اختيار الكمية والسعر واحد في التطبيق كله (نفس الشاشة اللي بنود المواصلات بتفتحها). */
+/* ===== «أكل ثابت» جوه المصروفات =====
+   كل حاجة بيشتريها على طول بقت بند باسمه وله تايل كبير في فئة «أكل ثابت»،
+   دوسة على التايل تفتح اختيار الكمية والسعر: الأسعار اللي دفعها هو قبل كده
+   لنفس الكمية، أو سعر جديد يكتبه بنفسه — وأي سعر جديد بيتضاف لاختياراته لوحده.
+   مفيش أي سعر بيتحط لوحده، ومفيش أي سعر بيتسجل من غير دوسة منه.
+   وكمان: الدايرة الفاضية اللي كانت في آخر كل صف مصروف اتشالت. */
 (function () {
-  if (window.__RYQ_FOOD) return; window.__RYQ_FOOD = 1;
+  if (window.__RYQ_FD) return; window.__RYQ_FD = 1;
 
-  var K = 'cfg|wk|food';
+  /* الأصناف اللي قالها هو (١٦ ديسمبر ٢٠٢٦). رز بلبن: طبقين ٤٠ (النهاردة)،
+     وطبقين ٣٤ (٧ ديسمبر)، وطبق واحد ٣٥. */
+  var SEED = [
+    { n: 'رز بلبن', e: '🍮', a: 40, v: { '2': [40, 34], '1': [35] } },
+    { n: 'بسطرمة', e: '🥩', a: 70, v: { '1': [70] } },
+    { n: 'جبنة رومي', e: '🧀', a: 30, v: { '1': [30] } }
+  ];
 
-  function store() {
-    var o = null;
-    try { o = wGet(K, null); } catch (e) { o = null; }
-    if (!o || typeof o !== 'object') o = {};
-    if (!o.items) o.items = [];
-    return o;
-  }
-  function save(o) { wPut(K, o); }
-  function money(n) { try { return wF(n); } catch (e) { return String(n); } }
-  function plain(n) { return String(n == null ? '' : n).replace(/[<>&"']/g, '').replace(/^\s+|\s+$/g, ''); }
-
-  function findItem(id) {
-    var a = store().items || [], i;
-    for (i = 0; i < a.length; i++) if (a[i] && a[i].id === id) return a[i];
-    return null;
-  }
-
-  function prices(it) {
-    var out = [], seen = {}, k, mm, arr, i, e, byq;
-    function add(v) {
-      v = r2(Number(v) || 0);
-      if (!v || v <= 0) return;
-      var key = String(v);
-      if (seen[key]) return;
-      seen[key] = 1; out.push(v);
-    }
-    var maps = it.valsByQty || {};
-    Object.keys(maps).forEach(function (q) { (maps[q] || []).forEach(add); });
-    (it.vals || []).forEach(add);
-    try { mm = wMon(); } catch (x) { mm = null; }
-    if (mm) {
-      for (k = 0; k < 4; k++) {
-        arr = wExp(wMShift(mm, -k)) || [];
-        for (i = arr.length - 1; i >= 0; i--) {
-          e = arr[i];
-          if (e && e.c === 'fd' && (e.base || e.n) === it.n) add(e.a);
-        }
-      }
-    }
-    return out.slice(0, 4);
-  }
-
-  function todayLine() {
-    var d, ym, arr, out = [];
-    try { d = wToday(); } catch (e) { return ''; }
-    ym = d.slice(0, 7);
-    arr = wExp(ym) || [];
-    arr.forEach(function (e) {
-      if (e && e.c === 'fd' && e.d === d && (e.base || e.n)) out.push(esc(e.base || e.n) + (Number(e.q || 1) > 1 ? ' ×' + ar(e.q) : '') + ' ' + (e.a == null ? '؟' : money(e.a) + ' ج'));
-    });
-    if (!out.length) return '';
-    return '<div style="background:#EAF7EE;border:1px solid #BFE3CB;border-radius:16px;padding:11px 13px;margin:0 0 12px;font-size:15px;color:#1F5E3C;font-weight:700">'
-      + 'النهاردة سجّلت: ' + out.join(' · ') + '</div>';
-  }
-
-  function tabs(active) {
-    var on = 'background:#6C5CE7;color:#fff', off = 'background:#EFEBFC;color:#4B3F9E';
-    var base = 'flex:1 1 0;border:0;border-radius:16px;padding:14px 8px;font:inherit;font-weight:800;font-size:16.5px';
-    return '<div style="display:flex;gap:10px;margin:0 0 12px">'
-      + '<button type="button" data-wk="go:exp" style="' + base + ';' + (active === 'exp' ? on : off) + '">🧾 المصروفات</button>'
-      + '<button type="button" data-wk="go:food" style="' + base + ';' + (active === 'food' ? on : off) + '">🍚 طعام</button>'
-      + '</div>';
-  }
-
-  function row(it) {
-    var ps = prices(it), hint = '';
-    if (ps.length) hint = ps.map(function (v) { return money(v); }).join(' · ') + ' ج';
-    else hint = 'بكام؟';
-    return '<div style="display:flex;gap:8px;margin:0 0 10px">'
-      + '<button type="button" data-fd="' + esc(it.id) + '" style="flex:1 1 auto;min-width:0;box-sizing:border-box;border:0;border-radius:18px;background:#fff;padding:16px 15px;font:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 1px 6px #0001;text-align:right">'
-      + '<span style="font-size:19px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(it.n) + '</span>'
-      + '<span style="flex:0 0 auto;font-size:14.5px;font-weight:700;color:' + (ps.length ? '#1F5E3C' : '#6E68A8') + '">' + hint + '</span></button>'
-      + '<button type="button" data-fdedit="' + esc(it.id) + '" aria-label="تعديل الصنف" style="flex:0 0 52px;border:0;border-radius:18px;background:#F1EFF8;color:#4B3F9E;font:inherit;font-size:18px;box-shadow:0 1px 6px #0001">✏️</button>'
-      + '</div>';
-  }
-
-  function screen(ym) {
-    var o = store(), its = (o.items || []).slice(), tot = 0, h = '';
-    its.sort(function (a, b) { return (b.u || 0) - (a.u || 0); });
-    (wExp(ym) || []).forEach(function (e) { if (e && e.c === 'fd') tot += Number(e.a) || 0; });
-    h += tabs('food');
-    h += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px">'
-      + '<div style="font-weight:800;font-size:19px">🍚 طعام</div>'
-      + '<div style="font-size:13.5px;color:#6B6880">' + wMName(ym) + ': <b style="color:#2B2A3A">' + money(tot) + ' ج</b></div></div>';
-    h += todayLine();
-    if (!its.length) {
-      h += '<div style="background:#FFF9E6;border:1px solid #F0E0A8;border-radius:16px;padding:14px;margin:0 0 12px;font-size:15px;line-height:1.7;color:#7C4A03">'
-        + 'لسه مفيش أصناف. دوس <b>➕ صنف جديد</b> واكتب اسم الحاجة اللي بتشتريها على طول.</div>';
-    }
-    its.forEach(function (it) { h += row(it); });
-    h += '<button type="button" data-fdnew="1" style="width:100%;box-sizing:border-box;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:#EFEBFC;color:#4B3F9E;margin:2px 0 10px">➕ صنف جديد</button>';
-    h += '<div style="font-size:12.5px;color:#8C88A3;line-height:1.7">مفيش سعر افتراضي: بتختار الكمية، وبعدها سعر من اللي دفعته قبل كده أو تكتبه بنفسك، وأي سعر جديد بيتضاف لاختياراتك لوحده.</div>';
-    return h;
-  }
-
-  function newForm() {
-    if (typeof wkOpen !== 'function') return;
-    wkOpen('➕ صنف جديد', [{ l: 'اسم الصنف (زي: رز بلبن)', v: '' }], function (v) {
-      var n = plain((v && v[0]) || '');
-      if (!n) { toast('اكتب اسم الصنف'); return false; }
-      var o = store(), dup = null;
-      (o.items || []).forEach(function (x) { if (x && x.n === n) dup = x; });
-      if (!dup) {
-        o.items.unshift({ id: wid(), n: n.slice(0, 40), c: 'fd', valsByQty: {}, u: Date.now() });
-        save(o);
-      }
-      toast(dup ? 'الصنف ده موجود أصلاً' : 'اتضاف الصنف');
-      return true;
-    }, null, 'مفيش سعر هنا خالص. أول مرة تسجله بتختار الكمية وتكتب السعر بنفسك، وبعدها بيبقى في اختياراتك.');
-  }
-
-  function editForm(it) {
-    if (typeof wkOpen !== 'function') return;
-    wkOpen('✏️ ' + it.n, [{ l: 'اسم الصنف', v: it.n }], function (v) {
-      var n = plain((v && v[0]) || '');
-      if (!n) { toast('اكتب اسم الصنف'); return false; }
-      var o = store();
-      (o.items || []).forEach(function (x) { if (x && x.id === it.id) x.n = n.slice(0, 40); });
-      save(o);
-      return true;
-    }, function () {
-      var o = store();
-      o.items = (o.items || []).filter(function (x) { return !x || x.id !== it.id; });
-      save(o);
-      toast('اتشال الصنف (المصروفات اللي اتسجلت بيه زي ما هي)');
-    }, 'مسح الصنف مش بيمسح المصروفات اللي اتسجلت بيه.');
-  }
-
-  /* أول مرة: بنود بأسماء وأسعار قالها هو (١٦ ديسمبر ٢٠٢٦).
-     رز بلبن: طبقين = ٤٠ (النهاردة)، وطبق واحد = ٣٥. */
   function seed() {
-    var o = store(), ch = false;
-    if (o.seedv && o.seedv >= 2) return;
-    function ensure(name, map) {
-      var found = null, i;
-      for (i = 0; i < o.items.length; i++) if (o.items[i] && o.items[i].n === name) found = o.items[i];
+    var st = wSet(), qi = st.qi || [], ch = 0, i;
+    if (st.fdseed >= 3) return;
+    SEED.forEach(function (s) {
+      var found = null;
+      for (i = 0; i < qi.length; i++) { if (qi[i] && qi[i].n === s.n && qi[i].c === 'fd') found = qi[i]; }
       if (!found) {
-        o.items.unshift({ id: 'fd_' + name.replace(/\s+/g, '_'), n: name, c: 'fd', valsByQty: map, u: Date.now() });
-        ch = true;
+        qi.push({ id: 'fd_' + s.n.replace(/\s+/g, '_'), n: s.n, c: 'fd', e: s.e, a: s.a, valsByQty: s.v, u: Date.now() });
+        ch = 1;
         return;
       }
       found.c = 'fd';
+      if (!found.e) found.e = s.e;
       found.valsByQty = found.valsByQty || {};
-      Object.keys(map).forEach(function (q) {
-        var cur = found.valsByQty[q] || [], add = map[q] || [];
-        add.forEach(function (v) { if (cur.indexOf(v) < 0) cur.push(v); });
+      Object.keys(s.v).forEach(function (q) {
+        var cur = found.valsByQty[q] || [];
+        s.v[q].forEach(function (x) { if (cur.indexOf(x) < 0) cur.push(x); });
         found.valsByQty[q] = cur;
       });
-      ch = true;
-    }
-    ensure('رز بلبن', { '2': [40], '1': [35] });
-    ensure('بسطرمة', { '1': [70] });
-    ensure('جبنة رومي', { '1': [30] });
-    /* لو نسخة قديمة كانت حاطة سعر رز بلبن ٤٠ على كمية ١، بننقله لطبقين */
-    o.items.forEach(function (it) {
-      if (it && it.n === 'رز بلبن' && it.vals && it.vals.length) {
-        it.valsByQty = it.valsByQty || {};
-        var two = it.valsByQty['2'] || [];
-        it.vals.forEach(function (v) { if (two.indexOf(v) < 0) two.push(v); });
-        it.valsByQty['2'] = two;
-        it.vals = [];
-      }
-      if (it && it.valsByQty && it.valsByQty['1'] && it.n === 'رز بلبن' && it.valsByQty['1'].indexOf(40) > -1) {
-        it.valsByQty['1'] = it.valsByQty['1'].filter(function (v) { return v !== 40; });
-      }
+      if (found.a == null) found.a = s.a;
+      ch = 1;
     });
-    o.seedv = 2;
-    try { save(o); } catch (e) {}
+    st.qi = qi;
+    st.fdseed = 3;
+    if (ch) { try { wSetPut(st); } catch (e) {} }
+    /* سجّل اللي دفعه النهاردة: رز بلبن طبقين ٤٠ ج — مرة واحدة، وبس لو مش مسجّل */
     try {
-      var d = '2026-12-16', ym = d.slice(0, 7), arr = (wExp(ym) || []).slice(), found = false;
+      var d = '2026-12-16', ym = d.slice(0, 7), arr = (wExp(ym) || []).slice(), dup = false;
       arr.forEach(function (e) {
-        if (e && e.d === d && String(e.base || e.n || '').indexOf('رز بلبن') === 0 && Number(e.a) === 40) {
-          found = true; e.q = 2; e.base = 'رز بلبن'; e.n = 'رز بلبن ×٢';
-        }
+        if (e && e.d === d && String(e.base || e.n || '').indexOf('رز بلبن') > -1) dup = true;
       });
-      if (!found) {
+      if (!dup) {
         arr.push({ id: wid(), c: 'fd', n: 'رز بلبن ×٢', base: 'رز بلبن', q: 2, a: 40, d: d, k: 0 });
-        wExpPut(ym, arr);
-      } else {
         wExpPut(ym, arr);
       }
     } catch (e) {}
   }
 
-  document.addEventListener('click', function (e) {
-    var t = e.target, kind = '', id = '';
-    while (t && t !== document) {
-      if (t.getAttribute) {
-        if (t.getAttribute('data-fd') !== null) { kind = 'item'; id = t.getAttribute('data-fd'); break; }
-        if (t.getAttribute('data-fdedit') !== null) { kind = 'edit'; id = t.getAttribute('data-fdedit'); break; }
-        if (t.getAttribute('data-fdnew') !== null) { kind = 'new'; break; }
-      }
-      t = t.parentNode;
-    }
-    if (!kind) return;
-    e.preventDefault();
-    if (kind === 'new') { newForm(); return; }
-    var it = findItem(id);
-    if (!it) return;
-    if (kind === 'edit') { editForm(it); return; }
-    if (typeof window.__qOpen === 'function') {
-      var copy = JSON.parse(JSON.stringify(it));
-      copy.__food = 1;
-      window.__qOpen(copy);
-    }
-  }, true);
+  function items() {
+    var a = (wSet().qi || []).filter(function (q) { return q && q.c === 'fd'; });
+    a.sort(function (x, y) { return (y.u || 0) - (x.u || 0) || (y.t || 0) - (x.t || 0); });
+    return a;
+  }
 
-  /* الشاشة جوه تاب المصروفات */
+  function tiles() {
+    var its = items(), h = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px">';
+    its.forEach(function (q) {
+      var price = (q.a == null ? 'بكام؟' : wF(q.a) + ' ج');
+      h += '<button type="button" data-wk="qi:' + esc(q.id) + '" style="border:0;border-radius:22px;background:#DDF0D2;color:#1F5E3C;font:inherit;font-weight:800;font-size:18px;min-height:120px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px #0001">'
+        + '<span style="font-size:36px;line-height:1">' + esc(q.e || '🍽️') + '</span>'
+        + '<span style="text-align:center;line-height:1.25;font-size:18px">' + esc(q.n) + '</span>'
+        + '<small style="font-size:13px;font-weight:700;opacity:.85">' + price + '</small></button>';
+    });
+    h += '<button type="button" data-wk="qnew:fd" style="border:0;border-radius:22px;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;font-size:17px;min-height:120px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px #0001">'
+      + '<span style="font-size:32px;line-height:1">➕</span><span>بند جديد</span></button>';
+    return h + '</div>';
+  }
+
+  function rows(ym, cid) {
+    var a = (wExp(ym) || []).filter(function (e) { return e && e.c === cid; })
+      .sort(function (x, y) { return (y.d || '') > (x.d || '') ? 1 : -1; });
+    if (!a.length) return '<div class="empty"><b>🧾</b>لسه مفيش في الشهر ده</div>';
+    var h = '';
+    a.forEach(function (e) {
+      h += '<button type="button" data-wk="xe:' + e.id + '" style="width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:12px 14px;margin:0 0 6px;font:inherit;background:#fff;display:flex;justify-content:space-between;gap:8px;box-shadow:0 1px 4px #0001">'
+        + '<span style="text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + dLabel(e.d || ym + '-01') + ' · ' + esc(e.n || 'أكل') + '</span>'
+        + '<b style="flex:0 0 auto">' + (e.a == null ? 'غير محدد' : wF(e.a) + ' ج') + '</b></button>';
+    });
+    return h;
+  }
+
+  function screen(ym) {
+    var h = '<div class="exphdr">';
+    h += '<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px">'
+      + '<button type="button" data-wk="go:exp" style="border:0;border-radius:14px;padding:9px 13px;font:inherit;font-weight:700;background:#ECE8F8;color:#4B3F9E">‹ المصروفات</button>'
+      + '<div style="flex:1;min-width:0;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🍲 أكل ثابت</div>'
+      + '<button type="button" data-wk="catedit:fd" aria-label="اسم الفئة" style="border:0;border-radius:14px;padding:9px 11px;font:inherit;background:#EFEBFC;color:#4B3F9E">✏️</button></div>';
+    h += '</div>';
+    h += '<div class="exppane" id="exppane">';
+    h += tiles();
+    h += '<div class="wtot" style="margin:0 0 10px"><div>مجموع ' + wMName(ym) + '</div><b>' + wF(wExpTotal(ym, 'fd')) + ' ج</b></div>';
+    h += '<button type="button" data-wk="addx:fd" style="width:100%;box-sizing:border-box;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:#3FA796;color:#fff;margin:0 0 10px">➕ سجل مصروف</button>';
+    h += rows(ym, 'fd');
+    h += '<div style="font-size:12.5px;color:#8C88A3;line-height:1.7;margin-top:8px">دوسة على أي بند بتفتح الكمية والسعر: تختار من الأسعار اللي دفعتها قبل كده، أو تكتب سعر جديد وبيتضاف لاختياراتك لوحده.</div>';
+    h += '</div>';
+    return h;
+  }
+
+  /* الدايرة الفاضية اللي كانت في آخر كل صف مصروف اتشالت من كل شاشات المصروفات */
+  function noCircles(h) {
+    return String(h).replace(/<button[^>]*data-wk="xk:[^"]*"[^>]*>[^<]*<\/button>/g, '');
+  }
+
   var _vt = window.vExpTab;
-  window.vExpTab = function () {
-    var ym;
-    try { ym = wMon(); } catch (e) { ym = null; }
-    try {
-      if (String(wsub) === 'food') return screen(ym);
-      var h = _vt.apply(this, arguments);
-      if ((!wsub || String(wsub) === 'exp') && ym) {
-        var t = tabs('exp');
-        if (String(h).indexOf('data-wk="go:food"') < 0) h = t + String(h);
-      }
-      return h;
-    } catch (e) {
-      return _vt.apply(this, arguments);
-    }
-  };
-
-  var _r = window.render;
-  if (typeof _r === 'function') {
-    window.render = function () {
-      var out = _r.apply(this, arguments);
+  if (typeof _vt === 'function') {
+    window.vExpTab = function () {
       try {
-        var m = document.getElementById('main');
-        if (!m) return out;
-        if (tab === 'exp' && String(wsub) === 'food') m.classList.add('foodmode'); else m.classList.remove('foodmode');
-      } catch (e) {}
-      return out;
+        if (String(wsub) === 'x:fd') return screen(wMon());
+        return noCircles(_vt.apply(this, arguments));
+      } catch (e) {
+        return _vt.apply(this, arguments);
+      }
     };
   }
 
-  var st = document.createElement('style');
-  st.textContent = '#main.foodmode>#mon-card{display:none!important}'
-    + '#main.foodmode>#qf-space{display:none!important}';
-  document.head.appendChild(st);
-
-  function boot() { setTimeout(function () { try { seed(); } catch (e) {} }, 1200); }
+  function boot() { setTimeout(function () { try { seed(); } catch (e) {} }, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
