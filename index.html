@@ -5020,7 +5020,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     it.valsByQty = byq;
     it.a = v;
     if (qty === 1) { var v1 = (it.vals || []).filter(function (x) { return r2(x) !== v; }); v1.unshift(v); it.vals = v1.slice(0, 8); }
-    it.u = Date.now();
+    if (it.ord == null) it.u = Date.now();
     saveItem(it);
     toast('اتسجل: ' + it.n + (qty > 1 ? ' ×' + ar(qty) : '') + ' ' + wF(v) + ' ج');
     closeOv();
@@ -6465,7 +6465,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
   function items() {
     var a = (wSet().qi || []).filter(function (q) { return q && q.c === 'fd'; });
-    a.sort(function (x, y) { return (y.u || 0) - (x.u || 0) || (y.t || 0) - (x.t || 0); });
+    a.sort(function (x, y) {
+      var ox = (x.ord == null ? 9999 : x.ord), oy = (y.ord == null ? 9999 : y.ord);
+      return ox - oy || (y.u || 0) - (x.u || 0) || (y.t || 0) - (x.t || 0);
+    });
     return a;
   }
 
@@ -6533,6 +6536,186 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function boot() { setTimeout(function () { try { seed(); } catch (e) {} }, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+
+<script>
+/* ===== ترتيب البنود بالسحب =====
+   ضغطة طويلة على بند (تايل في «أكل ثابت» أو بند في أي فئة) بترفعه، وبعد كده
+   تسحبه بإصبعك وتحطه في المكان اللي انت عايزه بالظبط. الترتيب بيتحفظ ويظهر بعد كده.
+   السحب مبيبدأش غير بعد الضغطة الطويلة، فالسكرول عادي جدًا قبل كده.
+   وبيدعم الماوس كمان (للكمبيوتر). */
+(function () {
+  if (window.__RYQ_DRAG) return; window.__RYQ_DRAG = 1;
+
+  var HOLD = 450, DRAG = null, TIMER = null, START = null, FIRED = 0;
+
+  function all() { return (wSet().qi || []); }
+  function find(id) { var a = all(), i; for (i = 0; i < a.length; i++) if (a[i] && a[i].id === id) return a[i]; return null; }
+  function isItem(el) {
+    if (!el || !el.getAttribute) return false;
+    var wk = el.getAttribute('data-wk');
+    return !!wk && String(wk).indexOf('qi:') === 0;
+  }
+  function idOf(el) { return String(el.getAttribute('data-wk')).slice(3); }
+  function container(el) {
+    var p = el.parentNode;
+    while (p && p !== document.body) {
+      var n = 0, k;
+      for (k = 0; k < p.children.length; k++) if (isItem(p.children[k])) n++;
+      if (n > 1) return p;
+      p = p.parentNode;
+    }
+    return el.parentNode;
+  }
+  function itemKids(box) {
+    var out = [], i;
+    for (i = 0; i < box.children.length; i++) if (isItem(box.children[i])) out.push(box.children[i]);
+    return out;
+  }
+
+  /* بنكتب الترتيب في ord، وكمان في u بالعكس — شاشة الفئة القديمة بترتب بـ u */
+  function apply(cid, ids) {
+    var st = wSet();
+    (st.qi || []).forEach(function (q) {
+      if (!q || q.c !== cid) return;
+      var at = ids.indexOf(q.id);
+      if (at < 0) return;
+      q.ord = at + 1;
+      q.u = 2000000000000 - (at + 1) * 1000;
+    });
+    wSetPut(st);
+  }
+
+  function lift(el) {
+    el.setAttribute('data-drag', '1');
+    el.style.transition = 'transform .12s';
+    el.style.transform = 'scale(1.05)';
+    el.style.boxShadow = '0 12px 26px rgba(60,40,140,.35)';
+    el.style.zIndex = '5';
+    el.style.position = 'relative';
+    el.style.opacity = '.96';
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+  }
+  function drop(el) {
+    el.removeAttribute('data-drag');
+    el.style.transform = '';
+    el.style.boxShadow = '';
+    el.style.zIndex = '';
+    el.style.position = '';
+    el.style.opacity = '';
+    el.style.transition = '';
+  }
+
+  function tpoint(e) {
+    var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+    return t ? { x: t.clientX, y: t.clientY } : null;
+  }
+
+  function start(el, p) {
+    if (DRAG || !el) return;
+    START = p;
+    if (TIMER) clearTimeout(TIMER);
+    TIMER = setTimeout(function () {
+      TIMER = null;
+      DRAG = { el: el, box: container(el) };
+      FIRED = 1;
+      lift(el);
+    }, HOLD);
+  }
+
+  function moveTo(p) {
+    if (!p) return;
+    if (TIMER) {
+      if (START && (Math.abs(p.x - START.x) > 12 || Math.abs(p.y - START.y) > 12)) {
+        clearTimeout(TIMER); TIMER = null;
+      }
+      return;
+    }
+    if (!DRAG) return;
+    var kids = itemKids(DRAG.box), i, r, hit = null;
+    for (i = 0; i < kids.length; i++) {
+      r = kids[i].getBoundingClientRect();
+      if (p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom) { hit = kids[i]; break; }
+    }
+    if (hit && hit !== DRAG.el) {
+      try {
+        var hr = hit.getBoundingClientRect();
+        /* بنحطه في مكان اللي تحت الإصبع بالظبط: قبله لو الإصبع في نصه الأول، بعده لو في التاني */
+        if (p.y > hr.top + hr.height / 2) DRAG.box.insertBefore(DRAG.el, hit.nextSibling);
+        else DRAG.box.insertBefore(DRAG.el, hit);
+      } catch (err) {}
+    }
+  }
+
+  function finish() {
+    if (TIMER) { clearTimeout(TIMER); TIMER = null; }
+    if (!DRAG) { FIRED = 0; return false; }
+    var d = DRAG, ids = [], kids = itemKids(d.box), i, cid = null;
+    for (i = 0; i < kids.length; i++) ids.push(idOf(kids[i]));
+    drop(d.el);
+    DRAG = null;
+    for (i = 0; i < ids.length; i++) { var q = find(ids[i]); if (q) { cid = q.c; break; } }
+    if (cid) {
+      apply(cid, ids);
+      try { render(); } catch (x) {}
+      toast('اتحفظ الترتيب');
+    }
+    return true;
+  }
+
+  document.addEventListener('touchstart', function (e) {
+    var t = e.target, el = null;
+    while (t && t !== document) { if (isItem(t)) { el = t; break; } t = t.parentNode; }
+    if (!el) return;
+    start(el, tpoint(e));
+  }, { capture: true, passive: true });
+
+  document.addEventListener('touchmove', function (e) {
+    var p = tpoint(e);
+    if (TIMER) { moveTo(p); return; }
+    if (!DRAG) return;
+    try { e.preventDefault(); } catch (x) {}
+    moveTo(p);
+  }, { capture: true, passive: false });
+
+  document.addEventListener('touchend', function (e) {
+    if (!finish()) { FIRED = 0; return; }
+    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+    FIRED = 0;
+  }, { capture: true, passive: false });
+
+  /* الماوس (للكمبيوتر وللاختبار) */
+  document.addEventListener('mousedown', function (e) {
+    if (e.button !== 0) return;
+    var t = e.target, el = null;
+    while (t && t !== document) { if (isItem(t)) { el = t; break; } t = t.parentNode; }
+    if (!el) return;
+    start(el, { x: e.clientX, y: e.clientY });
+  }, true);
+  document.addEventListener('mousemove', function (e) {
+    if (!TIMER && !DRAG) return;
+    if (DRAG) { try { e.preventDefault(); } catch (x) {} }
+    moveTo({ x: e.clientX, y: e.clientY });
+  }, true);
+  document.addEventListener('mouseup', function (e) {
+    if (!finish()) { FIRED = 0; return; }
+    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+    FIRED = 0;
+  }, true);
+
+  /* مفيش تحديد نص ولا قايمة المتصفح لما يدوس مطوّل */
+  try {
+    var st0 = document.createElement('style');
+    st0.textContent = '#main [data-wk^="qi:"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}'
+      + '#main [data-drag="1"]{outline:3px solid #6C5CE7;outline-offset:2px}';
+    document.head.appendChild(st0);
+  } catch (e) {}
+
+  /* بعد أي سحب منعنا الضغطة، فمش هيتفتح اختيار السعر بالغلط */
+  document.addEventListener('click', function (e) {
+    if (FIRED) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} FIRED = 0; }
+  }, true);
 })();
 </script>
 
