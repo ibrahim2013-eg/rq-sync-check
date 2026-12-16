@@ -4987,6 +4987,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     byq = (it.valsByQty || {})[String(qty)] || [];
     byq.forEach(add);
     if (qty === 1) (it.vals || []).forEach(add);
+    if (qty === 1 && it.a != null) add(it.a);
     var ym = wMon();
     for (k = 0; k < 4; k++) {
       mm = wMShift(ym, -k); arr = wExp(mm) || [];
