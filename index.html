@@ -6811,7 +6811,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-16 16:05';
+  var BUILD = '2026-12-16 17:20';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7092,6 +7092,47 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     };
   }
   setTimeout(function () { try { if (tab === 'home') render(); } catch (e) {} }, 900);
+})();
+</script>
+
+<script>
+/* ===== مكان جديد: «بيت مها أختي» =====
+   بيتضاف مرة واحدة بس في «أماكن»، تحت القاهرة / قنصوه الغوري — القاهرة الجديدة،
+   بلينك الخريطة والإحداثيات اللي بعتهم. مفيش أي مكان تاني بيتلمس. */
+(function () {
+  if (window.__RYQ_PLMAHA) return; window.__RYQ_PLMAHA = 1;
+
+  var NAME = 'بيت مها أختي';
+  var ID = 'pl_maha_sister';
+  var LINK = 'https://maps.app.goo.gl/h79SPLqfpfsLPzji8';
+  var COORD = '30.0569161,31.4463843';
+
+  function seed() {
+    try {
+      if (typeof S === 'undefined' || !S || !S.items) return;
+      var k;
+      for (k in S.items) {
+        var it = S.items[k];
+        if (it && it.k === 'place' && !it.del && String(it.t || '').indexOf('بيت مها') === 0) return;
+      }
+      var maxc = 0;
+      for (k in S.items) {
+        var p = S.items[k];
+        if (p && p.k === 'place' && p.cr > maxc) maxc = p.cr;
+      }
+      S.items[ID] = {
+        id: ID, k: 'place', t: NAME, ic: '🏠',
+        g: 'القاهرة', a: 'قنصوه الغوري — القاهرة الجديدة',
+        q: LINK + ' @' + COORD,
+        cr: maxc + 1, u: Date.now(), del: 0, done: 0
+      };
+      if (typeof persist === 'function') persist();
+      if (typeof render === 'function') render();
+    } catch (e) {}
+  }
+
+  setTimeout(seed, 1800);
+  setTimeout(seed, 3500);
 })();
 </script>
 
