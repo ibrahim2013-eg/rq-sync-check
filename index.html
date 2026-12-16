@@ -5036,10 +5036,10 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     var ps = prices(it, QTY), h = '';
     h += '<div class="qh" style="font-size:19px">' + esc(it.n) + '</div>';
     h += '<div style="font-size:13.5px;color:#6E68A8;margin:2px 0 8px">الكمية</div>';
-    h += '<div style="display:flex;gap:8px;flex-wrap:wrap">';
+    h += '<div style="display:flex;gap:7px;flex-wrap:wrap">';
     QTYS.forEach(function (q) {
       var on = q === QTY;
-      h += '<button type="button" data-qqty="' + q + '" style="border:0;border-radius:14px;font:inherit;font-weight:800;font-size:19px;min-width:54px;padding:11px 12px;'
+      h += '<button type="button" data-qqty="' + q + '" style="border:0;border-radius:14px;font:inherit;font-weight:800;font-size:18px;min-width:44px;padding:11px 6px;'
         + (on ? 'background:#6C5CE7;color:#fff' : 'background:#F1EFF8;color:#4B3F9E') + '">' + ar(q) + '</button>';
     });
     h += '</div>';
