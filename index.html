@@ -6810,7 +6810,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-16 15:45';
+  var BUILD = '2026-12-16 15:50';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -6879,6 +6879,26 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     } catch (e) {}
   }
   setTimeout(check, 3000);
+})();
+</script>
+
+<script>
+/* ===== «تصدير» مش في المصروفات =====
+   زرار «تصدير» في الهيدر بيصدّر تاب واحد، ومفيش له مصدّر للمصروفات،
+   فكان بيطلع رسالة ملهاش معنى («مفيش بيانات في undefined»). بنخفيه في تاب المصروفات
+   بس، وبرّه زي ما هو. النسخة الكاملة موجودة في الرئيسية («صدّر نسخة»). */
+(function () {
+  if (window.__RYQ_NOXL) return; window.__RYQ_NOXL = 1;
+  var _r = window.render;
+  if (typeof _r !== 'function') return;
+  window.render = function () {
+    var out = _r.apply(this, arguments);
+    try {
+      var b = document.getElementById('xlh');
+      if (b && tab === 'exp') b.style.display = 'none';
+    } catch (e) {}
+    return out;
+  };
 })();
 </script>
 
