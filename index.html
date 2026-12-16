@@ -6811,7 +6811,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-16 16:00';
+  var BUILD = '2026-12-16 16:05';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -6940,6 +6940,158 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
   setTimeout(applyHome, 600);
   setTimeout(applyHome, 2500);
+})();
+</script>
+
+<script>
+/* ===== «طاقة زيادة» =====
+   تايل في الرئيسية بيفتح شاشة فيها الدعاء كامل فوق على طول (في كل الحالات)،
+   وتحته تلات حاجات بتفكّك فعلًا: مشي ١٠ دقايق بمؤقت، تنفّس دقيقتين بأنيميشن،
+   وكلام مع حد بيفتح جهاته. الصفحة هي اللي بتتزحلق، مفيش صناديق جوّه بعضها. */
+(function () {
+  if (window.__RYQ_BOOST) return; window.__RYQ_BOOST = 1;
+
+  var DU3A = [
+    'اللهم يا من تعلم خائنة الأعين وما تخفي الصدور، أنت أعلم مني بما جرى لي وبما فعلته بنفسي.',
+    'اللهم إن طفلًا كان في هذه الدنيا لم يجد من يحميه، فاحفظه فيّ الآن، وارزقني أن أكون له سندًا وأمانًا بعد كل هذه السنين.',
+    'اللهم لا تكلني إلى نفسي طرفة عين.',
+    'اللهم إن هذا الذي أشتكي منه ليس شهوة وحدها، إنه خوف ووحدة وذل قديم يطلب مخرجًا، فأبدلني به سكينة تسدّ مكانه، ولا تجعل راحتي في شيء يجرحني.',
+    'اللهم املأ الفراغ الذي أخاف منه، ولا تدعني أبحث عن الأمان في صورة ولا في صوت ولا في شاشة.',
+    'اللهم طهّر قلبي ممن لا يحلّ لي، واصرف عني ما يقسّي قلبي، واجعل في قلبي ما يغني عن الحرام.',
+    'اللهم ارزقني من خشيتك ما تحول به بيني وبين معصيتك، ومن طاعتك ما تبلغني به جنتك، ومن اليقين ما تهون به عليّ مصائب الدنيا.',
+    'اللهم لا تجعل حاجتي إلى أحد غيرك.',
+    'اللهم اشفِ ما انكسر فيّ من غير أن أنتقم ممن كسره، واجعل ما جرى لي رحمة لا نقمة.',
+    'اللهم اجعل نومي سكينة لا هروبًا، وأعني على قيام الليل ولو بركعتين.',
+    'اللهم ارزقني أن أحب نفسي حبًّا لا يعصيك، وأن أرحم الطفل الذي كنت.',
+    'آمين.'
+  ];
+
+  var TIMER = null, TICK = null, TICK2 = null, BOX = null;
+
+  function stopAll() {
+    if (TICK) { clearInterval(TICK); TICK = null; }
+    if (TICK2) { clearInterval(TICK2); TICK2 = null; }
+    if (TIMER) { clearTimeout(TIMER); TIMER = null; }
+  }
+
+  function close() {
+    stopAll();
+    if (BOX && BOX.parentNode) BOX.parentNode.removeChild(BOX);
+    BOX = null;
+  }
+
+  function mmss(s) {
+    var m = Math.floor(s / 60), r = s % 60;
+    return ar(m) + ':' + (r < 10 ? '٠' : '') + ar(r);
+  }
+
+  function runTimer(secs, label, el, done) {
+    stopAll();
+    var left = secs;
+    el.textContent = mmss(left);
+    TICK = setInterval(function () {
+      left--;
+      if (left <= 0) {
+        clearInterval(TICK); TICK = null;
+        el.textContent = 'خلص ✓';
+        try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
+        if (done) done();
+        return;
+      }
+      el.textContent = mmss(left);
+    }, 1000);
+  }
+
+  function screen() {
+    var h = '';
+    h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px">'
+      + '<div style="font-weight:800;font-size:21px">⚡ طاقة زيادة</div>'
+      + '<button type="button" id="bs-x" style="border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:800;font-size:16px;background:#EFEBFC;color:#4B3F9E">إغلاق</button></div>';
+    h += '<div style="background:#fff;border-radius:20px;padding:14px 15px;box-shadow:0 1px 6px #0001">';
+    DU3A.forEach(function (l) {
+      h += '<div style="font-size:16.5px;line-height:2;color:#2B2A3A;margin:0 0 10px">' + esc(l) + '</div>';
+    });
+    h += '</div>';
+    h += '<div style="margin:14px 0 6px;font-weight:800;font-size:17px">هات عمل حاجة دلوقتي</div>';
+    h += '<button type="button" id="bs-walk" style="width:100%;box-sizing:border-box;border:0;border-radius:18px;background:#DDF0D2;color:#1F5E3C;font:inherit;font-weight:800;font-size:19px;padding:18px 14px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px">'
+      + '<span>🚶 امشي ١٠ دقايق</span><span id="bs-walk-t" style="font-size:17px;opacity:.9">١٠:٠٠</span></button>';
+    h += '<button type="button" id="bs-br" style="width:100%;box-sizing:border-box;border:0;border-radius:18px;background:#DDEBFF;color:#1E4E8C;font:inherit;font-weight:800;font-size:19px;padding:18px 14px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px">'
+      + '<span>🌬️ تنفّس دقيقتين</span><span id="bs-br-t" style="font-size:17px;opacity:.9">٢:٠٠</span></button>';
+    h += '<div id="bs-brbox" style="display:none;background:#fff;border-radius:20px;padding:16px;margin:0 0 10px;text-align:center">'
+      + '<div id="bs-circle" style="width:120px;height:120px;border-radius:50%;background:#CFE3FF;margin:6px auto;transition:transform 4s ease-in-out"></div>'
+      + '<div id="bs-brword" style="font-size:19px;font-weight:800;color:#1E4E8C;margin:6px 0 2px">شهيق…</div>'
+      + '<div id="bs-brleft" style="font-size:15px;color:#6B6880">٢:٠٠</div></div>';
+    h += '<button type="button" id="bs-call" style="width:100%;box-sizing:border-box;border:0;border-radius:18px;background:#FFF0C4;color:#8A3B12;font:inherit;font-weight:800;font-size:19px;padding:18px 14px;margin:0 0 10px">📞 كلّم حد</button>';
+    h += '<div style="font-size:12.5px;color:#8C88A3;line-height:1.7;margin:2px 0 10px">مفيش لوم هنا. اللي بيعدّي بيعدّي، وده اللي بتعمله دلوقتي بدل ما تقعد مع الموبايل.</div>';
+    return h;
+  }
+
+  function open() {
+    if (BOX) return;
+    BOX = document.createElement('div');
+    BOX.id = 'bsov';
+    BOX.style.cssText = 'position:fixed;inset:0;z-index:70;background:#F3F0FA;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(var(--navh,84px) + 24px)';
+    BOX.innerHTML = screen();
+    document.body.appendChild(BOX);
+    BOX.scrollTop = 0;
+
+    var x = document.getElementById('bs-x');
+    if (x) x.onclick = close;
+
+    var walk = document.getElementById('bs-walk'), walkT = document.getElementById('bs-walk-t');
+    if (walk) walk.onclick = function () {
+      runTimer(600, 'مشي', walkT);
+      toast('المؤقت شغال — امشي دلوقتي');
+    };
+
+    var br = document.getElementById('bs-br'), brT = document.getElementById('bs-br-t');
+    var brBox = document.getElementById('bs-brbox'), circ = document.getElementById('bs-circle'), word = document.getElementById('bs-brword'), brLeft = document.getElementById('bs-brleft');
+    if (br) br.onclick = function () {
+      if (brBox) brBox.style.display = 'block';
+      var left = 120, inhale = true;
+      runTimer(120, 'تنفّس', brLeft, function () {
+        if (brBox) brBox.style.display = 'none';
+        if (circ) circ.style.transform = 'scale(1)';
+        brT.textContent = '٢:٠٠';
+      });
+      if (circ) circ.style.transform = 'scale(1.35)';
+      if (word) word.textContent = 'شهيق… زفير بطيء';
+      TICK2 = setInterval(function () {
+        inhale = !inhale;
+        if (circ) circ.style.transform = inhale ? 'scale(1.35)' : 'scale(1)';
+        if (word) word.textContent = inhale ? 'شهيق…' : 'زفير…';
+      }, 5000);
+    };
+
+    var call = document.getElementById('bs-call');
+    if (call) call.onclick = function () {
+      close();
+      try { tab = 'ppl'; render(); } catch (e) {}
+    };
+  }
+
+  /* التايل في الرئيسية */
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      try {
+        if (tab === 'home') {
+          var g = document.querySelector('.hmg');
+          if (g && !g.querySelector('[data-boost]')) {
+            var b = document.createElement('button');
+            b.setAttribute('data-boost', '1');
+            b.style.cssText = 'background:#FDE7F3;color:#8A1B5A';
+            b.innerHTML = '<span>⚡</span>طاقة زيادة';
+            b.onclick = open;
+            g.appendChild(b);
+          }
+        }
+      } catch (e) {}
+      return out;
+    };
+  }
+  setTimeout(function () { try { if (tab === 'home') render(); } catch (e) {} }, 900);
 })();
 </script>
 
