@@ -7499,7 +7499,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   var st = document.createElement('style');
   st.textContent = '.trtabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px}'
     + '#trin::placeholder{color:#B9B3D0;font-size:16px}'
-    + '#main.trmode>#mon-card{display:none!important}';
+    + '#main.trmode>#mon-card{display:none!important}'
+    + '#main.trmode{padding-bottom:calc(var(--navh,84px) + 20px)!important}';
   document.head.appendChild(st);
 
   function boot() { setTimeout(function () { try { ensure(); } catch (e) {} }, 1600); }
