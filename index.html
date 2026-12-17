@@ -6811,7 +6811,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-17 16:05';
+  var BUILD = '2026-12-17 17:15';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7506,6 +7506,126 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function boot() { setTimeout(function () { try { ensure(); } catch (e) {} }, 1600); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+
+<script>
+/* ===== «زلة»: خطة الرجوع في شاشة واحدة =====
+   تايل في الرئيسية بيفتح شاشة قصيرة: اتوضى، صلّي ركعتين، وادعي بالدعا.
+   مفيش عدّاد ولا إحصائيات ولا إشعارات ولا كلام وعظ — بس الخطوات والدعا. */
+(function () {
+  if (window.__RYQ_ZLA) return; window.__RYQ_ZLA = 1;
+
+  var BIG = 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ سَمْعِي، وَمِنْ شَرِّ بَصَرِي، وَمِنْ شَرِّ لِسَانِي، وَمِنْ شَرِّ قَلْبِي، وَمِنْ شَرِّ مَنِيِّي';
+  var SMALL = 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ مُنْكَرَاتِ الْأَخْلَاقِ وَالْأَعْمَالِ وَالْأَهْوَاءِ';
+
+  function copy(txt) {
+    function done() { try { toast('اتنسخ'); } catch (e) {} }
+    function fallback() {
+      try {
+        var t = document.createElement('textarea');
+        t.value = txt;
+        t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(t);
+        t.focus(); t.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(t);
+        done();
+      } catch (e) {}
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, fallback);
+        return;
+      }
+    } catch (e) {}
+    fallback();
+  }
+
+  function step(n, txt) {
+    return '<div style="display:flex;align-items:center;gap:12px;padding:12px 0">'
+      + '<div style="flex:0 0 38px;height:38px;border-radius:50%;background:#DDF0E6;color:#1F4A3F;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center">' + n + '</div>'
+      + '<div style="font-weight:800;font-size:20px;line-height:1.5">' + txt + '</div></div>';
+  }
+
+  function dua(txt, small) {
+    return '<button type="button" data-zcopy="' + (small ? '2' : '1') + '" style="width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:18px;background:#F1EEF9;color:#2B2A3A;padding:' + (small ? '14px 14px 12px' : '18px 16px 14px') + ';margin:0 0 12px;font:inherit;display:block">'
+      + '<span style="display:block;font-size:' + (small ? '18px' : '19.5px') + ';line-height:2.05;font-weight:600">' + txt + '</span>'
+      + '<span style="display:block;margin-top:8px;font-size:13px;color:#6B6880">📋 دوس تنسخ</span></button>';
+  }
+
+  function screen() {
+    var h = '';
+    h += '<div style="margin:2px 0 10px">'
+      + '<button type="button" id="zla-back" style="border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;background:#ECE8F8;color:#4B3F9E">‹ الرئيسية</button></div>';
+    h += '<div style="text-align:center;margin:2px 0 14px">'
+      + '<div style="font-size:42px;line-height:1">🕊️</div>'
+      + '<div style="font-weight:800;font-size:26px;margin-top:6px">زلة</div></div>';
+    h += '<div style="background:#fff;border-radius:22px;padding:8px 16px 12px;margin:0 0 14px;box-shadow:0 2px 8px #0001">'
+      + step('١', 'قوم اتوضى.')
+      + '<div style="height:1px;background:#F0EDF7"></div>'
+      + step('٢', 'صلّي ركعتين.')
+      + '<div style="height:1px;background:#F0EDF7"></div>'
+      + step('٣', 'ادعي بالدعا.')
+      + '</div>';
+    h += dua(BIG, false);
+    h += dua(SMALL, true);
+    h += '<div style="text-align:center;font-size:17px;font-weight:700;color:#1F4A3F;background:#E8F1EE;border-radius:16px;padding:14px;margin:6px 0 4px">اللي رجع مش زي اللي ما رجعش.</div>';
+    return h;
+  }
+
+  /* تايل في الرئيسية: جنب تايلات الرئيسية التانية، في المكان الفاضي في آخر صف */
+  function ensureTile() {
+    try {
+      if (tab !== 'home') return;
+      var g = document.querySelector('#main .hmg');
+      if (!g || g.querySelector('[data-zla]')) return;
+      var b = document.createElement('button');
+      b.setAttribute('data-zla', '1');
+      b.style.cssText = 'background:#E8F1EE;color:#1F4A3F';
+      b.innerHTML = '<span>🕊️</span>زلة';
+      g.appendChild(b);
+    } catch (e) {}
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target, el = null;
+    while (t && t !== document) {
+      if (t.getAttribute && (t.getAttribute('data-zla') !== null || t.getAttribute('data-zcopy') !== null || t.id === 'zla-back')) { el = t; break; }
+      t = t.parentNode;
+    }
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    if (el.id === 'zla-back') { tab = 'home'; render(); return; }
+    var c = el.getAttribute('data-zcopy');
+    if (c !== null) { copy(c === '2' ? SMALL : BIG); return; }
+    tab = 'zla'; render();
+  }, true);
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      try {
+        if (tab === 'zla') {
+          var m = document.getElementById('main');
+          if (m) { m.innerHTML = screen(); m.scrollTop = 0; }
+          var nb = document.querySelector('#nav button[data-t="home"]');
+          if (nb) nb.className = 'on';
+          var xb = document.getElementById('xlh');
+          if (xb) xb.style.display = 'none';
+          var bk = document.getElementById('zla-back');
+          if (bk) bk.onclick = function () { tab = 'home'; render(); };
+        } else if (tab === 'home') {
+          ensureTile();
+        }
+      } catch (e) {}
+      return out;
+    };
+  }
+  setTimeout(ensureTile, 700);
+  setTimeout(ensureTile, 2700);
+  setTimeout(ensureTile, 4200);
 })();
 </script>
 
