@@ -6811,7 +6811,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-17 17:15';
+  var BUILD = '2026-12-17 17:16';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7579,12 +7579,16 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     try {
       if (tab !== 'home') return;
       var g = document.querySelector('#main .hmg');
-      if (!g || g.querySelector('[data-zla]')) return;
-      var b = document.createElement('button');
-      b.setAttribute('data-zla', '1');
-      b.style.cssText = 'background:#E8F1EE;color:#1F4A3F';
-      b.innerHTML = '<span>🕊️</span>زلة';
-      g.appendChild(b);
+      if (!g) return;
+      var b = g.querySelector('[data-zla]');
+      if (!b) {
+        b = document.createElement('button');
+        b.setAttribute('data-zla', '1');
+        b.style.cssText = 'background:#E8F1EE;color:#1F4A3F';
+        b.innerHTML = '<span>🕊️</span>زلة';
+      }
+      /* آخر تايل في الشبكة: ترتيب تايلاته هو اللي يفضل زي ما هو */
+      if (g.lastElementChild !== b) g.appendChild(b);
     } catch (e) {}
   }
 
@@ -7623,9 +7627,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       return out;
     };
   }
-  setTimeout(ensureTile, 700);
-  setTimeout(ensureTile, 2700);
-  setTimeout(ensureTile, 4200);
+  setTimeout(ensureTile, 900);
+  setTimeout(ensureTile, 2900);
+  setTimeout(ensureTile, 4400);
 })();
 </script>
 
