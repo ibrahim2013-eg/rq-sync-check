@@ -6814,7 +6814,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-18 02:58';
+  var BUILD = '2026-12-18 03:30';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7742,16 +7742,16 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
 
 <script>
-/* ===== رجّع أيام الحضور من نسخة درايف (v2) =====
+/* ===== رجّع أيام الحضور: من نسخة درايف أو من ملف =====
    التطبيق بيرفع نسخة احتياطية على درايفه لوحده. لو سجل الحضور على الجهاز ناقص،
-   الموديول ده بيقرا أحدث نسخة من درايفه هو (مش من الكود) وبيضيف الشيفتات اللي
-   ناقصة بس: إضافة — مفيش مسح، ومفيش لمس لأي حاجة تانية، وأي يوم موجود بيتخطى.
-   v2: أي دوسة بتطلع رسالة واضحة فورًا، ولو مفيش توكن بيفتح تسجيل الدخول،
-   وفيه مهلة لكل خطوة عشان الزرار ما يعلّقش أبدًا. */
+   الموديول ده بيقرا أحدث نسخة (من درايف أو من ملف بيختاره هو) وبيضيف الشيفتات
+   الناقصة بس: إضافة — مفيش مسح، ومفيش لمس لأي حاجة تانية، وأي يوم موجود بيتخطى.
+   v3: مسار من غير جوجل خالص (استيراد ملف)، وكل دوسة بتطلع رسالة فورًا،
+   ومهل لكل خطوة عشان مفيش سكوت أبدًا. */
 (function () {
-  if (window.__RYQ_SHIFTREST === 2) return; window.__RYQ_SHIFTREST = 2;
+  if (window.__RYQ_SHIFTREST === 3) return; window.__RYQ_SHIFTREST = 3;
 
-  var FLAG = 'rayeq.shiftrestore.v2';
+  var FLAG = 'rayeq.shiftrestore.v3';
   var BUSY = 0, OWNER = '', T0 = 0, LAST = '';
 
   function say(m) {
@@ -7763,10 +7763,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function lgErr(e) {
     var m = String((e && e.message) || e || '');
     if (/popup_closed/.test(m)) return 'اتقفلت شاشة جوجل قبل ما تخلص — دوس تاني';
-    if (/popup_failed/.test(m)) return 'التطبيق منع شاشة جوجل — افتح رايق في كروم ودوس الزرار';
+    if (/popup_failed/.test(m)) return 'التطبيق منع شاشة جوجل — استخدم «استورد نسخة من ملف»';
     if (/interaction_required|access_denied|consent/.test(m)) return 'جوجل عايز موافقة منك — دوس الزرار تاني';
     if (/origin_mismatch/.test(m)) return 'اللينك اللي التطبيق شغال منه مش مسجل عند جوجل';
-    return 'تسجيل الدخول مجابش نتيجة — دوس الزرار تاني';
+    return 'تسجيل الدخول مجابش نتيجة — استخدم «استورد نسخة من ملف»';
   }
   function tokNow() {
     try { if (window.__gd && window.__gd.tokenNow) return window.__gd.tokenNow(); } catch (e) {}
@@ -7783,15 +7783,25 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     });
   }
 
+  /* يقبل: نسخة كاملة {app,keys}، أو {l:...}، أو {«brain.track.v1»: نص} */
+  function trackOf(o) {
+    if (!o || typeof o !== 'object') return null;
+    if (o.keys && o.keys['brain.track.v1']) { try { return JSON.parse(o.keys['brain.track.v1']); } catch (e) { return null; } }
+    if (typeof o['brain.track.v1'] === 'string') { try { return JSON.parse(o['brain.track.v1']); } catch (e) { return null; } }
+    if (o.l && typeof o.l === 'object') return o;
+    return null;
+  }
+
   function merge(text) {
-    var o = JSON.parse(text), keys = o && o.keys;
-    if (!keys || !keys['brain.track.v1']) return { added: 0, err: 'النسخة مفيهاش سجلات' };
-    var L = (JSON.parse(keys['brain.track.v1']) || {}).l || {};
-    var added = 0;
+    var o;
+    try { o = JSON.parse(text); } catch (e) { return { added: 0, err: 'الملف مش JSON سليم' }; }
+    var t = trackOf(o);
+    if (!t || !t.l || typeof t.l !== 'object') return { added: 0, err: 'الملف مش نسخة رايق' };
+    var L = t.l, added = 0, months = 0;
     Object.keys(L).forEach(function (id) {
       if (id.indexOf('cfg|wk|m|') !== 0) return;
-      var ym = id.slice(9), src;
-      try { src = JSON.parse(L[id].x); } catch (e) { return; }
+      var ym = id.slice(9), src = L[id];
+      if (src && typeof src.x === 'string') { try { src = JSON.parse(src.x); } catch (e) { return; } }
       if (!src) return;
       var local = wRec(ym), changed = false;
       ['cc', 'ph'].forEach(function (job) {
@@ -7807,29 +7817,38 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
           have[s.d] = 1; added++; changed = true;
         });
       });
-      if (changed) wRecPut(ym, local);
+      if (changed) { wRecPut(ym, local); months++; }
     });
-    return { added: added };
+    return { added: added, months: months };
   }
 
+  function applyText(txt) {
+    var res = merge(txt);
+    if (res.err) { say(res.err); return; }
+    try { localStorage.setItem(FLAG, String(res.added)); } catch (e) {}
+    BUSY = 0;
+    say(res.added ? ('رجّعنا ' + num(res.added) + ' يوم') : 'مفيش أيام ناقصة — كله موجود');
+  }
+
+  /* ===== من درايف ===== */
   function run() {
     var t = Date.now();
-    if (BUSY && t - T0 < 1500) return;                          /* دوسة مكررة على نفس اللمسة */
+    if (BUSY && t - T0 < 1500) return;
     if (BUSY && OWNER === 'manual' && t - T0 < 60000) { say('لسه بسترجع… استنى ثانية'); return; }
     BUSY = 1; OWNER = 'manual'; T0 = t;
 
     var gd = window.__gd;
-    if (!gd || !gd.list || !gd.api) { BUSY = 0; say('الربط بجوجل مش جاهز — اقفل التطبيق وافتحه تاني'); return; }
+    if (!gd || !gd.list || !gd.api) { BUSY = 0; say('الربط بجوجل مش جاهز — استخدم «استورد نسخة من ملف»'); return; }
 
     var chain;
     if (!tokNow()) {
       say('محتاج تسجيل دخول جوجل… بفتحه');
       chain = (typeof gd.login === 'function')
-        ? timed(gd.login(), 90000, 'تسجيل الدخول مقفول جوه التطبيق — افتح رايق في كروم ودوس الزرار')
+        ? timed(gd.login(), 90000, 'شاشة جوجل مقفولة جوه التطبيق — استخدم «استورد نسخة من ملف»')
             .catch(function (e) { throw new Error(lgErr(e)); })
-        : Promise.reject(new Error('تسجيل الدخول مش متاح هنا — افتح رايق في كروم'));
+        : Promise.reject(new Error('تسجيل الدخول مش متاح هنا — استخدم «استورد نسخة من ملف»'));
     } else {
-      say('بسترجع من نسخة درايف…');
+      say('بيدور على نسخة على درايف…');
       chain = Promise.resolve();
     }
 
@@ -7840,23 +7859,52 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         return timed(gd.api('https://www.googleapis.com/drive/v3/files/' + fs[0].id + '?alt=media'), 30000, 'تنزيل النسخة واخد وقت — جرّب تاني')
           .then(function (r) { return r.text(); });
       })
-      .then(function (txt) {
-        var res = merge(txt);
-        if (res.err) throw new Error(res.err);
-        try { localStorage.setItem(FLAG, String(res.added)); } catch (e) {}
-        BUSY = 0;
-        say(res.added ? ('رجّعنا ' + num(res.added) + ' يوم') : 'مفيش أيام ناقصة — كله موجود');
-      }), 100000, 'الاسترجاع واخد وقت — جرّب تاني')
+      .then(function (txt) { applyText(txt); }), 100000, 'الاسترجاع واخد وقت — جرّب تاني')
       .catch(function (e) { BUSY = 0; say((e && e.message) ? e.message : 'مش عارف أوصل لدرايف'); });
   }
   window.__shiftRestore = run;
+
+  /* ===== من ملف ===== */
+  function pickFile() {
+    say('جاري فتح الملفات…');
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,application/json,text/plain';
+    inp.setAttribute('data-shfile', '1');
+    inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(inp);
+
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      say('جاري القراءة…');
+      var rd = new FileReader();
+      rd.onload = function () { try { applyText(String(rd.result || '')); } catch (e) { say('مش قادر أقرا الملف'); } try { inp.remove(); } catch (e) {} };
+      rd.onerror = function () { BUSY = 0; say('مش قادر أقرا الملف'); try { inp.remove(); } catch (e) {} };
+      try { rd.readAsText(f); } catch (e) { BUSY = 0; say('مش قادر أقرا الملف'); }
+    });
+
+    try { inp.click(); } catch (e) { say('التطبيق مش بيفتح ملفات — استخدم «ضيف يوم يدوي»'); return; }
+    setTimeout(function () {
+      try {
+        if (document.body.contains(inp) && (!inp.files || !inp.files.length)) {
+          say('التطبيق مش بيفتح ملفات — استخدم «ضيف يوم يدوي»');
+        }
+      } catch (e) {}
+    }, 90000);
+  }
+  window.__shiftImport = pickFile;
 
   function btn(job) {
     var extra = LAST ? '<div style="font-size:13.5px;font-weight:700;color:#8A4B00;background:#FFF4E5;border-radius:12px;padding:9px 12px;margin:2px 0 6px;text-align:right;line-height:1.6">' + esc(LAST) + '</div>' : '';
     return '<button type="button" class="wrow" data-shrestore="' + job + '"'
       + ' onclick="try{window.__shiftRestore&&window.__shiftRestore()}catch(e){};return false"'
       + ' style="margin-top:6px;background:#EAF4FF;border:1px solid #CFE3FA">'
-      + '<span>☁️ رجّع أيام الحضور من نسخة درايف</span><b>›</b></button>' + extra;
+      + '<span>☁️ رجّع أيام الحضور من نسخة درايف</span><b>›</b></button>'
+      + '<button type="button" class="wrow" data-shimport="' + job + '"'
+      + ' onclick="try{window.__shiftImport&&window.__shiftImport()}catch(e){};return false"'
+      + ' style="margin-top:6px;background:#F1EEFF;border:1px solid #DCD4FA">'
+      + '<span>📂 استورد نسخة من ملف</span><b>›</b></button>' + extra;
   }
 
   var _v = window.vJob;
@@ -7877,14 +7925,18 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target, a = null;
+    var t = e.target, a = null, b = null;
     while (t && t !== document) {
-      if (t.getAttribute) { a = t.getAttribute('data-shrestore'); if (a) break; }
-      a = null; t = t.parentNode;
+      if (t.getAttribute) {
+        a = t.getAttribute('data-shrestore');
+        b = t.getAttribute('data-shimport');
+        if (a || b) break;
+      }
+      a = null; b = null; t = t.parentNode;
     }
-    if (!a) return;
+    if (!a && !b) return;
     e.preventDefault();
-    run();
+    if (a) run(); else pickFile();
   }, true);
 
   /* محاولة صامتة مرة واحدة عند الفتح: مش بتفتح تسجيل دخول، ومهما حصل مبتعلّقش الزرار */
