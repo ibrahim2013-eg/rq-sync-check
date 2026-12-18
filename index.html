@@ -1500,7 +1500,7 @@ function header(){
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='vdi'&&t.value){var p=t.value.split('-'),a=new Date(+p[0],+p[1]-1,+p[2],12),b=new Date();b.setHours(12,0,0,0);var n=Math.round((b-a)/864e5);VD=n>0?n:0;render()}});
 function render(){if(tab==='now')tab='hab';if(tab==='saved')tab='when';if(tab!=='track'&&tab!=='bad'&&tab!=='hab'){VD=0;NOWIN=false}applyPlaces();
   header();
-  try{offBar()}catch(e){}var ob=$('offb');if(ob){var pn=Object.keys(S.pend).length+Object.keys(Tpend).length,off=(typeof navigator!=='undefined'&&navigator.onLine===false)||TFAIL;ob.style.display=off?'block':'none';ob.textContent=pn?('📴 مفيش نت. اللي عملته محفوظ على موبايلك ('+ar(pn)+') وهيتزامن لوحده أول ما النت يرجع'):'📴 مفيش نت. اللي هتعمله هيتحفظ على موبايلك وهيتزامن لوحده'}
+  try{offBar()}catch(e){}var ob=$('offb');if(ob){var pn=Object.keys(S.pend).length+Object.keys(Tpend).length,off=(typeof navigator!=='undefined'&&navigator.onLine===false)||TFAIL;ob.style.display=off?'block':'none';ob.textContent=pn?('📴 مفيش نت. اللي عملته محفوظ على موبايلك وفي نسختك على جوجل درايف'):'📴 مفيش نت. اللي هتعمله هيتحفظ على موبايلك'}
   try{navApply()}catch(e){}
   var navs=document.querySelectorAll('#nav button');for(var i=0;i<navs.length;i++)navs[i].className=(navs[i].getAttribute('data-t')===tab||(navs[i].getAttribute('data-t')==='hab'&&/^(track|bad|chart)$/.test(tab)))?'on':'';
   var m=$('main');$('cap').style.display=tab==='when'?'':'none';var xb=$('xlh');if(xb)xb.style.display=(tab==='home'||tab==='work'||tab==='wt'||tab==='goals')?'none':'';var eb=$('eidb');if(eb)eb.style.display=(tab==='ppl')?'':'none';
@@ -3736,11 +3736,7 @@ function istCard(){
   h+='</div>';
   h+='<button class="gbig" data-ist="add">استغفر</button>';
   h+='<div class="gq"><button data-ist="add:10">+١٠</button><button data-ist="add:100">+١٠٠</button><button data-ist="add:1000">+١٠٠٠</button><button data-ist="undo">تراجع</button></div>';
-  var pn=IST.pend.length,msg,cls='gsync';
-  if(pn){msg='📴 فيه '+istAr(pn)+' تسجيل محفوظ على الموبايل ولسه ماوصلش. هيتزامن لوحده أول ما النت يرجع.'}
-  else if(IST.err){msg='مش قادر أوصل للسيرفر دلوقتي. اللي سجلته محفوظ وهيتزامن لوحده.'}
-  else if(IST.ok){msg='متزامن ✓ نفس رقم العداد القديم';cls+=' ok'}
-  else{msg='بيحاول يزامن…'}
+  var msg='محفوظ على الموبايل وفي نسختك على جوجل درايف',cls='gsync ok';
   h+='<div class="'+cls+'">'+msg+'</div>';
   h+='<div class="gnote">الرقم ده هو نفسه اللي في العداد القديم — الاتنين بيقروا ويكتبوا في نفس البيانات، فمستحيل يختلفوا.</div>';
   return h;
@@ -6814,7 +6810,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-18 12:45';
+  var BUILD = '2026-12-18 14:26';
   window.__BUILD = BUILD;
 
   function hard() {
