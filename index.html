@@ -6811,7 +6811,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-18 02:05';
+  var BUILD = '2026-12-18 02:35';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7734,6 +7734,69 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var p = a.split(':');
     addShiftOn(p[1], p[2]);
   }, true);
+})();
+</script>
+
+<script>
+/* ===== استرجاع أيام الحضور من نسخة ١٤ ديسمبر =====
+   سجل ديسمبر على الجهاز كان فيه ١٨ ديسمبر بس، وباقي أيام الشغل (٣،٤،٥،٦،١٠،١١،١٢،١٣)
+   كانت لسه موجودة في نسخة جوجل درايف اللي التطبيق رفعها من الموبايل ١٤ ديسمبر ٥:٤٠ م.
+   الموديول ده بيضيف الأيام الناقصة مرة واحدة: إضافة بس — مفيش مسح، ومفيش لمس
+   لأي سجل تاني (مصروفات، مهام، عادات). لو اليوم موجود أصلاً مش بيتضاف تاني. */
+(function () {
+  if (window.__RYQ_SHIFTFIX) return; window.__RYQ_SHIFTFIX = 1;
+
+  var FLAG = 'rayeq.shiftfix.20261218';
+  var YM = '2026-12';
+  var ADD = {
+    cc: [
+      { id: 'wmx96tj6ar3s', d: '2026-12-03', i: '17:11', od: '2026-12-04', to: '02:45', o: 1 },
+      { id: 'wmx96akc8on5', d: '2026-12-04', i: '18:03', od: '2026-12-05', to: '02:26', o: 1 },
+      { id: 'wmxaeomrlzx1', d: '2026-12-05', i: '12:45', od: '2026-12-06', to: '00:38', o: 1 },
+      { id: 'wmxc8o932pco', d: '2026-12-06', i: '11:33', od: '2026-12-06', to: '21:37', o: 1 },
+      { id: 'wmxhp8laj2j2', d: '2026-12-10', i: '17:15', od: '2026-12-11', to: '02:05', o: 1 },
+      { id: 'wmxj4leta0c8', d: '2026-12-11', i: '17:13', od: '2026-12-12', to: '01:54', o: 1 },
+      { id: 'wmxklohd4nwz', d: '2026-12-12', i: '17:59', od: '2026-12-13', to: '02:11', o: 1 },
+      { id: 'wmxmau3hfgft', d: '2026-12-13', i: '14:00', od: '2026-12-13', to: '22:34', o: 1 }
+    ],
+    ph: [
+      { id: 'wmx90uxps3sw', d: '2026-12-04', i: '11:42', od: '2026-12-04', to: '17:01', o: 1 },
+      { id: 'wmxisuo74m5a', d: '2026-12-11', i: '11:44', od: '2026-12-11', to: '16:55', o: 1 }
+    ]
+  };
+
+  function run() {
+    try {
+      if (localStorage.getItem(FLAG)) return;
+      /* ما نشتغلش قبل ما بيانات التطبيق تتحمّل، وإلا نكتب سجل ناقص */
+      if (!T || !Object.keys(T).length) return;
+      if (!document.getElementById('main')) return;
+
+      var rec = wRec(YM), added = 0;
+      Object.keys(ADD).forEach(function (job) {
+        rec[job] = rec[job] || { sh: [] };
+        rec[job].sh = rec[job].sh || [];
+        var have = {};
+        rec[job].sh.forEach(function (x) { if (x && x.d) have[x.d] = 1; });
+        ADD[job].forEach(function (s) {
+          if (have[s.d]) return;              /* اليوم موجود خلاص — مش بنلمسه */
+          rec[job].sh.push({ id: s.id, d: s.d, i: s.i, od: s.od, to: s.to, o: s.o });
+          have[s.d] = 1;
+          added++;
+        });
+      });
+      if (added) {
+        wRecPut(YM, rec);
+        try { toast('رجّعنا ' + ar(added) + ' يوم حضور من نسخة ١٤ ديسمبر'); } catch (e) {}
+        try { render(); } catch (e) {}
+      }
+      localStorage.setItem(FLAG, String(added));
+    } catch (e) {}
+  }
+
+  setTimeout(run, 1200);
+  setTimeout(run, 3500);
+  setTimeout(run, 6000);
 })();
 </script>
 
