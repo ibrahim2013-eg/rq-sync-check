@@ -6812,7 +6812,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-18 18:55';
+  var BUILD = '2026-12-18 19:00';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -8164,7 +8164,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var o = null;
     try { o = (window.__gd && window.__gd.snap) ? window.__gd.snap() : null; } catch (e) { o = null; }
     if (!o || !o.keys || !Object.keys(o.keys).length) return false;
-    try { a.driveAction('backup', JSON.stringify(o)); }
+    try { a.driveAction('backup', JSON.stringify(o.keys)); }
     catch (e) {
       var s = state();
       s.err = String((e && e.message) || e).slice(0, 200);
