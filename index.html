@@ -424,7 +424,6 @@ body:has(#main.habmode) #hd b{font-size:13px}
     <button data-t="wt"><span>⚖️</span>الوزن</button>
   </div>
 </div>
-  <button id="qf" type="button">⏸ وقفة</button>
 <div id="toast"><div id="tmsg"></div><button id="tund">تراجع</button></div>
 
 
@@ -6018,6 +6017,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
   }, true);
 
   function spacer() {
+    return;   /* الزرار العايم اتشال، فمش محتاجين فراغ تحته */
     if (document.getElementById('qf-space')) return;
     var host = document.querySelector('main') || document.body;
     var d = document.createElement('div');
@@ -6812,7 +6812,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-18 18:56';
+  var BUILD = '2026-12-18 18:55';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -8108,6 +8108,139 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 })();
 </script>
 
+
+<script>
+/* ===== نسخة سحابية تلقائية =====
+   بعد أي تعديل وبعد ١٢ ثانية هدوء، بينادي الجسر الأصلي driveAction('backup', نسخة كاملة).
+   من غير أي رسالة نجاح، ومش بينادي 'auto' خالص. لو الحساب مش مربوط (bound=false)
+   مبيعملش أي محاولة. أي خطأ بيرجع في حدث drive-status بيتسجل في التخزين بهدوء. */
+(function () {
+  if (window.__RYQ_CLOUDBK) return; window.__RYQ_CLOUDBK = 1;
+
+  var ST = 'rayeq.cloudbk.v1';
+  var QUIET = 12000, POLL = 4000;
+  var bound = null, lastSig = '';
+
+  function api() {
+    try { return (window.RayeqAndroid && typeof window.RayeqAndroid.driveAction === 'function') ? window.RayeqAndroid : null; } catch (e) { return null; }
+  }
+  function state() { try { return JSON.parse(localStorage.getItem(ST) || 'null') || {}; } catch (e) { return {}; } }
+  function setState(o) { try { localStorage.setItem(ST, JSON.stringify(o)); } catch (e) {} }
+  function sig() {
+    try {
+      var out = [], i, k, v;
+      for (i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (!k || /^rayeq\.(gd\.|gt$)/.test(k)) continue;
+        if (k === ST) continue;
+        if (k.indexOf('brain.') !== 0 && k.indexOf('rayeq') !== 0) continue;
+        v = localStorage.getItem(k) || '';
+        out.push(k + ':' + v.length);
+      }
+      out.sort();
+      return out.join('|');
+    } catch (e) { return ''; }
+  }
+
+  document.addEventListener('drive-status', function (ev) {
+    try {
+      var d = ev && ev.detail;
+      if (typeof d === 'string') d = JSON.parse(d);
+      if (!d || typeof d !== 'object') return;
+      if (typeof d.bound !== 'undefined') bound = !!d.bound;
+      if (d.err) {
+        var s = state();
+        s.err = String(d.err).slice(0, 200);
+        s.errAt = Date.now();
+        setState(s);
+      }
+    } catch (e) {}
+  }, false);
+
+  function backup() {
+    var a = api();
+    if (!a) return false;
+    if (bound === false) return false;
+    var o = null;
+    try { o = (window.__gd && window.__gd.snap) ? window.__gd.snap() : null; } catch (e) { o = null; }
+    if (!o || !o.keys || !Object.keys(o.keys).length) return false;
+    try { a.driveAction('backup', JSON.stringify(o)); }
+    catch (e) {
+      var s = state();
+      s.err = String((e && e.message) || e).slice(0, 200);
+      s.errAt = Date.now();
+      setState(s);
+      return false;
+    }
+    var st = state();
+    st.at = Date.now();
+    st.name = 'auto';
+    delete st.err;
+    setState(st);
+    return true;
+  }
+
+  var timer = null;
+  function tick() {
+    var s = sig();
+    if (s === lastSig) return;
+    lastSig = s;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { timer = null; backup(); }, QUIET);
+  }
+
+  function askStatus(n) {
+    var a = api();
+    if (a) { try { a.driveAction('status'); } catch (e) {} return; }   /* بنعرف bound من حدث drive-status */
+    if (n < 3) setTimeout(function () { askStatus(n + 1); }, n === 0 ? 3000 : 7000);
+  }
+
+  (function boot() {
+    lastSig = sig();
+    askStatus(0);
+    setInterval(tick, POLL);
+  })();
+
+  window.__cloudbk = { now: backup, state: state, bound: function () { return bound; } };
+})();
+</script>
+
+<script>
+/* ===== زرار «حدّث التطبيق»: رد فوري بدل السكوت =====
+   الكود ده جاي حرفيًا من تاب الـAPK. ممنوع أي تنقّل أو location.replace جواه. */
+(function () {
+  if (window.__RYQ_UPMSG) return; window.__RYQ_UPMSG = 1;
+  var BUILD = window.__BUILD || '؟';
+
+  function tellUpd(m) { try { toast(m); } catch (e) {} }
+  function updClick(e) {
+    if (e) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} }
+    tellUpd('بدوّر على تحديث…');
+    var native = false;
+    try { if (window.RayeqAndroid && RayeqAndroid.applyVerifiedUpdate) { native = true; RayeqAndroid.applyVerifiedUpdate(); } } catch (e) {}
+    if (!native) { tellUpd('انت على آخر نسخة · ' + BUILD); return; }
+    setTimeout(function () { tellUpd('انت على آخر نسخة · ' + BUILD); }, 2200);
+  }
+  window.__updateClick = updClick;
+
+  function bind() {
+    try {
+      var b = document.getElementById('bld-up');
+      if (b && b.onclick !== updClick) b.onclick = updClick;
+    } catch (e) {}
+  }
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      bind();
+      return out;
+    };
+  }
+  setTimeout(bind, 1200);
+})();
+</script>
 
 <script>
 /* RYQ_POKE */
