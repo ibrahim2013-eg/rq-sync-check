@@ -5729,6 +5729,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
   function prune() {
     list().then(function (fs) { fs.slice(MAXF).forEach(function (f) { api('https://www.googleapis.com/drive/v3/files/' + f.id, { method: 'DELETE' }).catch(function () {}); }); }).catch(function () {});
   }
+  try { window.__gd = { list: list, api: api, silent: silent }; } catch (e) {}
   function checkRemote() {
     return list().then(function (fs) { remote = fs.length; paint(); return fs; }).catch(function () { remote = -1; paint(); return []; });
   }
@@ -6811,7 +6812,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-18 02:40';
+  var BUILD = '2026-12-18 02:43';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7737,6 +7738,133 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 })();
 </script>
 
+
+<script>
+/* ===== رجّع أيام الحضور من نسخة درايف =====
+   التطبيق بيرفع نسخة احتياطية على درايفه لوحده. لو سجل الحضور على الجهاز ناقص،
+   الموديول ده بيقرا أحدث نسخة من درايفه هو (مش من الكود) وبيضيف الشيفتات اللي
+   ناقصة بس: إضافة — مفيش مسح، ومفيش لمس لأي حاجة تانية، وأي يوم موجود بيتخطى.
+   بيجرّب لوحده أول ما يفتح لو التوكن لسه شغال، وفيه زرار واضح لو محتاج يلمس. */
+(function () {
+  if (window.__RYQ_SHIFTREST) return; window.__RYQ_SHIFTREST = 1;
+
+  var FLAG = 'rayeq.shiftrestore.v1';
+  var BUSY = false, LAST = '';
+
+  function merge(text) {
+    var o = JSON.parse(text), keys = o && o.keys;
+    if (!keys || !keys['brain.track.v1']) return { added: 0, err: 'النسخة مفيهاش سجلات' };
+    var L = (JSON.parse(keys['brain.track.v1']) || {}).l || {};
+    var added = 0;
+    Object.keys(L).forEach(function (id) {
+      if (id.indexOf('cfg|wk|m|') !== 0) return;
+      var ym = id.slice(9), src;
+      try { src = JSON.parse(L[id].x); } catch (e) { return; }
+      if (!src) return;
+      var local = wRec(ym), changed = false;
+      ['cc', 'ph'].forEach(function (job) {
+        var list = (src[job] || {}).sh || [];
+        if (!list.length) return;
+        local[job] = local[job] || { sh: [] };
+        local[job].sh = local[job].sh || [];
+        var have = {};
+        local[job].sh.forEach(function (x) { if (x && x.d) have[x.d] = 1; });
+        list.forEach(function (s) {
+          if (!s || !s.d || have[s.d]) return;
+          local[job].sh.push({ id: s.id || wid(), d: s.d, i: s.i || '', od: s.od || s.d, to: s.to || '', o: s.o ? 1 : 0 });
+          have[s.d] = 1; added++; changed = true;
+        });
+      });
+      if (changed) wRecPut(ym, local);
+    });
+    return { added: added };
+  }
+
+  function run(silentFirst) {
+    if (BUSY) return;
+    var gd = window.__gd;
+    if (!gd) { LAST = 'الربط بجوجل مش جاهز'; return; }
+    BUSY = true; LAST = 'بسترجع…';
+    try { if (!silentFirst) toast('بسترجع من نسخة درايف…'); } catch (e) {}
+    var ready = silentFirst ? gd.silent().then(function (ok) { if (!ok) throw new Error('محتاج تدوس الزرار وتسمح لجوجل'); }) : Promise.resolve();
+    ready
+      .then(function () { return gd.list(); })
+      .then(function (fs) {
+        if (!fs || !fs.length) throw new Error('مفيش نسخة على درايف');
+        return gd.api('https://www.googleapis.com/drive/v3/files/' + fs[0].id + '?alt=media').then(function (r) { return r.text(); });
+      })
+      .then(function (txt) {
+        var res = merge(txt);
+        BUSY = false;
+        if (res.err) { LAST = res.err; try { toast(res.err); } catch (e) {} return; }
+        if (res.added) {
+          try { localStorage.setItem(FLAG, String(res.added)); } catch (e) {}
+          LAST = 'رجّعنا ' + ar(res.added) + ' يوم';
+          try { toast(LAST); } catch (e) {}
+          try { render(); } catch (e) {}
+        } else {
+          try { localStorage.setItem(FLAG, '0'); } catch (e) {}
+          LAST = 'مفيش أيام ناقصة — كله موجود';
+          try { toast(LAST); } catch (e) {}
+          try { render(); } catch (e) {}
+        }
+      })
+      .catch(function (e) {
+        BUSY = false;
+        LAST = (e && e.message) ? e.message : 'مش عارف أوصل لدرايف';
+        try { toast(LAST); } catch (x) {}
+      });
+  }
+  window.__shiftRestore = run;
+
+  /* زرار في شاشة الشغل تحت قايمة الحضور */
+  function btn(job) {
+    var extra = LAST ? '<div style="font-size:12.5px;color:#6B6880;padding:6px 2px 0">' + esc(LAST) + '</div>' : '';
+    return '<button class="wrow" data-shrestore="' + job + '" style="margin-top:6px;background:#EAF4FF;border:1px solid #CFE3FA">'
+      + '<span>☁️ رجّع أيام الحضور من نسخة درايف</span><b>›</b></button>' + extra;
+  }
+
+  var _v = window.vJob;
+  if (typeof _v === 'function') {
+    window.vJob = function (job, ym) {
+      var h = _v.apply(this, arguments);
+      try {
+        if (typeof h === 'string' && h) {
+          /* الزرار بعد «ضيف يوم يدوي» */
+          var at = h.indexOf('data-wk="addsh:' + job + '"');
+          if (at > -1) {
+            var close = h.indexOf('</button>', at);
+            if (close > -1) h = h.slice(0, close + 9) + btn(job) + h.slice(close + 9);
+          }
+        }
+      } catch (e) {}
+      return h;
+    };
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target, a = null;
+    while (t && t !== document) {
+      if (t.getAttribute) { a = t.getAttribute('data-shrestore'); if (a) break; }
+      a = null;
+      t = t.parentNode;
+    }
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    run(false);
+  }, true);
+
+  /* محاولة صامتة أول ما يفتح، لو التوكن لسه شغال */
+  setTimeout(function () {
+    try {
+      if (localStorage.getItem(FLAG) != null) return;
+      var exp = +(localStorage.getItem('rayeq.gd.exp') || 0);
+      if (!(exp > Date.now() + 60000)) return;
+      run(true);
+    } catch (e) {}
+  }, 3000);
+})();
+</script>
 
 <script>
 /* RYQ_POKE */
