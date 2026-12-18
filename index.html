@@ -6811,7 +6811,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-17 17:16';
+  var BUILD = '2026-12-18 02:05';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7630,6 +7630,110 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   setTimeout(ensureTile, 900);
   setTimeout(ensureTile, 2900);
   setTimeout(ensureTile, 4400);
+})();
+</script>
+
+<script>
+/* ===== أيام الشغل كلها في الشهر =====
+   قايمة الحضور كانت بتعرض الأيام المسجلة بس، فالأيام اللي فاتت من غير تسجيل
+   مكانت بتظهرش أصلاً. دلوقتي بتعرض كل أيام شغله في الشهر (الفايت واللي جاي)
+   على حسب أيام الأسبوع اللي هو محددها، والفايت بيتسجل منه على طول. */
+(function () {
+  if (window.__RYQ_WDAYS) return; window.__RYQ_WDAYS = 1;
+
+  function pad(n) { return ('0' + n).slice(-2); }
+  function lastDay(ym) { var p = ym.split('-'); return new Date(+p[0], +p[1], 0).getDate(); }
+  function wdOf(ym, d) { var p = ym.split('-'); return new Date(+p[0], +p[1] - 1, d).getDay(); }
+
+  function addShiftOn(job, ds) {
+    var d0 = new Date(ds + 'T12:00:00');
+    wkOpen('➕ ' + dLabel(ds) + ' · ' + DNM[d0.getDay()], [
+      { l: 'وقت الدخول', t: 'time', v: '' },
+      { l: 'وقت الخروج', t: 'time', v: '' }
+    ], function (v) {
+      var i = String(v[0] || '').trim(), o = String(v[1] || '').trim();
+      if (!i) { toast('اكتب وقت الدخول'); return false; }
+      if (!o) { toast('اكتب وقت الخروج كمان'); return false; }
+      var sh = { id: wid(), d: ds, i: i, od: ds, to: o, o: 1 };
+      if (!wMin(sh)) {
+        var nd = new Date(ds + 'T12:00:00');
+        nd.setDate(nd.getDate() + 1);
+        sh.od = nd.getFullYear() + '-' + pad(nd.getMonth() + 1) + '-' + pad(nd.getDate());
+        if (!wMin(sh)) { toast('وقت الخروج لازم يبقى بعد الدخول'); return false; }
+      }
+      var m = ds.slice(0, 7), r = wRec(m);
+      r[job].sh = r[job].sh.filter(function (q) { return q.id !== sh.id; });
+      r[job].sh.push(sh);
+      wRecPut(m, r);
+      toast('اتسجل يوم ' + dLabel(ds));
+      render();
+    }, null, 'الساعات بتتحسب من الفرق بين الدخول والخروج.');
+  }
+
+  function rowFor(job, ym, ds, shifts, rate, today) {
+    var h = '', k;
+    if (shifts && shifts.length) {
+      for (k = 0; k < shifts.length; k++) {
+        var x = shifts[k], m = wMin(x);
+        h += '<button class="wrow" data-wk="sh:' + job + ':' + x.id + '"><span>' + dLabel(x.d) + ' · ' + t12(x.i) + ' ← ' + (x.o ? t12(x.to) : 'لسه') + '</span><b>' + (m ? wHM(m) + ' · ' + wF(r2(m / 60 * rate)) + ' ج' : (x.o ? '⚠️ راجع الوقت' : 'شغال')) + '</b></button>';
+      }
+      return h;
+    }
+    var wd = wdOf(ym, +ds.slice(8)), label = dLabel(ds) + ' · ' + DNM[wd];
+    if (ds > today) return '<div class="wrow" style="opacity:.45"><span>' + label + '</span><b>لسه جاي</b></div>';
+    return '<button class="wrow" data-wk="addshd:' + job + ':' + ds + '" style="border:1px dashed #C9C3E4"><span>' + label + ' · مسجلش</span><b>سجّل ›</b></button>';
+  }
+
+  function rebuild(h, job, ym) {
+    var st = wSet(), days = (st[job] && st[job].days) || [];
+    if (!days.length) return h;
+    var J = wJob(job, ym), today = wToday(), last = lastDay(ym), i, ds;
+    var byDate = {};
+    (J.sh || []).forEach(function (x) { (byDate[x.d] = byDate[x.d] || []).push(x); });
+    var list = [];
+    for (i = last; i >= 1; i--) { if (days.indexOf(wdOf(ym, i)) < 0) continue; list.push(ym + '-' + pad(i)); }
+    Object.keys(byDate).forEach(function (d) { if (list.indexOf(d) < 0) list.push(d); });
+    /* النهارده وفات منه فوق (الأحدث الأول)، والأيام الجاية تحت (الأقرب الأول) */
+    list.sort(function (a, b) {
+      var fa = a > today, fb = b > today;
+      if (fa !== fb) return fa ? 1 : -1;
+      return fa ? (a < b ? -1 : 1) : (a < b ? 1 : -1);
+    });
+    var rec = 0;
+    list.forEach(function (d) { if (byDate[d]) rec++; });
+    var rows = '';
+    list.forEach(function (d) { rows += rowFor(job, ym, d, byDate[d], J.rate, today); });
+    var head = '<div class="h2" style="margin:12px 0 4px">أيام الحضور (' + ar(rec) + ' من ' + ar(list.length) + ')</div>';
+    var A = '<div class="h2" style="margin:12px 0 4px">أيام الحضور (';
+    var B = '<button class="prim" style="background:#6C5CE7;margin-top:8px" data-wk="addsh:';
+    var i1 = h.indexOf(A), i2 = h.indexOf(B);
+    if (i1 < 0 || i2 < 0 || i2 < i1) return h;
+    return h.slice(0, i1) + head + rows + h.slice(i2);
+  }
+
+  var _v = window.vJob;
+  if (typeof _v === 'function') {
+    window.vJob = function (job, ym) {
+      var h = _v.apply(this, arguments);
+      try {
+        if (typeof h === 'string' && h) h = rebuild(h, job, ym || wMon());
+      } catch (e) {}
+      return h;
+    };
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target, a = null;
+    while (t && t !== document) {
+      if (t.getAttribute) { a = t.getAttribute('data-wk'); if (a && a.indexOf('addshd:') === 0) break; }
+      a = null;
+      t = t.parentNode;
+    }
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    var p = a.split(':');
+    addShiftOn(p[1], p[2]);
+  }, true);
 })();
 </script>
 
