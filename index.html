@@ -5729,7 +5729,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
   function prune() {
     list().then(function (fs) { fs.slice(MAXF).forEach(function (f) { api('https://www.googleapis.com/drive/v3/files/' + f.id, { method: 'DELETE' }).catch(function () {}); }); }).catch(function () {});
   }
-  try { window.__gd = { list: list, api: api, silent: silent, fresh: fresh,
+  try { window.__gd = { list: list, api: api, silent: silent, fresh: fresh, snap: snap,
     login: function () { return ask(''); },
     tokenNow: function () { return (tok && exp > now() + 60000) ? tok : ''; } }; } catch (e) {}
   function checkRemote() {
@@ -6814,7 +6814,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-18 12:40';
+  var BUILD = '2026-12-18 12:45';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7966,155 +7966,47 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </script>
 
 <script>
-/* ===== بيانات الدخول (مقفولة برقم سري) =====
-   البيانات بتتخزن مشفّرة بـAES-GCM ومفتاح مشتق من الرقم السري بـPBKDF2.
-   مفيش أي بيانات دخول مكتوبة في الكود، ومفيش أي حاجة بتتبعت لأي مكان.
-   القفل بيفتح للجلسة بس: أي إعادة تحميل بترجّع القفل. */
+/* ===== بيانات الدخول =====
+   مكانين شغل: الكول سنتر والصيدلية. اسم مستخدم وكلمة سر لكل مكان، مع نسخ وتعديل.
+   التخزين عادي في localStorage تحت رايق.vault.v1، فبيتحفظ في نسخة درايف زي أي
+   مفتاح تاني، وبيرجع مع الاسترجاع على تليفون جديد. مفيش أي بيانات في الكود. */
 (function () {
-  if (window.__RYQ_CRED) return; window.__RYQ_CRED = 1;
+  if (window.__RYQ_CRED === 4) return; window.__RYQ_CRED = 4;
 
   var VK = 'rayeq.vault.v1';
   var PLACES = [
     { id: 'cc', name: 'كول سنتر د. نهى', ic: '🎧' },
     { id: 'ph', name: 'صيدلية د. تامر', ic: '🏪' }
   ];
-  var S = { open: false, items: null, key: null, err: '', edit: '', show: {}, msg: '' };
+  var S = { open: {}, edit: '' };
 
-  function canCrypt() {
-    return !!(window.crypto && window.crypto.subtle && window.TextEncoder && window.TextDecoder && window.crypto.getRandomValues);
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(VK) || 'null');
+      if (o && o.items && o.items.length) return o.items;
+    } catch (e) {}
+    return [];
   }
-  function hasVault() { try { return !!localStorage.getItem(VK); } catch (e) { return false; } }
-  function b64(buf) { var b = new Uint8Array(buf), s = '', i; for (i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
-  function ub64(str) { var s = atob(str), u = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-
-  function derive(pin, salt) {
-    return crypto.subtle.importKey('raw', new TextEncoder().encode(pin), { name: 'PBKDF2' }, false, ['deriveKey'])
-      .then(function (k) {
-        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' }, k,
-          { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-      });
-  }
-  function firstSave(pin, items) {
-    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-    return derive(pin, salt).then(function (key) {
-      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(items)))
-        .then(function (ct) {
-          localStorage.setItem(VK, JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
-          S.key = key; S.items = items;
-        });
+  function items() {
+    var cur = load();
+    return PLACES.map(function (p) {
+      var f = null, i;
+      for (i = 0; i < cur.length; i++) if (cur[i] && cur[i].id === p.id) f = cur[i];
+      return { id: p.id, name: p.name, user: (f && f.user) || '', pass: (f && f.pass) || '' };
     });
   }
-  function reSave(items) {
-    var iv = crypto.getRandomValues(new Uint8Array(12));
-    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, S.key, new TextEncoder().encode(JSON.stringify(items)))
-      .then(function (ct) {
-        var o; try { o = JSON.parse(localStorage.getItem(VK) || 'null'); } catch (e) { o = null; }
-        if (!o) throw new Error('مفيش قسم محفوظ');
-        o.iv = b64(iv); o.ct = b64(ct);
-        localStorage.setItem(VK, JSON.stringify(o));
-        S.items = items;
-      });
-  }
-  function openVault(pin) {
-    var o; try { o = JSON.parse(localStorage.getItem(VK) || 'null'); } catch (e) { o = null; }
-    if (!o || !o.ct) return Promise.reject(new Error('مفيش قسم محفوظ'));
-    return derive(pin, ub64(o.salt)).then(function (key) {
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(o.iv) }, key, ub64(o.ct)).then(function (pt) {
-        var it = JSON.parse(new TextDecoder().decode(pt));
-        S.key = key; S.items = it;
-      });
-    });
+  function save(list) {
+    try { localStorage.setItem(VK, JSON.stringify({ v: 1, at: Date.now(), items: list })); } catch (e) {}
   }
 
   function tst(m) { try { toast(m); } catch (e) {} }
   function refresh() { try { render(); } catch (e) {} }
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || '') : ''; }
-  function note(t) { return '<div style="font-size:13px;color:#7A8199;line-height:1.7;margin:6px 0">' + t + '</div>'; }
-  function errBox(t) { return '<div style="font-size:13.5px;font-weight:700;color:#9B2C2C;background:#FDECEC;border-radius:12px;padding:9px 12px;margin:6px 0">' + esc(t) + '</div>'; }
-  function okBox(t) { return '<div style="font-size:13.5px;font-weight:700;color:#1F5E3C;background:#E6F7EC;border-radius:12px;padding:9px 12px;margin:6px 0">' + esc(t) + '</div>'; }
-  function pinBox(id, ph) {
-    return '<input id="' + id + '" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="' + ph + '"'
-      + ' style="width:100%;box-sizing:border-box;font:inherit;font-size:24px;letter-spacing:10px;text-align:center;padding:12px;border:1px solid #DAD5F0;border-radius:14px;background:#fff;margin:6px 0;color:#2B2A3A">';
-  }
-  function field(id, label, v, type) {
-    return '<div style="font-size:13px;color:#7A8199;margin-top:6px">' + label + '</div>'
-      + '<input id="' + id + '" value="' + esc(v || '') + '" autocomplete="off" ' + (type === 'pass' ? 'type="text" ' : '')
-      + 'style="width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:11px;border:1px solid #DAD5F0;border-radius:14px;background:#fff;margin-top:3px;color:#2B2A3A">';
-  }
-  function btn(label, act, bg, fg, extra) {
-    return '<button type="button" class="prim" data-cred="' + act + '" style="' + (extra || '') + 'background:' + bg + ';color:' + (fg || '#fff') + '">' + label + '</button>';
-  }
-
-  function setupUI() {
-    return '<div style="font-size:14px;color:#5A5670;margin:2px 0 4px">أول مرة: اختار رقم سري ٤ أرقام.</div>'
-      + pinBox('cv-p1', 'الرقم السري')
-      + pinBox('cv-p2', 'أكده تاني')
-      + (S.err ? errBox(S.err) : '')
-      + btn('حفظ وفتح', 'setup', '#6C5CE7', '#fff', 'margin-top:6px;')
-      + note('لو نسيت الرقم بعدين مفيش استرجاع — بس تقدر تمسح القسم وتدخل البيانات من الأول.');
-  }
-  function lockUI() {
-    return '<div style="font-size:14px;color:#5A5670;margin:2px 0 4px">ادخل الرقم السري عشان تشوف البيانات.</div>'
-      + pinBox('cv-p1', '••••')
-      + (S.err ? errBox(S.err) : '')
-      + btn('فتح', 'unlock', '#6C5CE7', '#fff', 'margin-top:6px;')
-      + note('نسيت الرقم؟ مفيش استرجاع. تقدر تمسح القسم وتعيد الإدخال من الأول.')
-      + '<button type="button" class="wrow" data-cred="wipe" style="margin-top:6px;background:#FDECEC;border:1px solid #F5C2C2"><span>🗑️ امسح القسم وأعد الإدخال</span><b>‹</b></button>';
-  }
-  function listUI() {
-    var h = '';
-    (S.items || []).forEach(function (it) {
-      var p = null, i;
-      for (i = 0; i < PLACES.length; i++) if (PLACES[i].id === it.id) p = PLACES[i];
-      if (!p) p = { id: it.id, name: it.name || 'مكان', ic: '🔑' };
-      h += '<div style="border:1px solid #EEE9FA;border-radius:16px;padding:11px;margin:8px 0 0">';
-      h += '<div style="font-weight:800;font-size:16.5px">' + p.ic + ' ' + esc(p.name) + '</div>';
-      if (S.edit === it.id) {
-        h += field('cv-u', 'اسم المستخدم', it.user);
-        h += field('cv-p', 'كلمة السر', it.pass);
-        h += '<div style="display:flex;gap:8px;margin-top:10px">'
-          + btn('حفظ', 'save:' + it.id, '#3FA796', '#fff', 'flex:1;')
-          + btn('إلغاء', 'cancel', '#EEE', '#3A3552', 'flex:1;') + '</div>';
-      } else {
-        h += '<div class="pl"><span>اسم المستخدم</span><b style="max-width:62%;overflow:hidden;text-overflow:ellipsis">' + (it.user ? esc(it.user) : '—') + '</b></div>';
-        h += '<div class="pl"><span>كلمة السر</span><b>' + (it.pass ? (S.show[it.id] ? esc(it.pass) : '••••••') : '—') + '</b></div>';
-        h += '<div style="display:flex;gap:8px;margin-top:9px">'
-          + btn('نسخ الاسم', 'copyu:' + it.id, '#EAF4FF', '#1E4E8C', 'flex:1;')
-          + btn('نسخ كلمة السر', 'copyp:' + it.id, '#EAF4FF', '#1E4E8C', 'flex:1;') + '</div>';
-        h += '<div style="display:flex;gap:8px;margin-top:6px">'
-          + btn(S.show[it.id] ? '👁 إخفاء' : '👁 إظهار', 'show:' + it.id, '#F1EEFF', '#4B3F9E', 'flex:1;')
-          + btn('✏️ تعديل', 'edit:' + it.id, '#FFF1BF', '#7C4A0E', 'flex:1;') + '</div>';
-      }
-      h += '</div>';
-    });
-    h += '<button type="button" class="wrow" data-cred="lock" style="margin-top:10px"><span>🔒 اقفل القسم</span><b>‹</b></button>';
-    return h;
-  }
-
-  function card() {
-    var h = '<div class="wcard" id="cred-card" style="margin:0 0 10px">';
-    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
-      + '<div style="font-weight:800;font-size:17px">🔐 بيانات الدخول</div>'
-      + btn(S.open ? 'إغلاق' : 'فتح', 'toggle', S.open ? '#EEE' : '#6C5CE7', S.open ? '#3A3552' : '#fff', 'width:auto;padding:10px 18px;flex:none;')
-      + '</div>';
-    if (!S.open) return h + note('الكول سنتر والصيدلية — مقفولة برقم سري.') + '</div>';
-    if (!canCrypt()) return h + errBox('التشفير مش متاح في النسخة دي من التطبيق — لازم يتحدّث الأول.') + '</div>';
-    if (!hasVault()) h += setupUI();
-    else if (!S.items) h += lockUI();
-    else h += listUI();
-    return h + '</div>';
-  }
+  function note(t) { return '<div style="font-size:12.5px;color:#7A8199;line-height:1.7;margin:8px 0 0">' + t + '</div>'; }
 
   function copyText(t) {
     if (!t) { tst('مفيش حاجة تتنسخ'); return; }
     var done = function () { tst('اتنسخ ✓'); };
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(t).then(done, function () { legacy(); });
-        return;
-      }
-    } catch (e) {}
-    legacy();
     function legacy() {
       try {
         var a = document.createElement('textarea');
@@ -8124,65 +8016,75 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         a.select(); a.setSelectionRange(0, t.length);
         document.execCommand('copy');
         a.remove(); done();
-      } catch (e) { tst('مش قادر أنسخ — اضغط مطوّل على النص وانسخه'); }
+      } catch (e) { tst('مش قادر أنسخ — اضغط مطوّل وانسخ'); }
     }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, legacy); return; }
+    } catch (e) {}
+    legacy();
+  }
+
+  function field(id, label, v) {
+    return '<div style="font-size:13px;color:#7A8199;margin-top:6px">' + label + '</div>'
+      + '<input id="' + id + '" value="' + esc(v || '') + '" autocomplete="off" '
+      + 'style="width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:11px;border:1px solid #DAD5F0;border-radius:14px;background:#fff;margin-top:3px;color:#2B2A3A">';
+  }
+
+  function detail(it) {
+    var h = '<div style="border:1px solid #EEE9FA;border-radius:16px;padding:11px;margin:0 0 6px;background:#fff">';
+    if (S.edit === it.id) {
+      h += field('cv-u', 'اسم المستخدم', it.user);
+      h += field('cv-p', 'كلمة السر', it.pass);
+      h += '<div style="display:flex;gap:8px;margin-top:10px">'
+        + '<button type="button" class="prim" data-cred="save:' + it.id + '" style="flex:1;background:#3FA796;color:#fff">حفظ</button>'
+        + '<button type="button" class="prim" data-cred="cancel" style="flex:1;background:#EEE;color:#3A3552">إلغاء</button></div>';
+      return h + '</div>';
+    }
+    h += '<div class="pl"><span>اسم المستخدم</span><b style="max-width:62%;overflow:hidden;text-overflow:ellipsis">' + (it.user ? esc(it.user) : '—') + '</b></div>';
+    h += '<div class="pl"><span>كلمة السر</span><b style="max-width:62%;overflow:hidden;text-overflow:ellipsis">' + (it.pass ? esc(it.pass) : '—') + '</b></div>';
+    h += '<div style="display:flex;gap:8px;margin-top:9px">'
+      + '<button type="button" class="prim" data-cred="copyu:' + it.id + '" style="flex:1;background:#EAF4FF;color:#1E4E8C">نسخ الاسم</button>'
+      + '<button type="button" class="prim" data-cred="copyp:' + it.id + '" style="flex:1;background:#EAF4FF;color:#1E4E8C">نسخ كلمة السر</button></div>';
+    h += '<div style="display:flex;gap:8px;margin-top:6px">'
+      + '<button type="button" class="prim" data-cred="edit:' + it.id + '" style="flex:1;background:#FFF1BF;color:#7C4A0E">✏️ تعديل</button>'
+      + '<button type="button" class="prim" data-cred="close:' + it.id + '" style="flex:1;background:#F1EEFF;color:#4B3F9E">إغلاق</button></div>';
+    return h + '</div>';
+  }
+
+  function card() {
+    var list = items(), h = '<div class="wcard" id="cred-card" style="margin:0 0 10px">';
+    h += '<div style="font-weight:800;font-size:17px;margin-bottom:2px">🔑 بيانات الدخول</div>';
+    list.forEach(function (it) {
+      var p = PLACES.filter(function (x) { return x.id === it.id; })[0] || { ic: '🔑' };
+      h += '<button type="button" class="wrow" data-cred="open:' + it.id + '" style="margin-top:6px">'
+        + '<span>' + p.ic + ' ' + esc(it.name) + '</span><b>' + (S.open[it.id] ? '⌄' : '‹') + '</b></button>';
+      if (S.open[it.id] || S.edit === it.id) h += detail(it);
+    });
+    h += note('بتتحفظ في نسخة درايف زي باقي بيانات التطبيق، وبترجع مع الاسترجاع على تليفون جديد.');
+    return h + '</div>';
   }
 
   function act(a) {
-    var p, id;
-    S.msg = '';
-    if (a === 'toggle') {
-      S.open = !S.open; S.err = ''; S.edit = '';
-      if (!S.open) { S.items = null; S.key = null; }
-      return refresh();
-    }
-    if (a === 'setup') {
-      p = val('cv-p1'); var q = val('cv-p2');
-      if (!/^[0-9]{4}$/.test(p)) { S.err = 'الرقم لازم ٤ أرقام'; return refresh(); }
-      if (p !== q) { S.err = 'الرقمين مش زي بعض'; return refresh(); }
-      S.err = '';
-      firstSave(p, PLACES.map(function (x) { return { id: x.id, name: x.name, user: '', pass: '' }; }))
-        .then(function () { tst('اتقفل بالرقم ✓'); refresh(); })
-        .catch(function (e) { S.err = 'مش قادر أشفر البيانات: ' + ((e && e.message) || ''); refresh(); });
-      return;
-    }
-    if (a === 'unlock') {
-      p = val('cv-p1');
-      if (!/^[0-9]{4}$/.test(p)) { S.err = 'الرقم لازم ٤ أرقام'; return refresh(); }
-      S.err = '';
-      openVault(p).then(function () { S.err = ''; S.show = {}; refresh(); })
-        .catch(function () { S.err = 'الرقم غلط'; refresh(); });
-      return;
-    }
-    if (a === 'lock') { S.items = null; S.key = null; S.edit = ''; S.err = ''; S.show = {}; tst('اتقفل'); return refresh(); }
-    if (a === 'wipe') {
-      if (!confirm('هيتشال القسم والبيانات المشفّرة كلها، ومفيش رجوع. متأكد؟')) return;
-      try { localStorage.removeItem(VK); } catch (e) {}
-      S.items = null; S.key = null; S.edit = ''; S.err = '';
-      tst('اتمسح — ادخل البيانات من الأول'); return refresh();
-    }
+    var id = '';
+    if (a.indexOf('open:') === 0) { id = a.slice(5); S.open[id] = !S.open[id]; S.edit = ''; return refresh(); }
+    if (a.indexOf('close:') === 0) { id = a.slice(6); S.open[id] = false; S.edit = ''; return refresh(); }
+    if (a.indexOf('edit:') === 0) { id = a.slice(5); S.open[id] = true; S.edit = id; return refresh(); }
     if (a === 'cancel') { S.edit = ''; return refresh(); }
-    if (a.indexOf('show:') === 0) { id = a.slice(5); S.show[id] = !S.show[id]; return refresh(); }
-    if (a.indexOf('edit:') === 0) { S.edit = a.slice(5); return refresh(); }
     if (a.indexOf('copyu:') === 0 || a.indexOf('copyp:') === 0) {
       id = a.slice(6);
-      var it = null, i;
-      for (i = 0; i < (S.items || []).length; i++) if (S.items[i].id === id) it = S.items[i];
+      var list = items(), i, it = null;
+      for (i = 0; i < list.length; i++) if (list[i].id === id) it = list[i];
       if (!it) return;
       return copyText(a.indexOf('copyu:') === 0 ? it.user : it.pass);
     }
     if (a.indexOf('save:') === 0) {
       id = a.slice(5);
-      var u = val('cv-u'), pw = val('cv-p'), nx = [], found = false, j;
-      for (j = 0; j < (S.items || []).length; j++) {
-        if (S.items[j].id === id) { nx.push({ id: id, name: S.items[j].name, user: u, pass: pw }); found = true; }
-        else nx.push(S.items[j]);
-      }
-      if (!found) return;
+      var u = val('cv-u'), pw = val('cv-p'), list2 = items(), j;
+      for (j = 0; j < list2.length; j++) if (list2[j].id === id) { list2[j].user = u; list2[j].pass = pw; }
+      save(list2);
       S.edit = '';
-      reSave(nx).then(function () { tst('اتحفظ ✓'); refresh(); })
-        .catch(function (e) { S.err = 'مش قادر أحفظ: ' + ((e && e.message) || ''); refresh(); });
-      return;
+      tst('اتحفظ ✓');
+      return refresh();
     }
   }
 
@@ -8197,14 +8099,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     act(a);
   }, true);
 
-  /* الكارت أول حاجة في تاب الشغل */
   var _vw = window.vWork;
   if (typeof _vw === 'function') {
     window.vWork = function () {
       var h = _vw.apply(this, arguments);
-      try {
-        if (!wsub && typeof h === 'string') h = card() + h;
-      } catch (e) {}
+      try { if (!wsub && typeof h === 'string') h = card() + h; } catch (e) {}
       return h;
     };
   }
