@@ -5456,6 +5456,8 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
         alert('الحفظ فشل. استخدم «انسخ».');
         return;
       }
+      /* جوه التطبيق من غير saveBackup: التنزيل مش بيعمل حاجة، فمنوعدش بحاجة */
+      if (window.RayeqAndroid) { alert('الحفظ على الجهاز مش متاح في النسخة دي من التطبيق — انسخ النص من الخانة.'); return; }
       try {
         var b = new Blob([json], { type: 'application/json' });
         var a = document.createElement('a');
@@ -6810,7 +6812,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-18 18:46';
+  var BUILD = '2026-12-18 18:56';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -8106,95 +8108,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 })();
 </script>
 
-<script>
-/* ===== نسخة محلية تلقائية على الجهاز =====
-   بعد أي تعديل، وبعد ~٣٠ ثانية هدوء، بيحفظ نسخة كاملة كملف واحد في التنزيلات
-   عن طريق الجسر الأصلي RayeqAndroid.saveBackup — من غير أي دوسة ومن غير جوجل.
-   ملف اليوم بيتكتب فوق نفسه. لو الجسر مش موجود، رسالة صغيرة مرة واحدة بس. */
-(function () {
-  if (window.__RYQ_AUTOBK) return; window.__RYQ_AUTOBK = 1;
-
-  var ST = 'rayeq.autobk.v1';      /* آخر حفظ: البصمة والوقت والاسم */
-  var WARN = 'rayeq.autobk.warn';  /* رسالة «مش متاح» مرة واحدة */
-  var QUIET = 30000;               /* هدوء ٣٠ ثانية */
-  var POLL = 4000;
-
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function bridge() {
-    try { return (window.RayeqAndroid && typeof window.RayeqAndroid.saveBackup === 'function') ? window.RayeqAndroid : null; } catch (e) { return null; }
-  }
-  function sig() {
-    try {
-      var out = [], i, k, v;
-      for (i = 0; i < localStorage.length; i++) {
-        k = localStorage.key(i);
-        if (!k || /^rayeq\.(gd\.|gt$)/.test(k)) continue;
-        if (k.indexOf('brain.') !== 0 && k.indexOf('rayeq') !== 0) continue;
-        v = localStorage.getItem(k) || '';
-        out.push(k + ':' + v.length);
-      }
-      out.sort();
-      return out.join('|');
-    } catch (e) { return ''; }
-  }
-  function state() { try { return JSON.parse(localStorage.getItem(ST) || 'null') || {}; } catch (e) { return {}; } }
-  function setState(o) { try { localStorage.setItem(ST, JSON.stringify(o)); } catch (e) {} }
-
-  function fileName() {
-    var d = new Date();
-    return 'rayeq-nuskha-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
-  }
-
-  function saveNow(s) {
-    var o = null;
-    try { o = (window.__gd && window.__gd.snap) ? window.__gd.snap() : null; } catch (e) { o = null; }
-    if (!o || !o.keys || !Object.keys(o.keys).length) return false;
-    var json = JSON.stringify(o);
-    var name = fileName();
-    var res = '';
-    try { res = String(bridge().saveBackup(name, json)); }
-    catch (e) { res = 'err:' + ((e && e.message) || 'x'); }
-    setState({ at: Date.now(), name: name, sig: s, res: res.slice(0, 40) });
-    return res.indexOf('ok:') === 0;
-  }
-
-  var last = sig(), timer = null, warned = false;
-
-  function tick() {
-    var s = sig();
-    if (s === last) return;
-    last = s;
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(function () {
-      timer = null;
-      var b = bridge();
-      if (!b) {
-        if (!warned) {
-          warned = true;
-          try { if (localStorage.getItem(WARN) !== '1') { localStorage.setItem(WARN, '1'); toast('النسخة التلقائية على الجهاز مش متاحة هنا — استخدم «احفظ ملف»'); } } catch (e) {}
-        }
-        return;
-      }
-      var cur = sig();
-      saveNow(cur);
-      last = cur;
-    }, QUIET);
-  }
-
-  /* أول ما يفتح: لو فيه تعديلات من آخر مرة ومااتحفظتش، احفظها بعد الهدوء */
-  (function boot() {
-    var st = state(), s = sig();
-    if (st.sig && st.sig !== s && bridge()) {
-      setTimeout(function () { saveNow(sig()); }, 8000);
-    } else if (st.sig && st.sig !== s) {
-      last = s;
-    }
-    setInterval(tick, POLL);
-  })();
-
-  window.__autobk = { save: function () { return saveNow(sig()); }, file: fileName, state: state };
-})();
-</script>
 
 <script>
 /* RYQ_POKE */
