@@ -1706,7 +1706,7 @@ var plEd=null;
 function openPe(id){plEd=id;var p=id==='new'?{t:'',g:'',a:'',q:''}:S.items[id];if(!p)return;
   $('pe-t').value=p.t||'';$('pe-g').value=p.g||'';$('pe-r').value=p.a||'';$('pe-q').value=p.q||'';$('pe-pn').value=p.pn||'';
   $('pe-del').style.display=id==='new'?'none':'';$('pe-more').open=!!(p.g||p.a);$('pe').style.display='flex'}
-function gyGet(){var o=wGet('cfg|gy',null);if(o&&o.l)return o;return {l:[{id:'g1',t:'أكياس زبالة',k:0},{id:'g2',t:'طبق رز بلبن',k:0},{id:'g3',t:'كربوهيدرات من ماكس ماسل (لو متاح)',k:0},{id:'g4',t:'بوكس ترتيب فاضي للكمبيوتر وملحقاته',k:0},{id:'g5',t:'بوكس ترتيب فاضي للأدوية',k:0},{id:'g6',t:'بوكس ترتيب فاضي للمكملات اليومية',k:0},{id:'g7',t:'استك مقاومة أخضر (لتثبيت السرير من الناحية التانية)',k:0}]}}
+function gyGet(){var o=wGet('cfg|gy',null);if(o&&o.l)return o;return {l:[]}}
 function vGy(){var o=gyGet(),h='<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><button class="back" data-sub="">← رجوع</button><div class="h2" style="margin:0">🛒 وانت خارج من الجيم</div></div><div class="pnote" style="margin:2px 2px 8px">حاجات تشتريها. أول تلاتة وانت خارج من الجيم قبل ما توصل السكن. علّم اللي خلّصته.</div>';
   var n=0;o.l.forEach(function(i){if(i.k)n++;h+='<div class="row'+(i.k?' done':'')+'"><button class="ck" data-gyt="'+i.id+'" aria-label="علّم"></button><div class="tx" data-gye="'+i.id+'"'+(i.k?' style="text-decoration:line-through;color:#8C88A3"':'')+'>'+esc(i.t)+'</div></div>'});
   if(!o.l.length)h+='<div class="empty"><b>✨</b>القايمة فاضية</div>';
@@ -6424,11 +6424,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
   /* بنود أكل مبدئية: أسماء عامة، وأي سعر بيبدأ من غيره بيتغيّر بدوسة منه.
      مفيش أي مصروف بيتسجل لوحده ولا تاريخ متثبت في الكود. */
-  var SEED = [
-    { n: 'رز بلبن', e: '🍮', a: 40, v: { '2': [40, 34], '1': [35] } },
-    { n: 'بسطرمة', e: '🥩', a: 70, v: { '1': [70] } },
-    { n: 'جبنة رومي', e: '🧀', a: 30, v: { '1': [30] } }
-  ];
+  var SEED = [];   /* مفيش بنود شخصية مثبتة في الكود: هو اللي بيضيف بنوده بنفسه */
 
   function seed() {
     var st = wSet(), qi = st.qi || [], ch = 0, i;
@@ -6803,7 +6799,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-19 03:20';
+  var BUILD = '2026-12-19 03:30';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7087,46 +7083,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 })();
 </script>
 
-<script>
-/* ===== مكان جديد: «بيت مها أختي» =====
-   بيتضاف مرة واحدة بس في «أماكن»، تحت القاهرة / قنصوه الغوري — القاهرة الجديدة،
-   بلينك الخريطة والإحداثيات اللي بعتهم. مفيش أي مكان تاني بيتلمس. */
-(function () {
-  if (window.__RYQ_PLMAHA) return; window.__RYQ_PLMAHA = 1;
-
-  var NAME = 'بيت مها أختي';
-  var ID = 'pl_maha_sister';
-  var LINK = 'https://maps.app.goo.gl/h79SPLqfpfsLPzji8';
-  var COORD = '30.0569161,31.4463843';
-
-  function seed() {
-    try {
-      if (typeof S === 'undefined' || !S || !S.items) return;
-      var k;
-      for (k in S.items) {
-        var it = S.items[k];
-        if (it && it.k === 'place' && !it.del && String(it.t || '').indexOf('بيت مها') === 0) return;
-      }
-      var maxc = 0;
-      for (k in S.items) {
-        var p = S.items[k];
-        if (p && p.k === 'place' && p.cr > maxc) maxc = p.cr;
-      }
-      S.items[ID] = {
-        id: ID, k: 'place', t: NAME, ic: '🏠',
-        g: 'القاهرة', a: 'قنصوه الغوري — القاهرة الجديدة',
-        q: LINK + ' @' + COORD,
-        cr: maxc + 1, u: Date.now(), del: 0, done: 0
-      };
-      if (typeof persist === 'function') persist();
-      if (typeof render === 'function') render();
-    } catch (e) {}
-  }
-
-  setTimeout(seed, 1800);
-  setTimeout(seed, 3500);
-})();
-</script>
 
 <script>
 /* ===== تاب المواصلات: نفس نظام «أكل ثابت» بالظبط =====
