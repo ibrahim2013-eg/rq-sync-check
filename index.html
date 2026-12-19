@@ -6812,7 +6812,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-19 03:05';
+  var BUILD = '2026-12-19 03:12';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -8325,7 +8325,48 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     window.__ldMsg = hit.back ? 'اتعلم إنها رجعت ✓' : 'رجعت مفتوحة تاني';
   }
 
-  /* ===== الاستيراد الإضافي ===== */
+  /* ===== الاستيراد الإضافي =====
+     مسموح بمفتاحين بس: مصروفات شهر (cfg|wk|e|YYYY-MM) ومصفوفة lend جوه cfg|wk|debt.
+     كل سطر بيتفحص حقولًا ونوعًا وتاريخًا، وأي حقل زيادة بيتشال، والنصوص بتتنضّف من
+     أي وسوم. أي مفتاح تاني أو شكل تاني بيترفض من غير أي كتابة. */
+  var RX_EXP = /^cfg\|wk\|e\|\d{4}-\d{2}$/;
+  var RX_DATE = /^\d{4}-\d{2}-\d{2}$/;
+  var CATS = { fix: 1, tr: 1, fd: 1, sp: 1, md: 1, pc: 1 };
+
+  function clean(v, max) {
+    return String(v == null ? '' : v).replace(/[<>]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+  function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
+
+  function expRow(r, ym) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    var id = (typeof r.id === 'string' && r.id && r.id.length <= 64) ? clean(r.id, 64) : '';
+    if (!id) return null;
+    var c = (typeof r.c === 'string') ? r.c : '';
+    if (!CATS[c]) return null;
+    var a = num(r.a);
+    if (a == null || a < 0) return null;
+    var d = (typeof r.d === 'string' && RX_DATE.test(r.d)) ? r.d : '';
+    if (!d || d.slice(0, 7) !== ym) return null;
+    var n = clean(r.n, 120);
+    return { id: id, c: c, n: n, a: r2(a), d: d, k: (r.k ? 1 : 0) };
+  }
+  function lendRow(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    var id = (typeof r.id === 'string' && r.id && r.id.length <= 64) ? clean(r.id, 64) : '';
+    if (!id) return null;
+    var n = clean(r.n, 60);
+    if (!n) return null;
+    var a = num(r.a);
+    if (a == null || a <= 0) return null;
+    var d = (typeof r.d === 'string' && RX_DATE.test(r.d)) ? r.d : '';
+    if (!d) return null;
+    var out = { id: id, n: n, a: r2(a), d: d, back: (r.back ? 1 : 0) };
+    var note = clean(r.note, 200);
+    if (note) out.note = note;
+    return out;
+  }
+
   function applyAdditive(txt) {
     var o;
     try { o = JSON.parse(txt); } catch (e) { return { err: 'الملف مش JSON سليم' }; }
@@ -8335,16 +8376,19 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
     var rows = o.rows || {};
     Object.keys(rows).forEach(function (k) {
+      if (!RX_EXP.test(k)) { bad++; return; }
+      var ym = k.slice(-7);
       var inc = rows[k];
       if (!Array.isArray(inc)) { bad++; return; }
       var cur = wGet(k, null);
-      if (cur != null && !Array.isArray(cur)) { bad++; return; }        /* شكل تاني: مش بنلمسه */
+      if (cur != null && !Array.isArray(cur)) { bad++; return; }
       var arr = Array.isArray(cur) ? cur.slice() : [];
       var have = {};
       arr.forEach(function (x) { if (x && x.id) have[x.id] = 1; });
       var put = 0;
-      inc.forEach(function (r) {
-        if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !r.id) { bad++; return; }
+      inc.forEach(function (raw) {
+        var r = expRow(raw, ym);
+        if (!r) { bad++; return; }
         if (have[r.id]) { skipped++; return; }
         arr.push(r); have[r.id] = 1; added++; put++;
       });
@@ -8353,6 +8397,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
     var objs = o.objects || {};
     Object.keys(objs).forEach(function (k) {
+      if (k !== K) { bad++; return; }
       var spec = objs[k];
       if (!spec || typeof spec !== 'object' || Array.isArray(spec)) { bad++; return; }
       var cur = wGet(k, null);
@@ -8360,6 +8405,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       var base = cur ? JSON.parse(JSON.stringify(cur)) : {};
       var put = 0;
       Object.keys(spec).forEach(function (sub) {
+        if (sub !== 'lend') { bad++; return; }
         var inc = spec[sub];
         if (!Array.isArray(inc)) { bad++; return; }
         var ex = base[sub];
@@ -8367,8 +8413,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         var arr = Array.isArray(ex) ? ex.slice() : [];
         var have = {};
         arr.forEach(function (x) { if (x && x.id) have[x.id] = 1; });
-        inc.forEach(function (r) {
-          if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !r.id) { bad++; return; }
+        inc.forEach(function (raw) {
+          var r = lendRow(raw);
+          if (!r) { bad++; return; }
           if (have[r.id]) { skipped++; return; }
           arr.push(r); have[r.id] = 1; added++; put++;
         });
