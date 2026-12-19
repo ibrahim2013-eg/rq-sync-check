@@ -6422,8 +6422,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 (function () {
   if (window.__RYQ_FD) return; window.__RYQ_FD = 1;
 
-  /* الأصناف اللي قالها هو (١٦ ديسمبر ٢٠٢٦). رز بلبن: طبقين ٤٠ (النهاردة)،
-     وطبقين ٣٤ (٧ ديسمبر)، وطبق واحد ٣٥. */
+  /* بنود أكل مبدئية: أسماء عامة، وأي سعر بيبدأ من غيره بيتغيّر بدوسة منه.
+     مفيش أي مصروف بيتسجل لوحده ولا تاريخ متثبت في الكود. */
   var SEED = [
     { n: 'رز بلبن', e: '🍮', a: 40, v: { '2': [40, 34], '1': [35] } },
     { n: 'بسطرمة', e: '🥩', a: 70, v: { '1': [70] } },
@@ -6455,17 +6455,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     st.qi = qi;
     st.fdseed = 3;
     if (ch) { try { wSetPut(st); } catch (e) {} }
-    /* سجّل اللي دفعه النهاردة: رز بلبن طبقين ٤٠ ج — مرة واحدة، وبس لو مش مسجّل */
-    try {
-      var d = '2026-12-16', ym = d.slice(0, 7), arr = (wExp(ym) || []).slice(), dup = false;
-      arr.forEach(function (e) {
-        if (e && e.d === d && String(e.base || e.n || '').indexOf('رز بلبن') > -1) dup = true;
-      });
-      if (!dup) {
-        arr.push({ id: wid(), c: 'fd', n: 'رز بلبن ×٢', base: 'رز بلبن', q: 2, a: 40, d: d, k: 0 });
-        wExpPut(ym, arr);
-      }
-    } catch (e) {}
+    /* مفيش أي سطر مصروف بيتسجل لوحده. البنود بس هي اللي بتتضاف، وأي مصروف
+       بيتسجل بدوسة منه هو. */
   }
 
   function items() {
@@ -6812,7 +6803,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-19 03:12';
+  var BUILD = '2026-12-19 03:20';
   window.__BUILD = BUILD;
 
   function hard() {
