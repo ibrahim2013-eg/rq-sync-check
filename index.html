@@ -6812,7 +6812,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-18 19:00';
+  var BUILD = '2026-12-19 03:05';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -8239,6 +8239,196 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     };
   }
   setTimeout(bind, 1200);
+})();
+</script>
+
+<script>
+/* ===== «سلف إديتها» جوه تاب الدين + استيراد إضافي =====
+   فلوس إديتها لناس: بتتسجل في نفس مفتاح الدين (lend) ومش بتلمس المصروفات ولا الدخل.
+   والاستيراد الإضافي بيدمج سطور بالـid: بيضيف اللي مش موجود بس، وعمره ما بيمسح
+   أو بيستبدل حاجة موجودة، وأي ملف مش على شكله بيترفض من غير أي كتابة. */
+(function () {
+  if (window.__RYQ_LEND) return; window.__RYQ_LEND = 1;
+  var K = 'cfg|wk|debt';
+
+  function dO() {
+    var o = wGet(K, null);
+    if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    o.borrow = o.borrow || []; o.pay = o.pay || []; o.lend = o.lend || [];
+    return o;
+  }
+  function dS(o) { wPut(K, o); }
+  function openLend() { return dO().lend.filter(function (x) { return x && !x.back; }); }
+  function backLend() { return dO().lend.filter(function (x) { return x && x.back; }); }
+  function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+  function totalOpen() { var t = 0; openLend().forEach(function (x) { t += Number(x.a) || 0; }); return r2(t); }
+  function totalBack() { var t = 0; backLend().forEach(function (x) { t += Number(x.a) || 0; }); return r2(t); }
+
+  function paint() {
+    var box = document.getElementById('ld-sec');
+    if (!box) return;
+    var o = dO(), h = '';
+    h += '<div class="h2" style="margin:16px 0 6px">🤝 سلف إديتها</div>';
+    h += '<div class="qs">فلوس إديتها لناس. مش مصروف ومش بتخصم من الشهر — بتتسجل هنا بس.</div>';
+    if (!o.lend.length) h += '<div class="qs">لسه مفيش سلفة إديتها.</div>';
+    o.lend.forEach(function (x) {
+      h += '<button class="wrow" data-ld="back:' + esc(x.id) + '" style="' + (x.back ? 'opacity:.55;' : '') + '">'
+        + '<span>' + esc(x.n || 'سلفة') + (x.d ? ' · ' + dLabel(x.d) : '') + (x.back ? ' · رجعت ✓' : '') + '</span>'
+        + '<b>' + wF(x.a) + ' ج</b></button>';
+    });
+    if (o.lend.length) {
+      h += '<div class="wtot"><div>لسه عند الناس<br><small style="color:#8C88A3;font-size:11.5px">' + (totalBack() ? 'رجعت: ' + wF(totalBack()) + ' ج' : 'مفيش رجوع مسجل') + '</small></div><b style="color:#1F5B3C">' + wF(totalOpen()) + ' ج</b></div>';
+    }
+    h += '<div class="hbg" style="margin-top:8px"><button class="prim" data-ld="add" style="background:#1F5B3C">➕ سلفة إديتها</button>'
+      + '<button class="prim" data-ld="imp" style="background:#4B3F9E">📥 استيراد إضافات</button></div>';
+    h += '<div id="ld-msg" style="font-size:12.5px;color:#6B6880;margin-top:6px;line-height:1.7">' + (window.__ldMsg || '') + '</div>';
+    if (box.innerHTML !== h) box.innerHTML = h;
+  }
+
+  function mount() {
+    try {
+      var ov = document.getElementById('dbov');
+      if (!ov || ov.style.display === 'none') return;
+      var sh = ov.querySelector('.sheet');
+      if (!sh) return;
+      if (!document.getElementById('ld-sec')) {
+        var d = document.createElement('div');
+        d.id = 'ld-sec';
+        var x = document.getElementById('db-x');
+        if (x && x.parentNode === sh) sh.insertBefore(d, x); else sh.appendChild(d);
+      }
+      paint();
+    } catch (e) {}
+  }
+
+  function say(m) { window.__ldMsg = m; paint(); try { toast(m); } catch (e) {} }
+
+  function addLend() {
+    wkOpen('➕ سلفة إديتها', [{ l: 'اسم الشخص', v: '' }, { l: 'المبلغ (جنيه)', t: 'number', v: '' }], function (v) {
+      var n = String(v[0] || '').replace(/[<>&"']/g, '').trim(), a = wNum(v[1]);
+      if (!n) { toast('اكتب الاسم'); return false; }
+      if (!a || a <= 0) { toast('اكتب المبلغ'); return false; }
+      var o = dO();
+      o.lend.push({ id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: n, a: r2(a), d: dkey(new Date()), back: 0 });
+      dS(o);
+      window.__ldMsg = 'اتسجلت السلفة';
+      toast('اتسجلت السلفة');
+    }, null, 'دي فلوس خارجة من إيدك، بس مش مصروف — مش هتتحسب في مصروفات الشهر.');
+  }
+
+  function toggleBack(id) {
+    var o = dO(), hit = null;
+    o.lend.forEach(function (x) { if (x && x.id === id) hit = x; });
+    if (!hit) return;
+    hit.back = hit.back ? 0 : 1;
+    dS(o);
+    window.__ldMsg = hit.back ? 'اتعلم إنها رجعت ✓' : 'رجعت مفتوحة تاني';
+  }
+
+  /* ===== الاستيراد الإضافي ===== */
+  function applyAdditive(txt) {
+    var o;
+    try { o = JSON.parse(txt); } catch (e) { return { err: 'الملف مش JSON سليم' }; }
+    if (!o || typeof o !== 'object' || o.app !== 'rayeq') return { err: 'الملف مش ملف رايق' };
+    if (o.kind !== 'addrows') return { err: 'الملف مش ملف إضافات — ده مش استيراد نسخة كاملة' };
+    var added = 0, skipped = 0, bad = 0, wrote = 0;
+
+    var rows = o.rows || {};
+    Object.keys(rows).forEach(function (k) {
+      var inc = rows[k];
+      if (!Array.isArray(inc)) { bad++; return; }
+      var cur = wGet(k, null);
+      if (cur != null && !Array.isArray(cur)) { bad++; return; }        /* شكل تاني: مش بنلمسه */
+      var arr = Array.isArray(cur) ? cur.slice() : [];
+      var have = {};
+      arr.forEach(function (x) { if (x && x.id) have[x.id] = 1; });
+      var put = 0;
+      inc.forEach(function (r) {
+        if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !r.id) { bad++; return; }
+        if (have[r.id]) { skipped++; return; }
+        arr.push(r); have[r.id] = 1; added++; put++;
+      });
+      if (put) { wPut(k, arr); wrote++; }
+    });
+
+    var objs = o.objects || {};
+    Object.keys(objs).forEach(function (k) {
+      var spec = objs[k];
+      if (!spec || typeof spec !== 'object' || Array.isArray(spec)) { bad++; return; }
+      var cur = wGet(k, null);
+      if (cur != null && (typeof cur !== 'object' || Array.isArray(cur))) { bad++; return; }
+      var base = cur ? JSON.parse(JSON.stringify(cur)) : {};
+      var put = 0;
+      Object.keys(spec).forEach(function (sub) {
+        var inc = spec[sub];
+        if (!Array.isArray(inc)) { bad++; return; }
+        var ex = base[sub];
+        if (ex != null && !Array.isArray(ex)) { bad++; return; }
+        var arr = Array.isArray(ex) ? ex.slice() : [];
+        var have = {};
+        arr.forEach(function (x) { if (x && x.id) have[x.id] = 1; });
+        inc.forEach(function (r) {
+          if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !r.id) { bad++; return; }
+          if (have[r.id]) { skipped++; return; }
+          arr.push(r); have[r.id] = 1; added++; put++;
+        });
+        base[sub] = arr;
+      });
+      if (put) { wPut(k, base); wrote++; }
+    });
+
+    return { added: added, skipped: skipped, bad: bad, wrote: wrote };
+  }
+
+  function importFile() {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,application/json,text/plain';
+    inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      say('جاري القراءة…');
+      var rd = new FileReader();
+      rd.onload = function () {
+        var r = applyAdditive(String(rd.result || ''));
+        try { inp.remove(); } catch (e) {}
+        if (r.err) { say(r.err); return; }
+        var m = r.added ? ('اتضاف ' + ar(r.added) + ' سطر') : 'مفيش حاجة جديدة تتضاف';
+        if (r.skipped) m += ' · ' + ar(r.skipped) + ' موجود قبل كده';
+        if (r.bad) m += ' · ' + ar(r.bad) + ' سطر مرفوض';
+        say(m);
+      };
+      rd.onerror = function () { say('مش قادر أقرا الملف'); };
+      rd.readAsText(f);
+    });
+    try { inp.click(); } catch (e) { say('التطبيق مش بيفتح ملفات'); }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target, a = null;
+    while (t && t !== document) {
+      if (t.getAttribute) { a = t.getAttribute('data-ld'); if (a) break; }
+      a = null; t = t.parentNode;
+    }
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    if (a === 'add') { addLend(); return; }
+    if (a === 'imp') { importFile(); return; }
+    if (a.indexOf('back:') === 0) { toggleBack(a.slice(5)); return; }
+  }, true);
+
+  var _o = window.__debtOpen;
+  if (typeof _o === 'function') {
+    window.__debtOpen = function () {
+      var r = _o.apply(this, arguments);
+      try { mount(); } catch (e) {}
+      return r;
+    };
+  }
+  setInterval(mount, 700);
+  window.__lendImport = applyAdditive;
 })();
 </script>
 
