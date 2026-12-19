@@ -3068,6 +3068,7 @@ function vJob(job,ym){
   else h+='<button class="prim" style="background:#3FA796" data-wk="in:'+job+'">⏱️ دخلت دلوقتي</button>';
   h+='<div class="wtot"><div>إجمالي الشهر لحد دلوقتي'+(J.tu&&J.sh.length?' (جزئي)':'')+'</div><b>'+wF(J.total)+' ج</b>'+(J.tu&&J.sh.length?wFaint('جزئي: بدل المواصلات غير محدد ومش محسوب'):'')
    +wFaint('ساعات: '+(J.min?wHM(J.min):'٠')+' ('+ar(r2(J.min/60))+' ساعة) × قيمة الساعة '+wF(J.rate)+' = '+wF(J.hp)+' ج')
+   +(J.b>0?'':'<button class="wrow" data-wk="rate:'+job+'" style="margin-top:6px;background:#FFF1BF;color:#7C4A0E"><span>⚠️ الأساس الشهري مش متحدد، فقيمة الساعة صفر. حدده من هنا</span><b>‹</b></button>')
    +(job==='ph'&&J.ded?wFaint('بعد خصم مشتريات الصيدلية '+wF(J.ded)+' ج (ساعات + بدل مواصلات − مشتريات)'):'')
    +wFaint('+ بدل مواصلات '+(J.tu?'غير محدد':wF(J.tr))+(J.sh.length?'':' (بيتضاف أول ما تسجل أول يوم)')+(job==='cc'?' + KPIs: '+wF(J.x):''))+'</div>';
   if(job==='cc'){var pay=wRec(ym).cc.pay;
@@ -3117,8 +3118,8 @@ function wChart(vals,labels,color){var mx=0,i,tot=0,n=0,bi=0;vals.forEach(functi
   else h+=wFaint('مفيش صرف متسجل في آخر ١٢ شهر');return h}
 
 var LGS=[];
-var LGL={gov:['🏛️','شغل الحكومة'],cc:['🎧','شغل'],kpi:['🎯','شغل KPIs'],ph:['🏪','الصيدلية'],inv:['📈','عائد الاستثمار'],mob:['📱','قسط الموبايل'],gh:['💸','تحويل'],oth:['🧾','غير ذلك']},LGV='all';
-function lgCat(n){var l=String(n).toLowerCase();if(n.indexOf('الحكومة')>-1)return 'gov';if(l.indexOf('kpis')>-1&&n.indexOf('شغل')>-1)return 'kpi';if(n.indexOf('شغل')>-1)return 'cc';if(n.indexOf('صيدلية')>-1)return 'ph';if(n.indexOf('عائد')>-1)return 'inv';if(n.indexOf('قسط الموبايل')>-1)return 'mob';if(n.indexOf('حولت')>-1)return 'gh';return 'oth'}
+var LGL={gov:['🏛️','شغل الحكومة'],cc:['🎧','شغل'],kpi:['🎯','شغل KPIs'],ph:['🏪','الصيدلية'],med:['💊','بيع أدوية'],inv:['📈','عائد الاستثمار'],mob:['📱','قسط الموبايل'],gh:['💸','تحويل'],oth:['🧾','غير ذلك']},LGV='all';
+function lgCat(n){var l=String(n).toLowerCase();if(n.indexOf('الحكومة')>-1)return 'gov';if(l.indexOf('kpis')>-1&&n.indexOf('شغل')>-1)return 'kpi';if(n.indexOf('شغل')>-1)return 'cc';if(n.indexOf('أدوية')>-1)return 'med';if(n.indexOf('صيدلية')>-1)return 'ph';if(n.indexOf('عائد')>-1)return 'inv';if(n.indexOf('قسط الموبايل')>-1)return 'mob';if(n.indexOf('حولت')>-1)return 'gh';return 'oth'}
 function lgGet(){var o=wGet('cfg|lg',null);if(o&&o.l)return o.l;return LGS.map(function(x,i){return {id:'lg'+i,d:x[0],n:x[1],r:x[2],p:x[3],c:x[4]}})}
 function lgPut(l){wPut('cfg|lg',{l:l})}
 function lgRun(){var l=lgGet().map(function(x,i){x.__i=i;return x}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.__i-b.__i}),bal=0,R=0,P=0;
@@ -4059,6 +4060,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     /* 3) اجمالي الشهر */
     h+='<div class="wtot" style="margin-top:12px"><div>إجمالي الشهر لحد دلوقتي'+(J.tu&&J.sh.length?' (جزئي)':'')+'</div><b>'+wF(J.total)+' ج</b>'+(J.tu&&J.sh.length?wFaint('جزئي: بدل المواصلات غير محدد ومش محسوب'):'')
       +wFaint('ساعات: '+(J.min?wHM(J.min):'\u0660')+' ('+ar(r2(J.min/60))+' ساعة) \u00d7 قيمة الساعة '+wF(J.rate)+' = '+wF(J.hp)+' ج')
+      +(J.b>0?'':'<button class="wrow" data-wk="rate:'+job+'" style="margin-top:6px;background:#FFF1BF;color:#7C4A0E"><span>⚠️ الأساس الشهري مش متحدد، فقيمة الساعة صفر. حدده من هنا</span><b>‹</b></button>')
       +wFaint('+ بدل مواصلات '+(J.tu?'غير محدد':wF(J.tr))+(job==='cc'?' + KPIs: '+wF(J.x):'')+(J.ins?' \u2212 تأمين '+wF(J.ins):''))
       +(dedsSum(ym,job)?wFaint('\u2212 خصومات '+wF(dedsSum(ym,job))+' ج'):'')
       +wFaint('الصافي = ساعات + مواصلات + KPIs \u2212 التأمين \u2212 المشتريات \u2212 الخصومات')+'</div>';
@@ -8309,6 +8311,23 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return out;
   }
 
+  function lgRow(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    var id = (typeof r.id === 'string' && r.id && r.id.length <= 64) ? clean(r.id, 64) : '';
+    if (!id) return null;
+    var d = (typeof r.d === 'string' && RX_DATE.test(r.d)) ? r.d : '';
+    if (!d) return null;
+    var n = clean(r.n, 120);
+    if (!n) return null;
+    var rr = num(r.r), pp = num(r.p);
+    if (rr == null && pp == null) return null;
+    rr = rr == null ? 0 : rr; pp = pp == null ? 0 : pp;
+    if (rr < 0 || pp < 0) return null;
+    if (!(rr > 0 || pp > 0)) return null;
+    var c = (typeof r.c === 'string' && r.c && LGL[r.c]) ? r.c : 'oth';
+    return { id: id, d: d, n: n, r: r2(rr), p: r2(pp), c: c };
+  }
+
   function applyAdditive(txt) {
     var o;
     try { o = JSON.parse(txt); } catch (e) { return { err: 'الملف مش JSON سليم' }; }
@@ -8339,6 +8358,26 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
     var objs = o.objects || {};
     Object.keys(objs).forEach(function (k) {
+      if (k === 'cfg|lg') {
+        var spec0 = objs[k];
+        if (!spec0 || typeof spec0 !== 'object' || Array.isArray(spec0)) { bad++; return; }
+        var inc0 = spec0.l;
+        if (!Array.isArray(inc0)) { bad++; return; }
+        var cur0 = wGet(k, null);
+        if (cur0 != null && (typeof cur0 !== 'object' || !Array.isArray(cur0.l))) { bad++; return; }
+        var list0 = (cur0 && Array.isArray(cur0.l)) ? cur0.l.slice() : [];
+        var have0 = {};
+        list0.forEach(function (x) { if (x && x.id) have0[x.id] = 1; });
+        var put0 = 0;
+        inc0.forEach(function (raw) {
+          var row0 = lgRow(raw);
+          if (!row0) { bad++; return; }
+          if (have0[row0.id]) { skipped++; return; }
+          list0.push(row0); have0[row0.id] = 1; added++; put0++;
+        });
+        if (put0) { wPut(k, { l: list0 }); wrote++; }
+        return;
+      }
       if (k !== K) { bad++; return; }
       var spec = objs[k];
       if (!spec || typeof spec !== 'object' || Array.isArray(spec)) { bad++; return; }
