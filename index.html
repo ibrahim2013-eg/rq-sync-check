@@ -6575,7 +6575,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var h = '<div class="exphdr">';
     h += '<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px">'
       + '<button type="button" data-wk="go:exp" style="border:0;border-radius:14px;padding:9px 13px;font:inherit;font-weight:700;background:#ECE8F8;color:#4B3F9E">‹ المصروفات</button>'
-      + '<div style="flex:1;min-width:0;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🍲 أكل ثابت</div>'
+      + '<div style="flex:1;min-width:0;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + window.__ryqTagTitle("fd","🍲","أكل ثابت") + '</div>'
       + '<button type="button" data-wk="catedit:fd" aria-label="اسم الفئة" style="border:0;border-radius:14px;padding:9px 11px;font:inherit;background:#EFEBFC;color:#4B3F9E">✏️</button></div>';
     h += '</div>';
     h += '<div class="exppane" id="exppane">';
@@ -7340,7 +7340,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function header() {
     return '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 10px">'
       + '<button type="button" data-wk="go:exp" style="border:0;border-radius:14px;padding:10px 13px;font:inherit;font-weight:700;background:#ECE8F8;color:#4B3F9E">‹ المصروفات</button>'
-      + '<div style="flex:1;min-width:0;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🚌 المواصلات</div>'
+      + '<div style="flex:1;min-width:0;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + window.__ryqTagTitle("tr","🚌","المواصلات") + '</div>'
       + '<button type="button" data-wk="catedit:tr" aria-label="اسم الفئة" style="border:0;border-radius:14px;padding:10px 11px;font:inherit;background:#EFEBFC;color:#4B3F9E">✏️</button></div>';
   }
   function tabBtn(attr, val, on, inner, green) {
@@ -9709,5 +9709,144 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 })();
 </script>
 
+<script>
+/* ===== تعديل أسماء التاجات وصورها من جوه المصروفات =====
+   زرار واضح في شاشة المصروفات بيفتح ليستة التاجات: دوس على أي تاج
+   تغيّر اسمه أو إيموجيه. الاسم بيتحفظ في نفس إعدادات البرنامج (wSetPut)
+   وبيتزامن زي أي تعديل تاني. التاجات المدمجة بتتخزن في catov بالـid،
+   فمصاريفه القديمة وربط البنود ما بيتغيّرش. */
+(function () {
+  if (window.__RYQ_TAGS) return; window.__RYQ_TAGS = 1;
+
+  var EMO = ['🍲','🏠','🚌','🧴','💊','🛒','👕','🧼','🍳','☕','🧾','🎁','⛽','📱','🧹','🎧','🏪','💡','🍰','🥤'];
+
+  function clean(s) { return String(s == null ? '' : s).replace(/[<>&"']/g, '').trim(); }
+
+  /* إيموجي التاج: catov.e بيغلب أيقونة الفئة المدمجة */
+  var _wCats = window.wCats;
+  if (typeof _wCats === 'function') {
+    window.wCats = function () {
+      var c = _wCats.apply(this, arguments);
+      try {
+        var ov = (wSet().catov || {});
+        c.forEach(function (x) {
+          var o = ov[x[0]];
+          if (!o) return;
+          if (o.n) x[2] = o.n;
+          if (o.e) x[1] = o.e;
+        });
+      } catch (e) {}
+      return c;
+    };
+  }
+
+  function catSave(id, n, e) {
+    n = clean(n); e = clean(e);
+    if (!n) { toast('اكتب اسم للتاج'); return false; }
+    var s = wSet();
+    if (String(id).charAt(0) === 'u') {
+      var f = 0;
+      (s.cats || []).forEach(function (x) { if (x.id === id) { x.n = n; if (e) x.e = e; f = 1; } });
+      if (!f) { toast('التاج مش موجود'); return false; }
+    } else {
+      s.catov = s.catov || {};
+      var o = s.catov[id] || {};
+      o.n = n;
+      if (e) o.e = e; else delete o.e;
+      s.catov[id] = o;
+    }
+    wSetPut(s);
+    toast('اتحفظ');
+    return true;
+  }
+
+  function tagEdit(id) {
+    var c = null;
+    try { c = wCat(id); } catch (e) {}
+    if (!c) { toast('التاج مش موجود'); return; }
+    wkOpen('✏️ ' + c[2], [
+      { l: 'اسم التاج', v: c[2] },
+      { l: 'الإيموجي — دوس واحد من اللي تحت أو اكتب إيموجي', v: c[1] }
+    ], function (v) { return catSave(id, v[0], v[1]); }, null,
+      'الاسم بيتغيّر في كل مكان. مصاريفك القديمة زي ما هي.');
+    try {
+      var i0 = document.getElementById('wkf0'), i1 = document.getElementById('wkf1');
+      if (i0) i0.style.fontSize = '20px';
+      if (i1) {
+        i1.style.fontSize = '28px'; i1.style.textAlign = 'center';
+        var d = document.createElement('div');
+        d.className = 'chips'; d.id = 'wke1';
+        d.innerHTML = EMO.map(function (e) { return '<button type="button" class="chip" data-emo="' + e + '" style="font-size:24px;padding:6px 10px;background:#EFEBFC">' + e + '</button>'; }).join('');
+        if (i1.parentNode) i1.parentNode.insertBefore(d, i1.nextSibling);
+        var bs = d.querySelectorAll('[data-emo]');
+        for (var k = 0; k < bs.length; k++) {
+          (function (b) { b.onclick = function () { i1.value = b.getAttribute('data-emo'); }; })(bs[k]);
+        }
+      }
+    } catch (e) {}
+  }
+
+  var _wkAct = window.wkAct;
+  if (typeof _wkAct === 'function') {
+    window.wkAct = function (a) {
+      var s = String(a || '');
+      if (s.indexOf('catedit:') === 0) { tagEdit(s.slice(8)); return; }
+      if (s === 'tags') { wsub = 'tags'; render(); var mm = $('main'); if (mm) mm.scrollTop = 0; return; }
+      return _wkAct.apply(this, arguments);
+    };
+  }
+
+  function tagsScreen() {
+    var cs = wCats(), h = '<div id="tags-screen">';
+    h += '<button type="button" data-wk="go:exp" style="border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;background:#ECE8F8;color:#4B3F9E">‹ المصروفات</button>';
+    h += '<div style="font-weight:800;font-size:18px;margin:10px 2px 4px">✏️ أسماء التاجات وصورها</div>';
+    h += '<div style="font-size:13.5px;color:#6B6880;margin:0 2px 10px;line-height:1.5">دوس على أي تاج تغيّر اسمه أو إيموجيه. الاسم بيتغيّر في كل مكان، ومصاريفك اللي سجلتها قبل كده زي ما هي.</div>';
+    cs.forEach(function (c) {
+      h += '<button type="button" data-wk="catedit:' + c[0] + '" style="width:100%;box-sizing:border-box;border:0;border-radius:18px;background:#fff;font:inherit;padding:14px;margin:0 0 8px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px #0001;text-align:right">'
+        + '<span style="font-size:30px;line-height:1">' + c[1] + '</span>'
+        + '<span style="flex:1;min-width:0;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(c[2]) + '</span>'
+        + '<b style="color:#8C88A3;font-size:20px">‹</b></button>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  /* كارت «المتوقع للشهر» بيتحط فوق كل شاشة في تاب المصروفات — بنخفيه في شاشة التاجات */
+  try {
+    var stl = document.createElement('style');
+    stl.textContent = '#main:has(#tags-screen) #mon-card{display:none!important}';
+    document.head.appendChild(stl);
+  } catch (e) {}
+
+  var _vt = window.vExpTab;
+  if (typeof _vt === 'function') {
+    window.vExpTab = function () {
+      try {
+        if (String(wsub) === 'tags') {
+          setTimeout(function () { var d = document.getElementById('mon-card'); if (d && d.parentNode) d.parentNode.removeChild(d); }, 0);
+          return tagsScreen();
+        }
+      } catch (e) {}
+      var h = _vt.apply(this, arguments);
+      try {
+        if (String(wsub) === 'exp' && h && h.indexOf('data-wk="tags"') < 0) {
+          var btn = '<button type="button" data-wk="tags" style="width:100%;box-sizing:border-box;border:0;border-radius:16px;padding:13px;font:inherit;font-weight:800;font-size:16px;background:#EFEBFC;color:#4B3F9E;margin:10px 0 0">✏️ أسماء التاجات وصورها</button>';
+          if (h.indexOf('<div id="expslot"') >= 0) h = h.replace('<div id="expslot"', btn + '<div id="expslot"');
+          else h = h + btn;
+        }
+      } catch (e) {}
+      return h;
+    };
+  }
+
+  /* عناوين «أكل ثابت» و«المواصلات» بتتبع الاسم الجديد لو اتغيّر */
+  window.__ryqTagTitle = function (id, ic, def) {
+    var c = null;
+    try { c = wCat(id); } catch (e) {}
+    c = c || [id, ic, def];
+    return c[1] + ' ' + esc(c[2]);
+  };
+})();
+</script>
 </body>
 </html>
