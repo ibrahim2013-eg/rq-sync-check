@@ -6879,7 +6879,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-19 03:12';
+  var BUILD = '2026-12-20 20:45';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -6934,6 +6934,20 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         .then(function (t) {
           var m = String(t).match(/var BUILD = '([^']+)'/);
           if (!m || !m[1] || m[1] === BUILD) return;
+          /* تحديث لوحده: لو فيه نسخة أحدث على السيرفر، الصفحة بتعيد تحميل نفسها
+             مرة واحدة بعنوان جديد (بيتخطى الكاش) — بياناته في localStorage مش
+             بتتمسح. محاولة واحدة لكل نسخة عشان مايحصلش لف. */
+          try {
+            var tried = localStorage.getItem('rayeq.autoupd') || '';
+            if (tried !== m[1] && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+              localStorage.setItem('rayeq.autoupd', m[1]);
+              setTimeout(function () {
+                try { location.replace(location.pathname + '?u=' + Date.now()); }
+                catch (e) { try { location.reload(); } catch (x) {} }
+              }, 700);
+              return;
+            }
+          } catch (e) {}
           if (document.getElementById('newb')) return;
           var b = document.createElement('div');
           b.id = 'newb';
