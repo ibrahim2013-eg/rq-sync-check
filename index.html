@@ -6301,7 +6301,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     h += '<div id="expslot" style="margin:12px 0 0"></div>';
     h += '<div style="display:flex;gap:8px;margin-top:12px">'
       + '<button type="button" data-wk="newcat" style="flex:1;border:0;border-radius:16px;padding:13px;font:inherit;font-weight:700;background:#EFEBFC;color:#4B3F9E">➕ فئة جديدة</button>'
-      + '<button type="button" data-qmng="1" style="flex:1;border:0;border-radius:16px;padding:13px;font:inherit;font-weight:700;background:#EFEBFC;color:#4B3F9E">✏️ تعديل البنود</button></div>';
+      + '</div>';
     return h;
   }
 
@@ -6313,14 +6313,13 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     h += '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px">'
       + '<button type="button" data-wk="go:exp" style="border:0;border-radius:14px;padding:9px 13px;font:inherit;font-weight:700;background:#ECE8F8;color:#4B3F9E">‹ المصروفات</button>'
       + '<div style="flex:1;min-width:0;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + c[1] + ' ' + esc(c[2]) + '</div>'
-      + '<button type="button" data-wk="catedit:' + cid + '" aria-label="اسم الفئة" style="border:0;border-radius:14px;padding:9px 11px;font:inherit;background:#EFEBFC;color:#4B3F9E">✏️</button></div>';
+      + '</div>';
     h += '<div class="exptabs">';
     its.forEach(function (q) {
       h += '<button type="button" data-wk="qi:' + q.id + '" style="flex:0 0 auto;border:0;border-radius:18px;padding:11px 14px;font:inherit;background:#FFF0C4;color:#8A3B12;max-width:80%;text-align:center">'
         + '<span style="display:block;font-weight:800;font-size:15px;line-height:1.25">' + esc(q.n) + '</span>'
         + '<small style="display:block;font-size:13.5px;font-weight:800;margin-top:3px;opacity:.9">' + (q.a == null ? 'حدد السعر' : wF(q.a) + ' ج') + '</small></button>';
     });
-    h += '<button type="button" data-wk="qnew:' + cid + '" style="flex:0 0 auto;border:0;border-radius:18px;padding:11px 14px;font:inherit;font-weight:800;background:#EFEBFC;color:#4B3F9E">➕ بند</button>';
     h += '</div></div>';
 
     var a = wExp(ym).filter(function (e) { return e.c === cid; }).sort(function (x, y) { return (y.d || '') > (x.d || '') ? 1 : -1; });
@@ -6346,8 +6345,6 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
         + '<b style="flex:0 0 auto">' + (e.a == null ? 'غير محدد' : wF(e.a) + ' ج') + '</b></button></div>';
     });
     h += '</div>';
-    /* تايل «بند جديد» تحت بنود القسم، بنفس شكل تايل «أكل ثابت» */
-    h += '<button type="button" data-qadd="1" style="width:100%;box-sizing:border-box;border:0;border-radius:22px;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;font-size:17px;min-height:110px;padding:14px 8px;margin:12px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px #0001"><span style="font-size:32px;line-height:1">➕</span><span>بند جديد</span></button>';
     return h;
   }
 
@@ -6555,8 +6552,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         + '<span style="text-align:center;line-height:1.25;font-size:18px">' + esc(q.n) + '</span>'
         + '<small style="font-size:13px;font-weight:700;opacity:.85">' + price + '</small></button>';
     });
-    h += '<button type="button" data-wk="qnew:fd" style="border:0;border-radius:22px;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;font-size:17px;min-height:120px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px #0001">'
-      + '<span style="font-size:32px;line-height:1">➕</span><span>بند جديد</span></button>';
     return h + '</div>';
   }
 
@@ -6578,7 +6573,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     h += '<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px">'
       + '<button type="button" data-wk="go:exp" style="border:0;border-radius:14px;padding:9px 13px;font:inherit;font-weight:700;background:#ECE8F8;color:#4B3F9E">‹ المصروفات</button>'
       + '<div style="flex:1;min-width:0;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + window.__ryqTagTitle("fd","🍲","أكل ثابت") + '</div>'
-      + '<button type="button" data-wk="catedit:fd" aria-label="اسم الفئة" style="border:0;border-radius:14px;padding:9px 11px;font:inherit;background:#EFEBFC;color:#4B3F9E">✏️</button></div>';
+      + '</div>';
     h += '</div>';
     h += '<div class="exppane" id="exppane">';
     h += tiles();
@@ -6875,7 +6870,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-21 10:50';
+  var BUILD = '2026-12-21 11:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7351,7 +7346,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 10px">'
       + '<button type="button" data-wk="go:exp" style="border:0;border-radius:14px;padding:10px 13px;font:inherit;font-weight:700;background:#ECE8F8;color:#4B3F9E">‹ المصروفات</button>'
       + '<div style="flex:1;min-width:0;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + window.__ryqTagTitle("tr","🚌","المواصلات") + '</div>'
-      + '<button type="button" data-wk="catedit:tr" aria-label="اسم الفئة" style="border:0;border-radius:14px;padding:10px 11px;font:inherit;background:#EFEBFC;color:#4B3F9E">✏️</button></div>';
+      + '</div>';
   }
   function tabBtn(attr, val, on, inner, green) {
     var bg = green ? (on ? '#1F5E3C' : '#DDF0D2') : (on ? '#6C5CE7' : '#fff');
@@ -7415,8 +7410,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return h;
   }
   function addBtn() {
-    /* تايل «بند جديد» تحت البنود على طول، بنفس شكل تايل «أكل ثابت» */
-    return '<button type="button" data-trnew="1" style="width:100%;box-sizing:border-box;border:0;border-radius:22px;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;font-size:17px;min-height:110px;padding:14px 8px;margin:12px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px #0001"><span style="font-size:32px;line-height:1">➕</span><span>بند جديد</span></button>';
+    /* اتشال: طريقة الإضافة بقت واحدة بس — شريط «بند جديد / تعديل البنود» اللي فوق */
+    return '';
   }
 
   function screen(ym) {
@@ -7510,9 +7505,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var _vt = window.vExpTab;
     if (typeof _vt !== 'function') return;
     function bar(cid) {
-      return '<div data-qbar="1" style="display:flex;gap:8px;margin:0 0 10px">'
-        + '<button type="button" data-qadd="1" style="flex:1;border:0;border-radius:16px;padding:14px 6px;font:inherit;font-weight:800;font-size:16px;background:#3FA796;color:#fff">➕ بند جديد</button>'
-        + '<button type="button" data-qmng="1" style="flex:1;border:0;border-radius:16px;padding:14px 6px;font:inherit;font-weight:800;font-size:16px;background:#EFEBFC;color:#4B3F9E">✏️ تعديل البنود</button>'
+      return '<div data-qbar="1" style="display:flex;gap:10px;margin:0 0 12px">'
+        + '<button type="button" data-qadd="1" style="flex:1;min-width:0;box-sizing:border-box;min-height:64px;border:0;border-radius:20px;padding:8px 10px;font:inherit;font-weight:800;font-size:18px;background:#3FA796;color:#fff">➕ بند جديد</button>'
+        + '<button type="button" data-qmng="1" style="flex:1;min-width:0;box-sizing:border-box;min-height:64px;border:0;border-radius:20px;padding:8px 10px;font:inherit;font-weight:800;font-size:18px;background:#EFEBFC;color:#4B3F9E">✏️ تعديل البنود</button>'
         + '</div>';
     }
     window.vExpTab = function () {
