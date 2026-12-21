@@ -6565,7 +6565,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var h = '';
     a.forEach(function (e) {
       h += '<button type="button" data-wk="xe:' + e.id + '" style="width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:12px 14px;margin:0 0 6px;font:inherit;background:#fff;display:flex;justify-content:space-between;gap:8px;box-shadow:0 1px 4px #0001">'
-        + '<span style="text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + dLabel(e.d || ym + '-01') + ' · ' + esc(e.n || 'أكل') + '</span>'
+        + '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right">'
+        + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + dLabel(e.d || ym + '-01') + ' · ' + esc(e.n || 'أكل') + '</span>'
+        + (e.note ? '<small style="display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;color:#6B6880">' + esc(e.note) + '</small>' : '')
+        + '</span>'
         + '<b style="flex:0 0 auto">' + (e.a == null ? 'غير محدد' : wF(e.a) + ' ج') + '</b></button>';
     });
     return h;
@@ -6873,7 +6876,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-21 14:45';
+  var BUILD = '2026-12-21 15:15';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -9940,14 +9943,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 })();
 </script>
 <script>
-/* ===== تاج/فئة «مطعم لذيذ» + مصروفه + بنده — مرة واحدة بس =====
-   التاج في البرنامج هو نفسه الفئة. بيتزرع مرة واحدة (علامة fdseed محفوظة)،
-   ومفيش أي لمس لفئة أو مصروف أو بند أو تاج قديم. */
+/* ===== مصروف وبند «برجر ميكس بيض وجبنة» جوه «أكل ثابت» — مرة واحدة بس =====
+   الإصدار ده بيلغي فئة «مطعم لذيذ» اللي كانت اتزرعت قبل كده ويرجّع مصروفها وبندها
+   جوه أكل ثابت. بيمسح بس الحاجة اللي التطبيق نفسه زرعها، ومش بيلمس أي حاجة هو عاملها. */
 (function () {
-  if (window.__RYQ_FD_SEED) return; window.__RYQ_FD_SEED = 1;
-  var VER = 'v2';
+  if (window.__RYQ_FD_FIX) return; window.__RYQ_FD_FIX = 1;
+  var VER = 'v3';
+  var OLD = 'uldz';                                  /* الفئة القديمة اللي كانت متزرعة */
   var DAY = '2026-12-21', YM = '2026-12';
-  var CAT = { id: 'uldz', n: 'مطعم لذيذ', e: '\u{1F354}' };
   var EXP = { n: 'برجر ميكس بيض وجبنة', a: 40, note: '٢ برجر · شارع المركز · ٢٠ ج للواحد' };
   var ITEM = { n: 'برجر ميكس بيض وجبنة', e: '\u{1F354}', a: 20 };
   function norm(s) {
@@ -9957,62 +9960,81 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       .replace(/\u0629/g, '\u0647')
       .replace(/\s+/g, ' ').trim();
   }
-  function seed() {
-    var st = wSet();
-    if (st.fdseed === VER) return 0;
+  function months() {
+    var out = [], i, m;
+    for (i = 0; i < 4; i++) { m = wMShift(wMon(), -i); if (out.indexOf(m) < 0) out.push(m); }
+    if (out.indexOf(YM) < 0) out.push(YM);
+    return out;
+  }
+
+  /* ترحيل اللي اتزرع في الفئة القديمة */
+  function migrate(st) {
+    var moved = 0, left = 0;
+    months().forEach(function (mm) {
+      var arr = (wExp(mm) || []).slice(), ch = 0;
+      arr.forEach(function (e) {
+        if (!e || e.c !== OLD) return;
+        if (String(e.id || '').indexOf('fdx') !== 0) { left++; return; }
+        e.c = 'fd'; ch++; moved++;
+      });
+      if (ch) wExpPut(mm, arr);
+    });
+    var its = st.qi || [];
+    its.forEach(function (q) {
+      if (!q || q.c !== OLD) return;
+      if (String(q.id || '').indexOf('fd') === 0) { q.c = 'fd'; moved++; }
+      else left++;
+    });
+    if (!left) {
+      st.cats = (st.cats || []).filter(function (x) { return !(x && x.id === OLD); });
+      if (st.catov) { try { delete st.catov[OLD]; } catch (e) {} }
+    }
+    return { moved: moved, left: left };
+  }
+
+  /* زرع من الأول جوه أكل ثابت (جهاز جديد) */
+  function seedFd(st) {
     var added = 0, base = Date.now(), i, x;
-
-    /* 1) الفئة/التاج — لو موجودة بنفس الاسم بنستخدمها زي ما هي */
-    st.cats = st.cats || [];
-    var cid = '';
-    for (i = 0; i < st.cats.length; i++) {
-      x = st.cats[i];
-      if (x && norm(x.n) === norm(CAT.n)) { cid = x.id; break; }
-    }
-    if (!cid) {
-      cid = CAT.id;
-      st.cats.push({ id: cid, n: CAT.n, e: CAT.e });
-      added++;
-    }
-
-    /* 2) المصروف جوه التاج */
     var arr = (wExp(YM) || []).slice(), dup = 0;
     for (i = 0; i < arr.length; i++) {
       x = arr[i];
-      if (x && x.c === cid && norm(x.n) === norm(EXP.n) && x.d === DAY && Number(x.a) === EXP.a) dup = 1;
+      if (x && x.c === 'fd' && norm(x.n) === norm(EXP.n) && x.d === DAY && Number(x.a) === EXP.a) dup = 1;
     }
     if (!dup) {
-      arr.push({ id: 'fdx' + base.toString(36), c: cid, n: EXP.n, a: EXP.a, d: DAY, k: 0, note: EXP.note });
+      arr.push({ id: 'fdx' + base.toString(36), c: 'fd', n: EXP.n, a: EXP.a, d: DAY, k: 0, note: EXP.note });
       wExpPut(YM, arr);
       added++;
     }
-
-    /* 3) البند جوه التاج */
     var its = st.qi || [], have = 0;
     for (i = 0; i < its.length; i++) {
       x = its[i];
-      if (x && x.c === cid && norm(x.n) === norm(ITEM.n)) have = 1;
+      if (x && x.c === 'fd' && norm(x.n) === norm(ITEM.n)) have = 1;
     }
     if (!have) {
       its.push({
         id: 'fd' + base.toString(36),
-        n: ITEM.n, c: cid, e: ITEM.e,
+        n: ITEM.n, c: 'fd', e: ITEM.e,
         a: ITEM.a, valsByQty: { '1': [ITEM.a] }, u: base
       });
       st.qi = its;
       added++;
     }
-
-    st.fdseed = VER;
-    wSetPut(st);
     return added;
   }
-  window.__ryqSeedFd = seed;
+
+  function run() {
+    var st = wSet();
+    if (st.fdseed === VER) return 0;
+    var n = 0;
+    if (st.fdseed) n += migrate(st).moved;          /* كان فيه زرع قديم → ترحيل */
+    else n += seedFd(st);                           /* جهاز جديد → زرع على طول في أكل ثابت */
+    st.fdseed = VER;
+    wSetPut(st);
+    return n;
+  }
+  window.__ryqFixFd = run;
   function boot() {
-    try {
-      var n = seed();
-      if (n) { try { render(); } catch (e) {} }
-    } catch (e) {}
+    try { if (run()) { try { render(); } catch (e) {} } } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else setTimeout(boot, 200);
