@@ -6341,7 +6341,10 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
       h += '<div style="display:flex;align-items:center;gap:6px;margin:0 0 6px">'
         + '<button type="button" data-wk="xk:' + e.id + '" aria-label="علّم" style="flex:0 0 46px;height:46px;border-radius:50%;border:2px solid ' + (e.k ? '#2E9C6A' : '#B9B4D0') + ';background:' + (e.k ? '#2E9C6A' : '#fff') + ';color:#fff;font-size:22px;font-weight:700">' + (e.k ? '✓' : '') + '</button>'
         + '<button type="button" data-wk="xe:' + e.id + '" style="flex:1;min-width:0;border:0;border-radius:14px;padding:11px 13px;font:inherit;background:#fff;display:flex;justify-content:space-between;gap:8px;' + (e.k ? 'opacity:.6' : '') + '">'
-        + '<span style="text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + dLabel(e.d || ym + '-01') + ' · ' + esc(e.n || c[2]) + '</span>'
+        + '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right">'
+        + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + dLabel(e.d || ym + '-01') + ' · ' + esc(e.n || c[2]) + '</span>'
+        + (e.note ? '<small style="display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;color:#6B6880">' + esc(e.note) + '</small>' : '')
+        + '</span>'
         + '<b style="flex:0 0 auto">' + (e.a == null ? 'غير محدد' : wF(e.a) + ' ج') + '</b></button></div>';
     });
     h += '</div>';
@@ -6870,7 +6873,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-21 13:05';
+  var BUILD = '2026-12-21 14:45';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -9926,6 +9929,85 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return added;
   }
   window.__ryqSeedMb = seed;                   /* للتجربة فقط */
+  function boot() {
+    try {
+      var n = seed();
+      if (n) { try { render(); } catch (e) {} }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else setTimeout(boot, 200);
+})();
+</script>
+<script>
+/* ===== تاج/فئة «مطعم لذيذ» + مصروفه + بنده — مرة واحدة بس =====
+   التاج في البرنامج هو نفسه الفئة. بيتزرع مرة واحدة (علامة fdseed محفوظة)،
+   ومفيش أي لمس لفئة أو مصروف أو بند أو تاج قديم. */
+(function () {
+  if (window.__RYQ_FD_SEED) return; window.__RYQ_FD_SEED = 1;
+  var VER = 'v2';
+  var DAY = '2026-12-21', YM = '2026-12';
+  var CAT = { id: 'uldz', n: 'مطعم لذيذ', e: '\u{1F354}' };
+  var EXP = { n: 'برجر ميكس بيض وجبنة', a: 40, note: '٢ برجر · شارع المركز · ٢٠ ج للواحد' };
+  var ITEM = { n: 'برجر ميكس بيض وجبنة', e: '\u{1F354}', a: 20 };
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function seed() {
+    var st = wSet();
+    if (st.fdseed === VER) return 0;
+    var added = 0, base = Date.now(), i, x;
+
+    /* 1) الفئة/التاج — لو موجودة بنفس الاسم بنستخدمها زي ما هي */
+    st.cats = st.cats || [];
+    var cid = '';
+    for (i = 0; i < st.cats.length; i++) {
+      x = st.cats[i];
+      if (x && norm(x.n) === norm(CAT.n)) { cid = x.id; break; }
+    }
+    if (!cid) {
+      cid = CAT.id;
+      st.cats.push({ id: cid, n: CAT.n, e: CAT.e });
+      added++;
+    }
+
+    /* 2) المصروف جوه التاج */
+    var arr = (wExp(YM) || []).slice(), dup = 0;
+    for (i = 0; i < arr.length; i++) {
+      x = arr[i];
+      if (x && x.c === cid && norm(x.n) === norm(EXP.n) && x.d === DAY && Number(x.a) === EXP.a) dup = 1;
+    }
+    if (!dup) {
+      arr.push({ id: 'fdx' + base.toString(36), c: cid, n: EXP.n, a: EXP.a, d: DAY, k: 0, note: EXP.note });
+      wExpPut(YM, arr);
+      added++;
+    }
+
+    /* 3) البند جوه التاج */
+    var its = st.qi || [], have = 0;
+    for (i = 0; i < its.length; i++) {
+      x = its[i];
+      if (x && x.c === cid && norm(x.n) === norm(ITEM.n)) have = 1;
+    }
+    if (!have) {
+      its.push({
+        id: 'fd' + base.toString(36),
+        n: ITEM.n, c: cid, e: ITEM.e,
+        a: ITEM.a, valsByQty: { '1': [ITEM.a] }, u: base
+      });
+      st.qi = its;
+      added++;
+    }
+
+    st.fdseed = VER;
+    wSetPut(st);
+    return added;
+  }
+  window.__ryqSeedFd = seed;
   function boot() {
     try {
       var n = seed();
