@@ -6876,7 +6876,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-21 16:15';
+  var BUILD = '2026-12-21 17:30';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -9943,16 +9943,20 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 })();
 </script>
 <script>
-/* ===== مصروف وبند «برجر ميكس بيض وجبنة» جوه «أكل ثابت» — مرة واحدة بس =====
-   الإصدار ده بيلغي فئة «مطعم لذيذ» اللي كانت اتزرعت قبل كده ويرجّع مصروفها وبندها
-   جوه أكل ثابت. بيمسح بس الحاجة اللي التطبيق نفسه زرعها، ومش بيلمس أي حاجة هو عاملها. */
+/* ===== تصحيح مصروف «برجر ميكس بيض وجبنة»: ٨٠ ج إجمالي / ٤٠ ج للواحد =====
+   الأرقام القديمة (٤٠ إجمالي و٢٠ للواحد) كانت غلط. التصحيح بيتعمل مرة واحدة بس
+   (علامة fdseed=v4)، وبس لو المصروف والبند لسه على القيم اللي زرعها التطبيق.
+   لو إبراهيم عدّلهم بنفسه، مفيش أي لمس. */
 (function () {
-  if (window.__RYQ_FD_FIX) return; window.__RYQ_FD_FIX = 1;
-  var VER = 'v3';
-  var OLD = 'uldz';                                  /* الفئة القديمة اللي كانت متزرعة */
+  if (window.__RYQ_FD_FIX4) return; window.__RYQ_FD_FIX4 = 1;
+  var VER = 'v4';
+  var OLD = 'uldz';
   var DAY = '2026-12-21', YM = '2026-12';
-  var EXP = { n: 'برجر ميكس بيض وجبنة', a: 40, note: '٢ برجر · شارع المركز · ٢٠ ج للواحد' };
-  var ITEM = { n: 'برجر ميكس بيض وجبنة', e: '\u{1F354}', a: 20 };
+  var NAME = 'برجر ميكس بيض وجبنة';
+  var EXP_A = 80, ITEM_A = 40;
+  var NOTE = '٢ برجر · شارع المركز · ٤٠ ج للواحد';
+  var WAS_EXP = 40, WAS_ITEM = 20;
+
   function norm(s) {
     return String(s == null ? '' : s)
       .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
@@ -9967,7 +9971,37 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return out;
   }
 
-  /* ترحيل اللي اتزرع في الفئة القديمة */
+  /* زرع من الأول بالأرقام الصح (جهاز جديد) */
+  function seedFd(st) {
+    var added = 0, base = Date.now(), i, x;
+    var arr = (wExp(YM) || []).slice(), dup = 0;
+    for (i = 0; i < arr.length; i++) {
+      x = arr[i];
+      if (x && x.c === 'fd' && norm(x.n) === norm(NAME) && x.d === DAY) dup = 1;
+    }
+    if (!dup) {
+      arr.push({ id: 'fdx' + base.toString(36), c: 'fd', n: NAME, a: EXP_A, d: DAY, k: 0, note: NOTE });
+      wExpPut(YM, arr);
+      added++;
+    }
+    var its = st.qi || [], have = 0;
+    for (i = 0; i < its.length; i++) {
+      x = its[i];
+      if (x && x.c === 'fd' && norm(x.n) === norm(NAME)) have = 1;
+    }
+    if (!have) {
+      its.push({
+        id: 'fd' + base.toString(36),
+        n: NAME, c: 'fd', e: '\u{1F354}',
+        a: ITEM_A, valsByQty: { '1': [ITEM_A] }, u: base
+      });
+      st.qi = its;
+      added++;
+    }
+    return added;
+  }
+
+  /* ترحيل الأجهزة اللي جاية من seq79 (فئة «مطعم لذيذ») */
   function migrate(st) {
     var moved = 0, left = 0;
     months().forEach(function (mm) {
@@ -9979,8 +10013,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       });
       if (ch) wExpPut(mm, arr);
     });
-    var its = st.qi || [];
-    its.forEach(function (q) {
+    (st.qi || []).forEach(function (q) {
       if (!q || q.c !== OLD) return;
       if (String(q.id || '').indexOf('fd') === 0) { q.c = 'fd'; moved++; }
       else left++;
@@ -9992,109 +10025,60 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return { moved: moved, left: left };
   }
 
-  /* زرع من الأول جوه أكل ثابت (جهاز جديد) */
-  function seedFd(st) {
-    var added = 0, base = Date.now(), i, x;
-    var arr = (wExp(YM) || []).slice(), dup = 0;
-    for (i = 0; i < arr.length; i++) {
-      x = arr[i];
-      if (x && x.c === 'fd' && norm(x.n) === norm(EXP.n) && x.d === DAY && Number(x.a) === EXP.a) dup = 1;
-    }
-    if (!dup) {
-      arr.push({ id: 'fdx' + base.toString(36), c: 'fd', n: EXP.n, a: EXP.a, d: DAY, k: 0, note: EXP.note });
-      wExpPut(YM, arr);
-      added++;
-    }
-    var its = st.qi || [], have = 0;
-    for (i = 0; i < its.length; i++) {
-      x = its[i];
-      if (x && x.c === 'fd' && norm(x.n) === norm(ITEM.n)) have = 1;
-    }
-    if (!have) {
-      its.push({
-        id: 'fd' + base.toString(36),
-        n: ITEM.n, c: 'fd', e: ITEM.e,
-        a: ITEM.a, valsByQty: { '1': [ITEM.a] }, u: base
-      });
-      st.qi = its;
-      added++;
-    }
-    return added;
+  /* التصحيح نفسه: بس لو القيم لسه زي ما التطبيق زرعها */
+  function fix(st) {
+    var n = 0, i, e, arr, ch;
+    months().forEach(function (mm) {
+      arr = (wExp(mm) || []).slice(); ch = 0;
+      for (i = 0; i < arr.length; i++) {
+        e = arr[i];
+        if (!e) continue;
+        if (e.c !== 'fd') continue;
+        if (norm(e.n) !== norm(NAME)) continue;
+        if (e.d !== DAY) continue;
+        if (Number(e.a) !== WAS_EXP) continue;          /* اتعدّل بنفسه؟ سيبها */
+        e.a = EXP_A;
+        e.note = NOTE;
+        ch++; n++;
+      }
+      if (ch) wExpPut(mm, arr);
+    });
+    (st.qi || []).forEach(function (q) {
+      if (!q || q.c !== 'fd') return;
+      if (norm(q.n) !== norm(NAME)) return;
+      if (Number(q.a) !== WAS_ITEM) return;             /* اتعدّل بنفسه؟ سيبه */
+      q.a = ITEM_A;
+      q.valsByQty = q.valsByQty || {};
+      q.valsByQty['1'] = [ITEM_A];
+      if (q.vals) {
+        var seen = {};
+        q.vals = q.vals.map(function (v) { return Number(v) === WAS_ITEM ? ITEM_A : v; })
+          .filter(function (v) { if (seen[v]) return false; seen[v] = 1; return true; });
+      }
+      n++;
+    });
+    return n;
   }
 
   function run() {
     var st = wSet();
     if (st.fdseed === VER) return 0;
     var n = 0;
-    if (st.fdseed) n += migrate(st).moved;          /* كان فيه زرع قديم → ترحيل */
-    else n += seedFd(st);                           /* جهاز جديد → زرع على طول في أكل ثابت */
+    if (!st.fdseed) n += seedFd(st);
+    else {
+      if (st.fdseed === 'v2') n += migrate(st).moved;
+      n += fix(st);
+    }
     st.fdseed = VER;
     wSetPut(st);
     return n;
   }
-  window.__ryqFixFd = run;
+  window.__ryqFixFd4 = run;
   function boot() {
     try { if (run()) { try { render(); } catch (e) {} } } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else setTimeout(boot, 200);
-})();
-</script>
-<script>
-/* ===== أزرار صفوف العادات: كل زرار لوحده، ودوسة واحدة = عمل واحد =====
-   المشكلة كانت إن ✓ وℹ️ لازقين في بعض (فرق ٥ بكسل) فأي دوسة مايلة شوية كانت
-   بتفتح شاشة التفاصيل بدل ما تعلّم البند. هنا:
-   ١) وسّعنا مساحة الدوسة لكل زرار وفصلناهم عن بعض.
-   ٢) أي حاجة جوه الزرار (الإيموجي/الحرف) بقت جزء من الزرار نفسه.
-   ٣) الضغطة بتتنفّذ على الزرار اللي اتلمس بالظبط، مرة واحدة، ومفيش زرار تاني بيتنفّذ معاها.
-   ٤) لو حصل إن شاشة التفاصيل اتفتحت مع دوسة ✓، بترجع لوحدها والبند بيتعلّم. */
-(function () {
-  if (window.__RYQ_HABTAP) return; window.__RYQ_HABTAP = 1;
-
-  var stl = document.createElement('style');
-  stl.textContent = [
-    '#habpane [data-habit-row]{gap:8px;column-gap:8px;row-gap:8px}',
-    '#habpane [data-habit-row]>button{min-width:44px;min-height:44px;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}',
-    '#habpane [data-habit-row]>button *{pointer-events:none}',
-    '#habpane [data-habit-row]>button.gi{min-width:34px;width:34px;margin-inline-start:14px}',
-    '#habpane [data-habit-row]>button.gs{margin-inline-start:0!important}'
-  ].join('');
-  document.head.appendChild(stl);
-
-  var BUSY = 0;
-  var SEL = '[data-gs],[data-hab],[data-hef],[data-cntbig],[data-cntopen],[data-cntedit],[data-gn]';
-
-  function run(el) {
-    try {
-      if (el && typeof el.onclick === 'function') { el.onclick(); return true; }
-    } catch (e) {}
-    return false;
-  }
-
-  /* دوسة واحدة = زرار واحد، والزرار هو اللي اتلمس (مش اللي جنبه) */
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    var row = t.closest('[data-habit-row]');
-    if (!row) return;
-    var el = t.closest(SEL);
-    if (!el || !row.contains(el)) return;
-    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
-    if (BUSY) return;
-    BUSY = 1;
-    try { run(el); } finally { setTimeout(function () { BUSY = 0; }, 0); }
-  }, true);
-
-  /* شبكة أمان: دوسة ✓ ما تسيبك أبدًا على شاشة التفاصيل */
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    if (!t.closest('[data-gs][data-gv="1"]')) return;
-    setTimeout(function () {
-      var back = document.querySelector('[data-habclose]');
-      if (back) { try { back.click(); } catch (x) {} }
-    }, 40);
-  }, true);
 })();
 </script>
 </body>
