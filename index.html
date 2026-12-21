@@ -6346,6 +6346,8 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
         + '<b style="flex:0 0 auto">' + (e.a == null ? 'غير محدد' : wF(e.a) + ' ج') + '</b></button></div>';
     });
     h += '</div>';
+    /* تايل «بند جديد» تحت بنود القسم، بنفس شكل تايل «أكل ثابت» */
+    h += '<button type="button" data-qadd="1" style="width:100%;box-sizing:border-box;border:0;border-radius:22px;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;font-size:17px;min-height:110px;padding:14px 8px;margin:12px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px #0001"><span style="font-size:32px;line-height:1">➕</span><span>بند جديد</span></button>';
     return h;
   }
 
@@ -6873,7 +6875,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-21 10:30';
+  var BUILD = '2026-12-21 10:50';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7413,7 +7415,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return h;
   }
   function addBtn() {
-    return '<button type="button" data-trnew="1" style="width:100%;box-sizing:border-box;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:16px;background:#EFEBFC;color:#4B3F9E;margin:6px 0 4px">➕ بند مواصلات جديد</button>';
+    /* تايل «بند جديد» تحت البنود على طول، بنفس شكل تايل «أكل ثابت» */
+    return '<button type="button" data-trnew="1" style="width:100%;box-sizing:border-box;border:0;border-radius:22px;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;font-size:17px;min-height:110px;padding:14px 8px;margin:12px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px #0001"><span style="font-size:32px;line-height:1">➕</span><span>بند جديد</span></button>';
   }
 
   function screen(ym) {
@@ -7507,7 +7510,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var _vt = window.vExpTab;
     if (typeof _vt !== 'function') return;
     function bar(cid) {
-      return '<div style="display:flex;gap:8px;margin:0 0 10px">'
+      return '<div data-qbar="1" style="display:flex;gap:8px;margin:0 0 10px">'
         + '<button type="button" data-qadd="1" style="flex:1;border:0;border-radius:16px;padding:14px 6px;font:inherit;font-weight:800;font-size:16px;background:#3FA796;color:#fff">➕ بند جديد</button>'
         + '<button type="button" data-qmng="1" style="flex:1;border:0;border-radius:16px;padding:14px 6px;font:inherit;font-weight:800;font-size:16px;background:#EFEBFC;color:#4B3F9E">✏️ تعديل البنود</button>'
         + '</div>';
@@ -7516,9 +7519,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       var h = _vt.apply(this, arguments);
       try {
         var w = String(wsub || '');
-        if ((w.indexOf('x:') === 0 || w === 'exp' || w === '') && h && h.indexOf('data-qadd="1"') < 0) {
-          var cid = w.indexOf('x:') === 0 ? w.slice(2).split(':')[0] : '';
-          try { window.__qCatPick = cid || ''; } catch (e) {}
+        var cid = w.indexOf('x:') === 0 ? w.slice(2).split(':')[0] : '';
+        try { window.__qCatPick = cid || ''; } catch (e) {}
+        if ((w.indexOf('x:') === 0 || w === 'exp' || w === '') && h && h.indexOf('data-qbar') < 0) {
           h = bar(cid) + h;
         }
       } catch (e) {}
