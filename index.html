@@ -4288,12 +4288,12 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     var it=qItems(),q=null,i;
     for(i=0;i<it.length;i++)if(it[i].id===id)q=it[i];
     if(!q)return;
-    wkOpen('تعديل البند',[{l:'الاسم',v:q.n},{l:'آخر سعر (اختياري)',t:'number',v:q.a==null?'':q.a}],function(v){
-      var n=String(v[0]||'').replace(/[<>&"']/g,'').trim();
-      if(!n){toast('اكتب الاسم');return false}
+    wkOpen('تعديل البند',[{l:'الاسم — زي ما تحب',v:q.n},{l:'آخر سعر (اختياري)',t:'number',v:q.a==null?'':q.a}],function(v){
+      /* الاسم بيتحفظ زي ما كتبه بالحرف: مفيش قص ولا تصحيح ولا توليد، والاسم الفاضي مسموح */
+      var n=String(v[0]==null?'':v[0]);
       var a=String(v[1]).trim()===''?null:wNum(v[1]);
-      var arr=qItems();arr.forEach(function(x){if(x.id===id){x.n=n;x.a=a}});qPut(arr);qManage();toast('اتعدل');
-    },function(){qDel(id)},'التعديل بيظهر على طول في البنود السريعة.');
+      var arr=qItems();arr.forEach(function(x){if(x.id===id){x.n=n;x.a=a;x.u=Date.now();x.t=Date.now()}});qPut(arr);qManage();toast('اتعدل');
+    },function(){qDel(id)},'التعديل بيظهر على طول في البنود السريعة، والاسم بيتحفظ زي ما كتبته.');
   }
   function qDel(id){
     var arr=qItems().filter(function(x){return x.id!==id});qPut(arr);
@@ -4301,11 +4301,11 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     toast('اتمسح البند');
   }
   function qAdd(){
-    wkOpen('➕ بند جديد',[{l:'الاسم (مثلًا: مواصلات المترو)',v:''},{l:'السعر (اختياري، بيتعدل وقت التسجيل)',t:'number',v:''}],function(v){
-      var n=String(v[0]||'').replace(/[<>&"']/g,'').trim();
-      if(!n){toast('اكتب الاسم');return false}
+    wkOpen('➕ بند جديد',[{l:'الاسم — زي ما تحب',v:''},{l:'السعر (اختياري، بيتعدل وقت التسجيل)',t:'number',v:''}],function(v){
+      /* الاسم زي ما اتكتب بالحرف، حتى لو فاضي أو طويل — التطبيق مش بيصلّح ومش بيولّد أسماء */
+      var n=String(v[0]==null?'':v[0]);
       var a=String(v[1]).trim()===''?null:wNum(v[1]);
-      var arr=qItems();arr.push({id:'q'+Date.now().toString(36),n:n,c:qCat,a:a,u:1,t:Date.now()});qPut(arr);
+      var arr=qItems();arr.push({id:'q'+Date.now().toString(36),n:n,c:(window.__qCatPick||qCat),a:a,u:Date.now(),t:Date.now()});qPut(arr);
       var d=document.getElementById('qxov');if(d&&d.style.display!=='none')qManage();
       toast('اتضاف. هتلاقيه فوق في المصروفات');
     },null,'بيتسجل في: '+(wCat(qCat)?wCat(qCat)[2]:'مشتريات'));
@@ -6837,14 +6837,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
 
   function boot() {
-    setTimeout(function () {
-      try {
-        fetch(SRC + '?t=' + Date.now(), { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (j) { if (j && j.items && j.items.length) merge(j.items); })
-          .catch(function () {});
-      } catch (e) {}
-    }, 2200);
+    /* ممنوع: التطبيق مايضيفش بند من نفسه. ملف items.json مش بيتقرا خلاص —
+       البنود بقت بتتضاف بإيده بس من «➕ بند جديد» أو «تعديل البنود». */
   }
 
   /* مسح بند جه من الملف: بيتشال وبيتسجل إنه اتشال، فمش بيرجع تاني */
@@ -6879,7 +6873,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-20 20:45';
+  var BUILD = '2026-12-21 10:30';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7490,22 +7484,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
   /* ---------- بنود ناقصة تتضاف مرة واحدة (من غير أي سعر) ---------- */
   function ensure() {
-    try {
-      var st = wSet(), qi = st.qi || [], ch = 0, i;
-      function find(f) { for (var j = 0; j < qi.length; j++) if (qi[j] && f(qi[j])) return qi[j]; return null; }
-      for (i = 0; i < qi.length; i++) if (qi[i] && !qi[i].c && isTrName(qi[i].n)) { qi[i].c = 'tr'; ch = 1; }
-      var car = find(function (q) { return q.c === 'tr' && hasW(q.n, ['اوبر']) && hasW(q.n, ['عربي', 'سيار', 'كار']); });
-      var sc = find(function (q) { return q.c === 'tr' && hasW(q.n, ['اوبر']) && hasW(q.n, ['سكوتر', 'سكوت', 'موتوسيكل']); });
-      var gen = find(function (q) { return q.c === 'tr' && hasW(q.n, ['اوبر']); });
-      if (!car && gen && gen !== sc) car = gen;
-      if (!sc && gen && gen !== car) sc = gen;
-      if (!car) { qi.push({ id: 'tr_uber_car', n: 'أوبر عربية', c: 'tr', e: '🚗', a: null, u: Date.now() }); ch = 1; }
-      if (!sc) { qi.push({ id: 'tr_uber_sk', n: 'أوبر سكوتر', c: 'tr', e: '🛵', a: null, u: Date.now() }); ch = 1; }
-      if (!find(function (q) { return q.c === 'tr' && hasW(q.n, ['ميكروباص']); })) {
-        qi.push({ id: 'tr_mb', n: 'ميكروباص', c: 'tr', e: '🚐', a: null, u: Date.now() }); ch = 1;
-      }
-      if (ch) { st.qi = qi; wSetPut(st); }
-    } catch (e) {}
+    /* ممنوع: التطبيق مايضيفش بند مواصلات من نفسه (كان بيضيف أوبر عربية/سكوتر/ميكروباص).
+       البنود بقت بإيده بس. */
   }
 
   /* ---------- الشاشة جوه تاب المصروفات ---------- */
@@ -7518,6 +7498,33 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       return _vt.apply(this, arguments);
     };
   }
+
+  /* ===== شريط «بند جديد / تعديل البنود» في كل شاشة جوه المصروفات =====
+     بيظهر فوق في شاشة كل قسم (أكل ثابت، المواصلات وكل تاباتها الفرعية، وأي قسم)،
+     وبيودّي على نفس النافذتين اللي في شاشة المصروفات. */
+  (function () {
+    if (window.__RYQ_QADD_BAR) return; window.__RYQ_QADD_BAR = 1;
+    var _vt = window.vExpTab;
+    if (typeof _vt !== 'function') return;
+    function bar(cid) {
+      return '<div style="display:flex;gap:8px;margin:0 0 10px">'
+        + '<button type="button" data-qadd="1" style="flex:1;border:0;border-radius:16px;padding:14px 6px;font:inherit;font-weight:800;font-size:16px;background:#3FA796;color:#fff">➕ بند جديد</button>'
+        + '<button type="button" data-qmng="1" style="flex:1;border:0;border-radius:16px;padding:14px 6px;font:inherit;font-weight:800;font-size:16px;background:#EFEBFC;color:#4B3F9E">✏️ تعديل البنود</button>'
+        + '</div>';
+    }
+    window.vExpTab = function () {
+      var h = _vt.apply(this, arguments);
+      try {
+        var w = String(wsub || '');
+        if ((w.indexOf('x:') === 0 || w === 'exp' || w === '') && h && h.indexOf('data-qadd="1"') < 0) {
+          var cid = w.indexOf('x:') === 0 ? w.slice(2).split(':')[0] : '';
+          try { window.__qCatPick = cid || ''; } catch (e) {}
+          h = bar(cid) + h;
+        }
+      } catch (e) {}
+      return h;
+    };
+  })();
 
   /* صفحة عادية بتسكرول، مش بانل جواه سكرول */
   var _r = window.render;
