@@ -6870,7 +6870,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-21 11:10';
+  var BUILD = '2026-12-21 13:05';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7230,7 +7230,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var its = trList(), uber = [], mb = [], rest = [], i, q;
     for (i = 0; i < its.length; i++) {
       q = its[i];
-      if (hasW(q.n, ['اوبر'])) uber.push(q);
+      if (q.g === 'uber') uber.push(q);
+      else if (q.g === 'mb') mb.push(q);
+      else if (hasW(q.n, ['اوبر'])) uber.push(q);
       else if (hasW(q.n, ['ميكروباص'])) mb.push(q);
       else rest.push(q);
     }
@@ -7261,7 +7263,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
   function subEmoji(g, it) {
     if (g.id === 'uber') return hasW(it.n, ['سكوتر', 'سكوت', 'موتوسيكل']) ? '🛵' : '🚗';
-    if (g.id === 'mb') return '🚐';
+    if (g.id === 'mb') return it.e || '🚐';
     return it.e || emoFor(it.n);
   }
 
@@ -9865,6 +9867,73 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     c = c || [id, ic, def];
     return c[1] + ' ' + esc(c[2]);
   };
+})();
+</script>
+
+<script>
+/* ===== بنود ميكروباص الجاهزة — بتتزرع مرة واحدة بس =====
+   البنود دي زي أي بند مواصلات تاني: بتدوس عليها فتختار من أسعارك القديمة أو تكتب سعر جديد.
+   مفيش أسعار متزرعة، ومفيش أي بند بيتزرع في أي قسم تاني، ومفيش تعديل أو مسح لأي بند هو عمله. */
+(function () {
+  if (window.__RYQ_MB_SEED) return; window.__RYQ_MB_SEED = 1;
+  var VER = 'v1';
+  var NAMES = [
+    ['الزهراء – الحي العاشر', '\u{1F690}'],
+    ['الحي العاشر – السلام', '\u{1F690}'],
+    ['السلام – كفر الشيخ', '\u{1F690}'],
+    ['كفر الشيخ – أول كوبري الدائري', '\u{1F690}'],
+    ['كوبري الدائري – الوحدة الصحية', '\u{1F690}'],
+    ['الوحدة الصحية – أول كوبري الدائري', '\u{1F690}'],
+    ['أول كوبري الدائري – جلين', '\u{1F690}'],
+    ['أول كوبري الدائري – كفر الشيخ', '\u{1F690}'],
+    ['جلين – كفر الشيخ', '\u{1F690}'],
+    ['كفر الشيخ – السلام', '\u{1F690}'],
+    ['السلام – الزهراء مدينة نصر', '\u{1F690}'],
+    ['توك توك داخل الزهراء', '\u{1F6FA}'],
+    ['أول كوبري الدائري – دسوق', '\u{1F690}'],
+    ['دسوق – جامجمون طريق سيدي سالم', '\u{1F690}'],
+    ['توك توك من جامجمون – الموقف العلوي', '\u{1F6FA}'],
+    ['الموقف العلوي – مظلات أتوبيس', '\u{1F68C}'],
+    ['مظلات أتوبيس – الزهراء مدينة نصر', '\u{1F68C}']
+  ];
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\s+/g, ' ').trim();
+  }
+  /* «ميكروباص الزهراء – الحي العاشر» و«الزهراء – الحي العاشر» يعتبروا نفس البند */
+  function key(n) { return norm(String(n == null ? '' : n).replace(/^\s*ميكروباص\s+/, '')); }
+  function seed() {
+    var st = wSet();
+    if (st.mbseed === VER) return 0;          /* اتزرع قبل كده على الجهاز ده */
+    st.qi = st.qi || [];
+    var have = {}, i, q;
+    for (i = 0; i < st.qi.length; i++) { q = st.qi[i]; if (q && q.n) have[key(q.n)] = 1; }
+    var added = 0, base = Date.now();
+    for (i = 0; i < NAMES.length; i++) {
+      if (have[key(NAMES[i][0])]) continue;    /* نفس البند موجود → مش هكرره */
+      st.qi.push({
+        id: 'mb' + base.toString(36) + i,
+        n: NAMES[i][0], c: 'tr', g: 'mb', e: NAMES[i][1],
+        a: null, valsByQty: {}, ord: i + 1, u: base - i
+      });
+      have[key(NAMES[i][0])] = 1; added++;
+    }
+    st.mbseed = VER;
+    wSetPut(st);
+    return added;
+  }
+  window.__ryqSeedMb = seed;                   /* للتجربة فقط */
+  function boot() {
+    try {
+      var n = seed();
+      if (n) { try { render(); } catch (e) {} }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else setTimeout(boot, 200);
 })();
 </script>
 </body>
