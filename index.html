@@ -6879,7 +6879,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-22 00:10';
+  var BUILD = '2026-12-22 01:00';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7377,26 +7377,27 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function tabBtn(attr, val, on, inner, green) {
     var bg = green ? (on ? '#1F5E3C' : '#DDF0D2') : (on ? '#6C5CE7' : '#fff');
     var fg = green ? (on ? '#fff' : '#1F5E3C') : (on ? '#fff' : '#3A3552');
-    return '<button type="button" ' + attr + '="' + esc(val) + '" style="flex:1 1 auto;border:0;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:' + (green ? '54' : '60') + 'px;min-width:74px;max-width:100%;padding:7px 9px;border-radius:' + (green ? '14' : '18') + 'px;box-shadow:0 1px 4px #0001;background:' + bg + ';color:' + fg + '">' + inner + '</button>';
+    return '<button type="button" ' + attr + '="' + esc(val) + '" style="flex:1 1 auto;border:0;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:' + (green ? '44' : '48') + 'px;min-width:68px;max-width:100%;padding:5px 8px;border-radius:' + (green ? '14' : '18') + 'px;box-shadow:0 1px 4px #0001;background:' + bg + ';color:' + fg + '">' + inner + '</button>';
   }
   function modeTabs(G, cur) {
-    var h = '<div class="trtabs">';
+    var h = '<div style="display:flex;gap:6px;padding:0 0 5px">';
     G.forEach(function (g) {
-      h += tabBtn('data-trmode', g.id, g.id === cur.id,
-        '<span style="font-size:22px;line-height:1.1">' + g.e + '</span>'
-        + '<span style="font-size:15px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw">' + esc(g.n) + '</span>');
+      var on = g.id === cur.id;
+      h += '<button type="button" data-trmode="' + esc(g.id) + '" style="flex:1 1 0;min-width:0;border:0;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 8px;border-radius:12px;background:' + (on ? '#6C5CE7' : '#fff') + ';color:' + (on ? '#fff' : '#3A3552') + '">'
+        + '<span style="font-size:18px;line-height:1">' + g.e + '</span>'
+        + '<span style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(g.n) + '</span></button>';
     });
     h += '</div>';
     return h;
   }
   function subTabs(g, cur) {
-    var h = '<div class="trtabs" style="padding-top:2px">';
+    var h = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 0 6px">';
     g.subs.forEach(function (q) {
       var on = q.id === cur.id;
-      h += tabBtn('data-trsub', q.id, on,
-        '<span style="font-size:22px;line-height:1.1">' + subEmoji(g, q) + '</span>'
-        + '<span style="font-size:14.5px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw">' + esc(subLabel(g, q)) + '</span>'
-        + '<small style="font-size:12px;font-weight:700;opacity:' + (on ? '.9' : '.65') + '">' + (q.a == null ? 'حدد السعر' : wF(q.a) + ' ج') + '</small>', true);
+      h += '<button type="button" data-trsub="' + esc(q.id) + '" style="min-width:0;border:0;font:inherit;display:flex;align-items:center;gap:5px;min-height:31px;padding:3px 6px;border-radius:9px;text-align:right;background:' + (on ? '#1F5E3C' : '#DDF0D2') + ';color:' + (on ? '#fff' : '#1F5E3C') + '">'
+        + '<span style="font-size:13px;line-height:1">' + subEmoji(g, q) + '</span>'
+        + '<span style="flex:1;min-width:0;font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(subLabel(g, q)) + '</span>'
+        + '<small style="flex:0 0 auto;font-size:10px;font-weight:800;opacity:' + (on ? '.95' : '.7') + '">' + (q.a == null ? '' : wF(q.a)) + '</small></button>';
     });
     h += '</div>';
     return h;
@@ -7424,68 +7425,49 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function priceCard(g, it, ym) {
     var ps = prices(it), h = '';
     var _s = _trStats(ym, it);
-    h += '<div id="trpcard" style="position:sticky;top:0;z-index:6;background:#fff;border-radius:22px;padding:12px 14px;margin:0 0 10px;box-shadow:0 3px 12px #0002">';
-    h += '<div style="font-weight:800;font-size:17px;margin:0 0 2px">' + subEmoji(g, it) + ' ' + esc(it.n) + '</div>';
-    h += '<div style="font-size:12.5px;color:#6B6880;margin:0 0 8px">دوس على السعر اللي دفعته قبل كده، أو اكتب سعر جديد</div>';
+    h += '<div id="trpcard" style="background:#fff;border-radius:16px;padding:9px 11px;margin:0 0 8px;box-shadow:0 1px 6px #0001">';
+
     if (ps.length) {
-      h += '<div style="display:flex;flex-wrap:wrap;gap:10px">';
+      h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 0">';
       ps.forEach(function (v) {
-        h += '<span style="display:inline-flex;align-items:center;background:#DDF0D2;border-radius:18px">'
-          + '<button type="button" data-trrec="' + esc(it.id) + '|' + v + '" style="border:0;background:none;font:inherit;font-weight:800;font-size:23px;color:#1F5E3C;padding:12px 16px;border-radius:18px">' + wF(v) + ' ج</button>'
-          + '<button type="button" data-trdel="' + esc(it.id) + '|' + v + '" aria-label="امسح السعر" style="border:0;background:none;color:#C0392B;font:700 15px system-ui;padding:8px 10px 8px 2px">✕</button></span>';
+        h += '<span style="display:inline-flex;align-items:center;background:#DDF0D2;border-radius:16px">'
+          + '<button type="button" data-trrec="' + esc(it.id) + '|' + v + '" style="border:0;background:none;font:inherit;font-weight:800;font-size:20px;color:#1F5E3C;padding:9px 14px;border-radius:16px">' + wF(v) + ' ج</button>'
+          + '<button type="button" data-trdel="' + esc(it.id) + '|' + v + '" aria-label="امسح السعر" style="border:0;background:none;color:#C0392B;font:700 14px system-ui;padding:6px 9px 6px 2px">✕</button></span>';
       });
       h += '</div>';
     } else {
-      h += '<div style="background:#FFF9E6;border:1px solid #F0E0A8;border-radius:14px;padding:9px;margin:0 0 8px;font-size:13px;line-height:1.5;color:#7C4A03">مفيش سعر محفوظ للتاب ده لسه. اكتب اللي دفعته، وهو هيبقى في اختياراتك المرة الجاية.</div>';
+      h += '<div style="background:#FFF9E6;border:1px solid #F0E0A8;border-radius:12px;padding:7px 9px;margin:6px 0 0;font-size:12.5px;line-height:1.45;color:#7C4A03">مفيش سعر محفوظ للتاب ده لسه — اكتب اللي دفعته.</div>';
     }
-    h += '<div style="display:flex;gap:8px;margin-top:10px">'
-      + '<input id="trin" type="text" inputmode="decimal" autocomplete="off" placeholder="سعر جديد" style="flex:1;min-width:0;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #D8D2F0;font:inherit;font-size:19px;background:#fff;color:#2B2A3A">'
-      + '<button type="button" data-trsave="' + esc(it.id) + '" style="flex:0 0 auto;border:0;border-radius:14px;padding:0 18px;font:inherit;font-weight:800;font-size:17px;background:#3FA796;color:#fff">سجّل</button></div>';
-    h += '<div style="display:flex;gap:8px;margin-top:10px;font-size:12.5px;color:#6B6880;line-height:1.5">'
-      + '<div style="flex:1;min-width:0;background:#F7F5FF;border-radius:12px;padding:8px 10px"><b style="display:block;font-size:12px;color:#4B3F9E">على الخط ده · ' + wMName(ym) + '</b><span style="font-weight:800;font-size:15px;color:#2B2A3A">' + wF(r2(_s.tot)) + ' ج</span> · ' + ar(_s.mine.length) + ' مشوار</div>'
-      + '<div style="flex:1;min-width:0;background:#F1FBF5;border-radius:12px;padding:8px 10px"><b style="display:block;font-size:12px;color:#1F5E3C">كل المواصلات · ' + wMName(ym) + '</b><span style="font-weight:800;font-size:15px;color:#2B2A3A">' + wF(r2(_s.allTot)) + ' ج</span></div>'
+    h += '<div style="display:flex;gap:8px;margin-top:6px">'
+      + '<input id="trin" type="text" inputmode="decimal" autocomplete="off" placeholder="سعر جديد" style="flex:1;min-width:0;box-sizing:border-box;padding:10px;border-radius:11px;border:1px solid #D8D2F0;font:inherit;font-size:16px;background:#fff;color:#2B2A3A">'
+      + '<button type="button" data-trsave="' + esc(it.id) + '" style="flex:0 0 auto;border:0;border-radius:11px;padding:0 15px;font:inherit;font-weight:800;font-size:15.5px;background:#3FA796;color:#fff">سجّل</button></div>';
+    h += '<div style="display:flex;gap:8px;margin-top:8px">'
+      + '<div style="flex:1;min-width:0;background:#F7F5FF;border-radius:10px;padding:6px 9px"><b style="display:block;font-size:11px;color:#4B3F9E">على الخط ده</b><span style="font-weight:800;font-size:14.5px;color:#2B2A3A">' + wF(r2(_s.tot)) + ' ج</span> <span style="font-size:11.5px;color:#6B6880">· ' + ar(_s.mine.length) + ' مشوار</span></div>'
+      + '<div style="flex:1;min-width:0;background:#F1FBF5;border-radius:10px;padding:6px 9px"><b style="display:block;font-size:11px;color:#1F5E3C">كل المواصلات</b><span style="font-weight:800;font-size:14.5px;color:#2B2A3A">' + wF(r2(_s.allTot)) + ' ج</span></div>'
       + '</div>';
-    if (_s.mine.length) {
-      var _l = _s.mine[0];
-      h += '<div style="margin-top:8px;font-size:12.5px;color:#6B6880">آخر مشوار: <b style="color:#2B2A3A">' + dLabel(_l.d || ym + '-01') + (_l.tm ? ' · ' + t12(_l.tm) : '') + ' · ' + (_l.a == null ? 'غير محدد' : wF(_l.a) + ' ج') + '</b></div>';
-    }
+    h += '<div style="font-size:11px;color:#8C88A3;line-height:1.4;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">على الخط ده = الخط المفتوح · كل المواصلات = كل الخطوط</div>';
     h += '</div>';
     return h;
   }
   function body(g, it, ym) {
     var h = '';
-    /* كل مشاوير الشهر، وكل واحدة بتتنسّب لبندها بالمعرّف الأول وبعدين بالاسم (للمشاوير القديمة) */
-    var _all = (wExp(ym) || []).filter(function (e) { return e && e.c === 'tr'; });
-    var _its = trList();
-    function _owner(e) {
-      var i, q;
-      if (e.itid) { for (i = 0; i < _its.length; i++) if (_its[i].id === e.itid) return _its[i]; }
-      for (i = 0; i < _its.length; i++) { q = _its[i]; if ((q.n || '') === (e.base || e.n || '')) return q; }
-      return null;
-    }
-    function _byDate(x, y) {
+    var all = (wExp(ym) || []).filter(function (e) { return e && e.c === 'tr'; });
+    all.sort(function (x, y) {
       if ((y.d || '') !== (x.d || '')) return (y.d || '') > (x.d || '') ? 1 : -1;
       return (y.tm || '') > (x.tm || '') ? 1 : ((y.tm || '') < (x.tm || '') ? -1 : 0);
+    });
+    h += '<div style="font-weight:800;font-size:15px;margin:2px 2px 6px">مشاوير ' + wMName(ym) + ' <span style="font-size:12.5px;font-weight:600;color:#8C88A3">· ' + ar(all.length) + ' مشوار · الأحدث فوق</span></div>';
+    if (!all.length) {
+      h += '<div class="empty"><b>🧾</b>لسه مفيش مشاوير في الشهر ده</div>';
+      return h;
     }
-    var a = _all.filter(function (e) { var _o = _owner(e); return !!(_o && _o.id === it.id); }).sort(_byDate);
-    var loose = _all.filter(function (e) { return !_owner(e); }).sort(_byDate);
-    var tot = 0; a.forEach(function (e) { tot += Number(e.a) || 0; });
-    var allTot = 0; _all.forEach(function (e) { allTot += Number(e.a) || 0; });
-    if (!a.length) {
-      if (!allTot) h += '<div class="empty"><b>🧾</b>لسه مفيش مشاوير في الشهر ده</div>';
-      else h += '<div style="background:#FFF9E6;border:1px solid #F0E0A8;border-radius:14px;padding:11px;margin:0 0 10px;font-size:14px;line-height:1.6;color:#7C4A03">مفيش مشاوير على الخط ده الشهر ده. فيه مشاوير متسجلة على خطوط تانية — شوفها تحت.</div>';
-    }
-    function _row(e) {
-      return '<button type="button" data-wk="xe:' + esc(e.id) + '" style="width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:12px 14px;margin:0 0 6px;font:inherit;background:#fff;display:flex;justify-content:space-between;gap:8px;box-shadow:0 1px 4px #0001">'
-        + '<span style="text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + dLabel(e.d || ym + '-01') + (e.tm ? ' · ' + t12(e.tm) : '') + ' · ' + esc(e.n || 'مواصلات') + '</span>'
-        + '<b style="flex:0 0 auto">' + (e.a == null ? 'غير محدد' : wF(e.a) + ' ج') + '</b></button>';
-    }
-    a.forEach(function (e) { h += _row(e); });
-    if (loose.length) {
-      h += '<div style="font-weight:800;font-size:15.5px;margin:12px 2px 4px">مشاوير على المواصلات من غير خط</div>';
-      h += '<div style="font-size:12.5px;color:#6B6880;margin:0 2px 8px;line-height:1.5">دي مشاوير متسجلة على قسم المواصلات بس مش مربوطة بخط من بنودك (اسمها اتغيّر أو اتسجلت باسم حر). هي محسوبة في «كل المواصلات» فوق.</div>';
-      loose.forEach(function (e) { h += _row(e); });
-    }
+    all.forEach(function (e) {
+      var mine = (e.base || e.n || '') === (it.n || '') || e.itid === it.id;
+      h += '<button type="button" data-wk="xe:' + esc(e.id) + '" style="width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:10px 12px;margin:0 0 6px;font:inherit;background:' + (mine ? '#F1FBF5' : '#fff') + ';display:flex;justify-content:space-between;gap:8px;box-shadow:0 1px 3px #0001">'
+        + '<span style="text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px">'
+        + dLabel(e.d || ym + '-01') + (e.tm ? ' · ' + t12(e.tm) : '') + ' · ' + esc(e.n || 'مواصلات') + '</span>'
+        + '<b style="flex:0 0 auto;font-size:14px">' + (e.a == null ? 'غير محدد' : wF(e.a) + ' ج') + '</b></button>';
+    });
     return h;
   }
 
@@ -7501,9 +7483,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     }
     var S = state(G);
     remember(S.g, S.it);
-    h += priceCard(S.g, S.it, ym);
     h += modeTabs(G, S.g);
     if (S.g.subs.length > 1) h += subTabs(S.g, S.it);
+    h += priceCard(S.g, S.it, ym);
     h += body(S.g, S.it, ym);
     h += addBtn();
     return h;
