@@ -1829,8 +1829,12 @@ function vHome(){
      +'<div class="hmu">🔗 لينك الأونلاين:<br><span dir="ltr">'+esc(window.__OFFAPP.exec)+'</span></div><div class="hmr"><a class="hma" target="_top" href="'+esc(window.__OFFAPP.exec)+'">🌐 افتح الأونلاين</a><button id="hm-cp" style="background:#E7E1FF;color:#4B3F9E">📋 نسخ</button></div>'
      +(sentSnap()?'<div class="hmr"><button id="hm-done" style="background:#E4E1F0;color:#3A3552;font-size:16px;padding:10px">اتدمجت ✓ (صفّر المستنية)</button></div>':'')+'</div>';
   }else{
-    /* اتشال كارت «بياناتك على الجهاز ده»: كان فيه زرار تنزيل يدوي ومسار Apps Script ميت،
-       وإبراهيم مش عايز أي خطوة يدوية في التحديث. */
+    var ux=window.__EXEC||'';
+    h+='<div class="hmc"><b>💾 بياناتك على الجهاز ده</b><br>اعمل «صدّر نسخة» من تحت، أو اربط جوجل درايف وتفضل النسخة على حسابك لو التليفون ضاع.'
+     +'<div class="hmr"><button id="hm-dl" style="background:'+(OFFH&&OFFH!==-1?'#2E9C6A':'#B9D9C7')+';color:#fff;font-size:19px">'+(OFFB?'⏳ بجهّز آخر نسخة...':(OFFH===-1?'⚠️ مجهزتش، دوس تاني':'⬇️ تحميل النسخة الأوفلاين'))+'</button></div>'
+     +(ux?'<div class="hmu">🔗 لينك الأونلاين:<br><span dir="ltr">'+esc(ux)+'</span></div><div class="hmr"><button id="hm-cp" style="background:#E7E1FF;color:#4B3F9E;font-size:16px;padding:10px">📋 نسخ اللينك</button></div>':'')
+     +'<div class="hmr"><button data-offmain="1" style="background:#F1EFF8;color:#5A5575;font-size:14px;padding:8px">📂 حدّث كمان نسخة Drive</button></div></div>';
+    if(!OFFH&&!OFFB)setTimeout(offPrep,60);
   }
   var T3=[['when','📅','تو دو ليست','#E7E1FF','#4B3F9E'],['hab','🌿','العادات اليومية','#D8F1DF','#1F5E3C'],['where','📍','أماكن','#FFF1BF','#7C4A03'],['ppl','📇','جهات','#D6F3F1','#14615C'],['rx','💊','بحث عن دواء','#FFE3E3','#9B2C2C'],['work','💼','الشغل','#E3F0D5','#2F5D1E'],['wt','⚖️','الوزن','#DCE9FB','#1E4E8C'],['exp','🧾','المصروفات','#FFE8D6','#8A3B12']];
   var TL=window.TABLAB||{};TABS.forEach(function(k){var f=0;T3.forEach(function(t){if(t[0]===k)f=1});if(!f)T3.push([k,'🧩',TL[k]||k,'#E4E1F0','#3A3552'])});
@@ -6875,7 +6879,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-21 10:05';
+  var BUILD = '2026-12-20 20:45';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7286,7 +7290,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       mm = wMShift(ym, -k); arr = wExp(mm) || [];
       for (i = arr.length - 1; i >= 0; i--) {
         e = arr[i]; if (!e) continue;
-        if ((e.base || e.n) === it.n && (Number(e.q || 1) || 1) === 1 && !e.balTop) add(e.a);
+        if ((e.base || e.n) === it.n && (Number(e.q || 1) || 1) === 1) add(e.a);
       }
     }
     return out.slice(0, 8);
@@ -7295,7 +7299,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function rec(it, v, g) {
     v = r2(Number(v) || 0);
     if (!v || v <= 0) { toast('اكتب السعر'); return; }
-    if (it && it.bal != null) { ride(it, v, g); return; }
     var d = wToday(), ym = d.slice(0, 7), arr = (wExp(ym) || []).slice();
     arr.push({ id: wid(), c: 'tr', n: it.n, base: it.n, q: 1, a: v, d: d, k: 0 });
     wExpPut(ym, arr);
@@ -7326,86 +7329,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var v = el ? wNum(el.value) : 0;
     if (!v || v <= 0) { toast('اكتب السعر'); return; }
     rec(it, v, g);
-  }
-
-  /* ---------- الرصيد: بتشحن مبلغ، وكل مشوار بيتخصم منه ---------- */
-  function balLabel(g, it) { return (g ? subLabel(g, it) : it.n); }
-
-  function balCard(g, it) {
-    var lab = esc(balLabel(g, it));
-    if (it.bal == null) {
-      return '<div style="background:#FFF9E6;border:1px solid #F0E0A8;border-radius:18px;padding:12px;margin:0 0 12px">'
-        + '<div style="font-size:13.5px;line-height:1.6;color:#7C4A03">تحب تحسبه بالرصيد؟ تشحن مبلغ، وكل مشوار يتخصم منه، والباقي يبان هنا.</div>'
-        + '<button type="button" data-trbalon="' + esc(it.id) + '" style="width:100%;margin-top:8px;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:16px;background:#E8A93B;color:#2B2A3A">🔁 خلّيه بالرصيد</button></div>';
-    }
-    var bal = r2(Number(it.bal) || 0);
-    var h = '<div style="background:#FFF3DC;border:1px solid #E7C083;border-radius:22px;padding:14px;margin:0 0 12px">';
-    h += '<div style="font-weight:800;font-size:16px;color:#8A5A1B">💰 رصيد ' + lab + '</div>';
-    h += '<div style="font-size:38px;font-weight:800;color:' + (bal > 0 ? '#1F5E3C' : '#9B2C2C') + ';line-height:1.2;margin:2px 0 6px">' + wF(bal) + ' ج</div>';
-    h += '<div style="display:flex;gap:8px">'
-      + '<button type="button" data-trbal="' + esc(it.id) + '" style="flex:1;border:0;border-radius:14px;padding:14px 6px;font:inherit;font-weight:800;font-size:17px;background:#3FA796;color:#fff">➕ اشحن الرصيد</button>'
-      + '<button type="button" data-trbalfoff="' + esc(it.id) + '" style="flex:0 0 auto;border:0;border-radius:14px;padding:14px 12px;font:inherit;font-weight:700;font-size:14px;background:#F1EFF8;color:#5A5575">إيقاف</button></div>';
-    h += '<div style="font-size:12px;color:#8A5A1B;margin-top:8px;line-height:1.6">الشحن هو المصروف. كل مشوار بتدوس على سعره بيتخصم من الرصيد ومش بيتحسب مصروف تاني.</div>';
-    var lg = (it.balLog || []).slice(-4).reverse();
-    if (lg.length) {
-      h += '<div style="margin-top:8px;border-top:1px solid #F0E0A8;padding-top:6px">';
-      lg.forEach(function (x) {
-        h += '<div style="display:flex;justify-content:space-between;font-size:13px;color:#7C4A03;padding:2px 0">'
-          + '<span>' + (x.t === 'top' ? '➕ شحن' : '🚐 مشوار') + (x.d ? ' · ' + dLabel(x.d) : '') + '</span>'
-          + '<b>' + (x.t === 'top' ? '+' : '−') + wF(x.a) + ' ج</b></div>';
-      });
-      h += '</div>';
-    }
-    return h + '</div>';
-  }
-
-  function balOn(it) {
-    wkOpen('🔁 تشغيل الرصيد', [{ l: 'الرصيد اللي معاك دلوقتي (جنيه) — سيبه فاضي لو صفر', t: 'number', v: '' }], function (v) {
-      var a = String(v[0] || '').trim() === '' ? 0 : wNum(v[0]);
-      if (a < 0) { toast('اكتب رقم صح'); return false; }
-      it.bal = r2(a); it.balLog = it.balLog || [];
-      saveItem(it);
-      toast('الرصيد بقى ' + wF(it.bal) + ' ج');
-    }, null, 'من هنا وطالع كل مشوار بيتخصم من الرصيد. الشحن هو اللي بيتسجل مصروف.');
-  }
-
-  function balOff(it) {
-    if (!confirm('هوقف الرصيد؟ المشاوير هترجع تتسجل مصروف عادي زي الأول.')) return;
-    delete it.bal;
-    saveItem(it);
-    toast('اتوقف الرصيد');
-  }
-
-  function charge(it, g) {
-    var lab = balLabel(g, it);
-    wkOpen('➕ شحن رصيد ' + lab, [{ l: 'المبلغ اللي بتحشنه (جنيه)', t: 'number', v: '' }], function (v) {
-      var a = wNum(v[0]);
-      if (!a || a <= 0) { toast('اكتب المبلغ'); return false; }
-      it.bal = r2((Number(it.bal) || 0) + a);
-      it.balLog = (it.balLog || []).concat([{ t: 'top', a: r2(a), d: wToday(), u: Date.now() }]).slice(-40);
-      var d = wToday(), ym = d.slice(0, 7), arr = (wExp(ym) || []).slice();
-      arr.push({ id: wid(), c: 'tr', n: 'شحن رصيد – ' + lab, base: it.n, q: 1, a: r2(a), d: d, k: 0, balTop: 1 });
-      wExpPut(ym, arr);
-      saveItem(it);
-      toast('الرصيد بقى ' + wF(it.bal) + ' ج');
-      render();
-    }, null, 'الشحن بيتسجل مصروف في الشهر ده، والمشاوير بعد كده بتتخصم من الرصيد.');
-  }
-
-  function ride(it, v, g) {
-    var bal = r2(Number(it.bal) || 0);
-    if (v > bal) { toast('الرصيد مش كفاية (' + wF(bal) + ' ج) — اشحن الأول'); return; }
-    it.bal = r2(bal - v);
-    it.balLog = (it.balLog || []).concat([{ t: 'ride', a: r2(v), d: wToday(), u: Date.now() }]).slice(-40);
-    var byq = it.valsByQty || {}, vs = (byq['1'] || []).filter(function (x) { return r2(x) !== v; });
-    vs.unshift(v); byq['1'] = vs.slice(0, 8); it.valsByQty = byq;
-    it.a = v;
-    var v1 = (it.vals || []).filter(function (x) { return r2(x) !== v; });
-    v1.unshift(v); it.vals = v1.slice(0, 8);
-    saveItem(it);
-    if (g) remember(g, it);
-    toast('مشوار ' + wF(v) + ' ج · فاضل ' + wF(it.bal) + ' ج');
-    render();
   }
 
   /* ---------- التاب اللي هو فيه دلوقتي ---------- */
@@ -7465,8 +7388,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var ps = prices(it), h = '';
     h += '<div style="background:#fff;border-radius:22px;padding:14px;margin:0 0 12px;box-shadow:0 2px 8px #0001">';
     h += '<div style="font-weight:800;font-size:18px;margin:0 0 2px">' + subEmoji(g, it) + ' ' + esc(it.n) + '</div>';
-    h += '<div style="font-size:13.5px;color:#6B6880;margin:0 0 10px">' + (it.bal != null ? 'دوس على السعر، وهيتخصم من الرصيد' : 'دوس على السعر اللي دفعته قبل كده، أو اكتب سعر جديد') + '</div>';
-    h += balCard(g, it);
+    h += '<div style="font-size:13.5px;color:#6B6880;margin:0 0 10px">دوس على السعر اللي دفعته قبل كده، أو اكتب سعر جديد</div>';
     if (ps.length) {
       h += '<div style="display:flex;flex-wrap:wrap;gap:10px">';
       ps.forEach(function (v) {
@@ -7543,9 +7465,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         if (t.getAttribute('data-trsub') !== null) { el = t; k = 'sub'; break; }
         if (t.getAttribute('data-trrec') !== null) { el = t; k = 'rec'; break; }
         if (t.getAttribute('data-trdel') !== null) { el = t; k = 'del'; break; }
-        if (t.getAttribute('data-trbal') !== null) { el = t; k = 'bal'; break; }
-        if (t.getAttribute('data-trbalon') !== null) { el = t; k = 'balon'; break; }
-        if (t.getAttribute('data-trbalfoff') !== null) { el = t; k = 'balfoff'; break; }
         if (t.getAttribute('data-trsave') !== null) { el = t; k = 'save'; break; }
         if (t.getAttribute('data-trnew') !== null) { el = t; k = 'new'; break; }
       }
@@ -7560,17 +7479,13 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       go(S.g.id, el.getAttribute('data-trsub'));
       return;
     }
-    var ATR = { rec: 'data-trrec', del: 'data-trdel', save: 'data-trsave', bal: 'data-trbal', balon: 'data-trbalon', balfoff: 'data-trbalfoff' };
-    var parts = String(el.getAttribute(ATR[k])).split('|');
+    var parts = String(el.getAttribute(k === 'rec' ? 'data-trrec' : k === 'del' ? 'data-trdel' : 'data-trsave')).split('|');
     var it = itemById(parts[0]);
     if (!it) return;
     var g = groupOf(it);
     if (k === 'rec') { rec(it, parts[1], g); return; }
     if (k === 'del') { delPrice(it, parts[1]); return; }
     if (k === 'save') { saveTyped(it, g); return; }
-    if (k === 'bal') { charge(it, g); return; }
-    if (k === 'balon') { balOn(it); return; }
-    if (k === 'balfoff') { balOff(it); return; }
   }, true);
 
   /* ---------- بنود ناقصة تتضاف مرة واحدة (من غير أي سعر) ---------- */
@@ -9945,195 +9860,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     c = c || [id, ic, def];
     return c[1] + ' ' + esc(c[2]);
   };
-})();
-</script>
-<script>
-/* ===== نسخة كاملة + دمج بالبند (مش بالمفتاح) =====
-   المشكلة: الويب (كروم) والتطبيق (الـAPK) لكل واحد مخزن لوحده في localStorage.
-   الاسترجاع القديم كان بيدمج بالمفتاح: لو المفتاح موجود عندك مايتلمسش خالص،
-   فبنود مصروفات جديدة في نفس الشهر (نفس المفتاح) عمرها ما كانت بتنزل.
-   هنا الدمج بقى بالبند نفسه: بنضم البنود اللي مش موجودة بالـid، والموجود بيفضل
-   زي ما هو، ومفيش أي حاجة بتتمسح أو بتتستبدل. */
-(function () {
-  if (window.__RYQ_MERGE) return; window.__RYQ_MERGE = 1;
-
-  var TRACK = 'brain.track.v1';
-  var SECRET = /^rayeq\.(gd\.|gt$|vault\.v1$)/;
-
-  function isObj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
-  function parse(s) { try { var o = JSON.parse(s); return o; } catch (e) { return null; } }
-  function idOf(x) { return (isObj(x) && typeof x.id === 'string' && x.id) ? x.id : ''; }
-  function nowU() { return Date.now(); }
-
-  /* ضم مصفوفتين بالـid: الموجود عندك بيفضل، والجديد بس بيتضاف */
-  function unionById(localArr, remoteArr) {
-    var out = Array.isArray(localArr) ? localArr.slice() : [];
-    var have = {};
-    out.forEach(function (x) { var id = idOf(x); if (id) have[id] = 1; });
-    var added = 0;
-    (Array.isArray(remoteArr) ? remoteArr : []).forEach(function (x) {
-      var id = idOf(x);
-      if (!id || have[id]) return;
-      have[id] = 1; out.push(x); added++;
-    });
-    return { arr: out, added: added };
-  }
-
-  /* دمج إعدادات الشهر: البنود المتكررة (qi) والفئات (cats) بالـid، والباقي بيفضل عندك */
-  function mergeSet(localSet, remoteSet) {
-    if (!isObj(localSet) || !isObj(remoteSet)) return { obj: localSet, added: 0 };
-    var out = JSON.parse(JSON.stringify(localSet)), added = 0;
-    var a = unionById(out.qi, remoteSet.qi); out.qi = a.arr; added += a.added;
-    var b = unionById(out.cats, remoteSet.cats); out.cats = b.arr; added += b.added;
-    if (isObj(remoteSet.catov)) {
-      out.catov = out.catov || {};
-      Object.keys(remoteSet.catov).forEach(function (k) {
-        if (!out.catov[k]) { out.catov[k] = remoteSet.catov[k]; added++; }
-      });
-    }
-    return { obj: out, added: added };
-  }
-
-  /* ضم كامل: أي حقل ناقص بيتضاف، والمصفوفات بتتضم بالـid، والموجود بيفضل زي ما هو */
-  function deepUnion(local, remote) {
-    if (!isObj(local) || !isObj(remote)) return { value: local, added: 0 };
-    var out = JSON.parse(JSON.stringify(local)), added = 0;
-    Object.keys(remote).forEach(function (k) {
-      var rv = remote[k], lv = out[k];
-      if (lv === undefined) { out[k] = rv; added++; return; }
-      if (Array.isArray(lv) && Array.isArray(rv)) { var u = unionById(lv, rv); out[k] = u.arr; added += u.added; return; }
-      if (isObj(lv) && isObj(rv)) { var d = deepUnion(lv, rv); out[k] = d.value; added += d.added; return; }
-      /* مختلفين: اللي عندك بيفضل */
-    });
-    return { value: out, added: added };
-  }
-
-  function mergeTrack(localRaw, remoteRaw) {
-    var L = parse(localRaw), R = parse(remoteRaw);
-    if (!isObj(L) || !isObj(L.l) || !isObj(R) || !isObj(R.l)) return null;
-    var out = JSON.parse(JSON.stringify(L)), added = 0, touched = 0;
-    Object.keys(R.l).forEach(function (k) {
-      var rent = R.l[k], lent = out.l[k];
-      if (!isObj(rent)) return;
-      if (!lent) { out.l[k] = rent; touched++; return; }
-      var rx = rent.x, lx = lent.x;
-      if (typeof rx !== 'string') return;
-      if (/^cfg\|wk\|e\|\d{4}-\d{2}$/.test(k)) {
-        var u = unionById(parse(lx), parse(rx));
-        if (u.added) { lent.x = JSON.stringify(u.arr); lent.u = nowU(); added += u.added; touched++; }
-        return;
-      }
-      if (k === 'cfg|wk|set') {
-        var s = mergeSet(parse(lx), parse(rx));
-        if (s.added) { lent.x = JSON.stringify(s.obj); lent.u = nowU(); added += s.added; touched++; }
-        return;
-      }
-      var la = parse(lx), ra = parse(rx);
-      if (Array.isArray(la) && Array.isArray(ra)) {
-        var u2 = unionById(la, ra);
-        if (u2.added) { lent.x = JSON.stringify(u2.arr); lent.u = nowU(); added += u2.added; touched++; }
-        return;
-      }
-      if (isObj(la) && isObj(ra)) {
-        var du = deepUnion(la, ra);
-        if (du.added) { lent.x = JSON.stringify(du.value); lent.u = nowU(); added += du.added; touched++; }
-      }
-    });
-    return { value: JSON.stringify(out), added: added, touched: touched };
-  }
-
-  /* {items:{id:...}} أو {recs:[...]} أو مصفوفة: بنضم اللي مش موجود بس */
-  function mergeCollection(localRaw, remoteRaw) {
-    var L = parse(localRaw), R = parse(remoteRaw);
-    if (L == null || R == null) return null;
-    if (Array.isArray(L) && Array.isArray(R)) {
-      var u = unionById(L, R);
-      return u.added ? { value: JSON.stringify(u.arr), added: u.added } : null;
-    }
-    if (!isObj(L) || !isObj(R)) return null;
-    var du2 = deepUnion(L, R);
-    return du2.added ? { value: JSON.stringify(du2.value), added: du2.added } : null;
-  }
-
-  /* بيرجّع {added, keys, wrote} من غير ما يكتب حاجة لو dryRun */
-  function mergeInto(keysMap, dryRun) {
-    var res = { added: 0, keys: 0, wrote: 0, names: [] };
-    if (!isObj(keysMap)) return res;
-    Object.keys(keysMap).forEach(function (k) {
-      if (!k || SECRET.test(k)) return;
-      var incoming = keysMap[k];
-      if (typeof incoming !== 'string') { try { incoming = JSON.stringify(incoming); } catch (e) { return; } }
-      var cur = null;
-      try { cur = localStorage.getItem(k); } catch (e) { cur = null; }
-      if (cur === null) {
-        if (!dryRun) { try { localStorage.setItem(k, incoming); } catch (e) { return; } }
-        res.keys++; res.wrote++; res.names.push(k);
-        return;
-      }
-      if (cur === incoming) return;
-      var r = null;
-      if (k === TRACK) r = mergeTrack(cur, incoming);
-      else r = mergeCollection(cur, incoming);
-      if (!r || !r.added) return;
-      if (!dryRun) { try { localStorage.setItem(k, r.value); } catch (e) { return; } }
-      res.added += r.added; res.wrote++; res.names.push(k);
-    });
-    return res;
-  }
-  window.__rqMergeInto = mergeInto;
-
-  /* ---------- مسارات درايف/الملف الأصلية تبقى دمج بالبند كمان ---------- */
-  var _native = window.__rayeqNative;
-  if (typeof _native === 'function') {
-    window.__rayeqNative = function (name, data, err) {
-      try {
-        if ((name === 'drive-ready' || name === 'import') && data && data.keys) {
-          var r = mergeInto(data.keys, false);
-          toast('اتضاف ' + r.added + ' بند' + (r.keys ? ' و' + r.keys + ' مجموعة' : ''));
-          if (r.added || r.keys) setTimeout(function () { try { location.reload(); } catch (e) {} }, 900);
-          return;
-        }
-        if (name === 'import' && data && !data.keys) {
-          var r2 = mergeInto(data, false);
-          toast('اتضاف ' + r2.added + ' بند' + (r2.keys ? ' و' + r2.keys + ' مجموعة' : ''));
-          if (r2.added || r2.keys) setTimeout(function () { try { location.reload(); } catch (e) {} }, 900);
-          return;
-        }
-      } catch (e) {}
-      return _native.apply(this, arguments);
-    };
-  }
-})();
-</script>
-<script>
-/* ===== دمج تلقائي من درايف أول ما التطبيق يفتح (مرة واحدة) =====
-   من غير أي زرار: لو التطبيق فيه جسر درايف ومحصلش دمج تلقائي قبل كده،
-   بنطلب النسخة اللي على درايف، والدمج بيحصل بالبند (إضافة بس، مفيش مسح).
-   لو الجسر مش موجود أو مفيش نسخة، مفيش أي حاجة بتحصل. */
-(function () {
-  if (window.__RYQ_AUTOMERGE) return; window.__RYQ_AUTOMERGE = 1;
-  var K = 'rayeq.automerge.v1';
-
-  function bridge() {
-    try { return !!(window.RayeqAndroid && typeof window.RayeqAndroid.driveAction === 'function'); } catch (e) { return false; }
-  }
-  function already() { try { return localStorage.getItem(K) === '1'; } catch (e) { return true; } }
-
-  /* بنعلّم إنه اتعمل لما النسخة توصل فعلاً، مش قبل كده */
-  var _n = window.__rayeqNative;
-  if (typeof _n === 'function') {
-    window.__rayeqNative = function (name, data, err) {
-      try { if (name === 'drive-ready') localStorage.setItem(K, '1'); } catch (e) {}
-      return _n.apply(this, arguments);
-    };
-  }
-
-  setTimeout(function () {
-    try {
-      if (!bridge() || already()) return;
-      window.RayeqAndroid.driveAction('restore', null);
-    } catch (e) {}
-  }, 4000);
 })();
 </script>
 </body>
