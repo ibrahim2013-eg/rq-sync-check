@@ -6876,7 +6876,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-21 15:15';
+  var BUILD = '2026-12-21 16:15';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -10038,6 +10038,63 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else setTimeout(boot, 200);
+})();
+</script>
+<script>
+/* ===== أزرار صفوف العادات: كل زرار لوحده، ودوسة واحدة = عمل واحد =====
+   المشكلة كانت إن ✓ وℹ️ لازقين في بعض (فرق ٥ بكسل) فأي دوسة مايلة شوية كانت
+   بتفتح شاشة التفاصيل بدل ما تعلّم البند. هنا:
+   ١) وسّعنا مساحة الدوسة لكل زرار وفصلناهم عن بعض.
+   ٢) أي حاجة جوه الزرار (الإيموجي/الحرف) بقت جزء من الزرار نفسه.
+   ٣) الضغطة بتتنفّذ على الزرار اللي اتلمس بالظبط، مرة واحدة، ومفيش زرار تاني بيتنفّذ معاها.
+   ٤) لو حصل إن شاشة التفاصيل اتفتحت مع دوسة ✓، بترجع لوحدها والبند بيتعلّم. */
+(function () {
+  if (window.__RYQ_HABTAP) return; window.__RYQ_HABTAP = 1;
+
+  var stl = document.createElement('style');
+  stl.textContent = [
+    '#habpane [data-habit-row]{gap:8px;column-gap:8px;row-gap:8px}',
+    '#habpane [data-habit-row]>button{min-width:44px;min-height:44px;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}',
+    '#habpane [data-habit-row]>button *{pointer-events:none}',
+    '#habpane [data-habit-row]>button.gi{min-width:34px;width:34px;margin-inline-start:14px}',
+    '#habpane [data-habit-row]>button.gs{margin-inline-start:0!important}'
+  ].join('');
+  document.head.appendChild(stl);
+
+  var BUSY = 0;
+  var SEL = '[data-gs],[data-hab],[data-hef],[data-cntbig],[data-cntopen],[data-cntedit],[data-gn]';
+
+  function run(el) {
+    try {
+      if (el && typeof el.onclick === 'function') { el.onclick(); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  /* دوسة واحدة = زرار واحد، والزرار هو اللي اتلمس (مش اللي جنبه) */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var row = t.closest('[data-habit-row]');
+    if (!row) return;
+    var el = t.closest(SEL);
+    if (!el || !row.contains(el)) return;
+    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+    if (BUSY) return;
+    BUSY = 1;
+    try { run(el); } finally { setTimeout(function () { BUSY = 0; }, 0); }
+  }, true);
+
+  /* شبكة أمان: دوسة ✓ ما تسيبك أبدًا على شاشة التفاصيل */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest('[data-gs][data-gv="1"]')) return;
+    setTimeout(function () {
+      var back = document.querySelector('[data-habclose]');
+      if (back) { try { back.click(); } catch (x) {} }
+    }, 40);
+  }, true);
 })();
 </script>
 </body>
