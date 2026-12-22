@@ -6881,7 +6881,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-22 12:40';
+  var BUILD = '2026-12-22 14:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -10860,6 +10860,184 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       try { toast('اتحفظ الاسم'); } catch (x) {}
     }, null, 'الاسم بس اللي بيتغير — الأسعار والمشاوير المسجلة زي ما هي.');
   }, true);
+})();
+</script>
+<script>
+/* ===== تحديد أكتر من بند بالضغطة المطوّلة وحذفهم (seq92) ===== */
+(function () {
+  if (window.__RYQ_MULTI) return; window.__RYQ_MULTI = 1;
+  var on = false, sel = {}, holdT = null, x0 = 0, y0 = 0, swallow = 0;
+
+  function months() {
+    var out = [], k;
+    try { for (k in T) { if (k.indexOf('cfg|wk|e|') === 0) out.push(k.slice(9)); } } catch (e) {}
+    return out;
+  }
+  function rows() { try { return [].slice.call(document.querySelectorAll('#main button[data-wk^="xe:"]')); } catch (e) { return []; } }
+  function rid(b) { var v = b.getAttribute('data-wk') || ''; return v.slice(3); }
+  function count() { var n = 0, k; for (k in sel) if (sel[k]) n++; return n; }
+
+  function paint() {
+    var rs = rows(), i, b, id, box;
+    for (i = 0; i < rs.length; i++) {
+      b = rs[i]; id = rid(b); box = b.querySelector('.selbox92');
+      if (!on) {
+        if (box && box.parentNode) box.parentNode.removeChild(box);
+        b.style.outline = ''; b.style.background = '';
+        continue;
+      }
+      if (!box) {
+        box = document.createElement('span');
+        box.className = 'selbox92';
+        box.style.cssText = 'flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:2px solid #9A96AE;display:inline-flex;align-items:center;justify-content:center;font-size:15px;color:#fff;margin-inline-end:6px';
+        b.insertBefore(box, b.firstChild);
+      }
+      if (sel[id]) {
+        box.style.background = '#C0392B'; box.style.borderColor = '#C0392B'; box.textContent = '\u2713';
+        b.style.outline = '2px solid #C0392B'; b.style.background = '#FFF1F1';
+      } else {
+        box.style.background = '#fff'; box.style.borderColor = '#9A96AE'; box.textContent = '';
+        b.style.outline = ''; b.style.background = '';
+      }
+    }
+    bar();
+  }
+
+  function bar() {
+    var el = document.getElementById('selbar92');
+    if (!on) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'selbar92';
+      el.style.cssText = 'position:fixed;left:0;right:0;bottom:calc(var(--navh,84px));z-index:900;background:#241F3D;color:#fff;padding:8px 10px 10px;box-shadow:0 -4px 16px #0003;font:inherit';
+      document.body.appendChild(el);
+    }
+    var n = count();
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
+      + '<b style="flex:1;font-size:14px">محدد: ' + word(n) + '</b>'
+      + '<button type="button" data-sel92="cancel" style="border:0;border-radius:10px;background:#3B3457;color:#fff;font:inherit;font-weight:700;font-size:13px;padding:7px 12px">إلغاء</button>'
+      + '</div>'
+      + '<div style="display:flex;gap:6px">'
+      + '<button type="button" data-sel92="all" style="flex:1;border:0;border-radius:12px;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;font-size:13px;padding:11px 6px">تحديد الكل</button>'
+      + '<button type="button" data-sel92="none" style="flex:1;border:0;border-radius:12px;background:#E7E4F2;color:#3A3552;font:inherit;font-weight:800;font-size:13px;padding:11px 6px">إلغاء التحديد</button>'
+      + '<button type="button" data-sel92="del" style="flex:1.1;border:0;border-radius:12px;background:#C0392B;color:#fff;font:inherit;font-weight:800;font-size:13px;padding:11px 6px">\u{1F5D1} حذف المحدد</button>'
+      + '</div>';
+  }
+
+  function exit() { on = false; sel = {}; paint(); }
+  function enter(id) { on = true; sel = {}; if (id) sel[id] = 1; paint(); }
+  function toggle(id) { if (!id) return; if (sel[id]) delete sel[id]; else sel[id] = 1; paint(); }
+
+  function word(n) {
+    if (!n) return 'ولا حاجة';
+    var w = ['', 'بند واحد', 'بندين', 'ثلاثة بنود', 'أربعة بنود', 'خمسة بنود', 'ستة بنود', 'سبعة بنود', 'ثمانية بنود', 'تسعة بنود', 'عشرة بنود'];
+    if (n >= 1 && n <= 10) return w[n];
+    return ar(n) + ' بند';
+  }
+  function snapshot() {
+    var ids = [], k;
+    for (k in sel) if (sel[k]) ids.push(k);
+    return ids;
+  }
+  function askDelete() {
+    var ids = snapshot(), n = ids.length;
+    if (!n) { try { toast('اختار بند الأول'); } catch (e) {} return; }
+    window.__delSnap92 = ids.slice();
+    var d = document.getElementById('seldel92');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'seldel92';
+      d.className = 'ov';
+      d.style.zIndex = '1300';
+      document.body.appendChild(d);
+    }
+    d.innerHTML = '<div class="sheet">'
+      + '<div class="qh" style="font-size:19px">حذف المحدد</div>'
+      + '<div class="qs" style="font-size:16px">هتحذف <b style="font-size:20px;color:#9B2C2C">' + word(n) + '</b> — متأكد؟</div>'
+      + '<div class="qs" style="font-size:13px;color:#8C88A3">الحذف نهائي من القايمة. التابات وأي حاجة تانية زي ما هي.</div>'
+      + '<button type="button" id="seldel-ok" style="width:100%;margin:10px 0 8px;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:#C0392B;color:#fff">حذف</button>'
+      + '<button type="button" class="back" id="seldel-x" style="width:100%;padding:12px">إلغاء</button>'
+      + '</div>';
+    d.style.display = 'flex';
+    d.querySelector('#seldel-x').onclick = function () { d.style.display = 'none'; window.__delSnap92 = null; };
+    d.querySelector('#seldel-ok').onclick = function () { d.style.display = 'none'; doDelete(); };
+  }
+
+  function doDelete() {
+    var list = window.__delSnap92 || snapshot();
+    window.__delSnap92 = null;
+    var ids = {}, k, n = 0, i;
+    for (i = 0; i < list.length; i++) { ids[list[i]] = 1; n++; }
+    if (!n) return;
+    months().forEach(function (ym) {
+      var arr = wExp(ym) || [], out = [];
+      var ch = 0;
+      arr.forEach(function (e) { if (e && ids[e.id]) { ch++; return; } out.push(e); });
+      if (ch) wExpPut(ym, out);
+    });
+    exit();
+    try { render(); } catch (e) {}
+    try { toast('اتمسح ' + word(n)); } catch (e) {}
+  }
+
+  /* ضغطة مطوّلة على أي بند */
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('#main button[data-wk^="xe:"]');
+    if (!b) return;
+    if (on) { return; }
+    x0 = e.clientX; y0 = e.clientY;
+    clearTimeout(holdT);
+    holdT = setTimeout(function () {
+      swallow = 1;
+      setTimeout(function () { swallow = 0; }, 600);
+      enter(rid(b));
+      try { navigator.vibrate && navigator.vibrate(20); } catch (x) {}
+    }, 500);
+  }, true);
+
+  document.addEventListener('pointermove', function (e) {
+    if (!holdT) return;
+    if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) clearTimeout(holdT);
+  }, true);
+  document.addEventListener('pointerup', function () { clearTimeout(holdT); }, true);
+  document.addEventListener('pointercancel', function () { clearTimeout(holdT); }, true);
+
+  /* في وضع التحديد: الدوسة بتحدد بدل ما تفتح */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var act = t.closest('[data-sel92]');
+    if (act) {
+      var a = act.getAttribute('data-sel92');
+      try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+      if (a === 'cancel') { exit(); return; }
+      if (a === 'all') { sel = {}; rows().forEach(function (b) { sel[rid(b)] = 1; }); paint(); return; }
+      if (a === 'none') { sel = {}; paint(); return; }
+      if (a === 'del') { askDelete(); return; }
+      return;
+    }
+    if (!on) return;
+    if (swallow) { swallow = 0; try { e.preventDefault(); e.stopPropagation(); } catch (x) {} return; }
+    var row = t.closest('#main button[data-wk^="xe:"]');
+    if (row) {
+      try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+      toggle(rid(row));
+      return;
+    }
+    if (swallow) { try { e.stopPropagation(); } catch (x) {} }
+  }, true);
+
+  /* بعد أي رسم: لو الشاشة اتغيرت اقفل التحديد، وغير كده لوّن من جديد */
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      try { paint(); } catch (e) {}
+      return out;
+    };
+  }
 })();
 </script>
 </body>
