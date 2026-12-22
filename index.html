@@ -496,7 +496,7 @@ body:has(#main.habmode) #hd b{font-size:13px}
 <div class="ov" id="eid"><div class="sheet"><div style="font-size:20px;font-weight:700;margin-bottom:6px">🎉 رسائل العيد</div><div class="pnote" style="margin-top:0">اكتب رسالة موحّدة لكل فئة، وحط <b>{الاسم}</b> مكان الاسم وهيتغيّر لوحده لاسم الدلع بتاع كل جهة. وفي تاب الجهات، كل جهة ليها زرار <b>🎉</b> جنب الواتساب: دوس عليه تشوف الرسالة اللي هتتبعتلها، وتعدّلها لوحده لو عايز، وتبعتها من نفس الزرار.</div><div id="eid-b"></div><button class="back" id="eid-x" style="width:100%;margin-top:6px;padding:12px">إغلاق</button></div></div><div class="ov" id="hs"><div class="sheet" id="hs-b"></div></div>
 <div class="ov" id="pe"><div class="sheet">
   <div class="lbl">اسم المكان</div><input id="pe-t">
-  <div class="lbl">لينك الموقع من خرائط جوجل (أو إحداثيات زي 30.0496, 31.3537)</div><textarea id="pe-q" rows="3" placeholder="الصق لينك الموقع هنا"></textarea>
+  <div class="lbl">لينك الموقع من خرائط جوجل (أو إحداثيات زي 30.1234, 31.5678)</div><textarea id="pe-q" rows="3" placeholder="الصق لينك الموقع هنا"></textarea>
   <div class="lbl">اسم المكان في إن درايف (بيتملي لوحده مرة واحدة، وتقدر تعدّله)</div><input id="pe-pn" placeholder="اسم مكان معروف قريب">
   <details id="pe-more" style="margin-top:6px"><summary style="color:#5E5A78;font-size:14px;padding:6px 0">تفاصيل اختيارية (محافظة / منطقة)</summary>
   <div class="lbl">المحافظة</div><input id="pe-g" list="pe-gl" placeholder="مثلاً: القاهرة">
@@ -6879,7 +6879,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-22 01:45';
+  var BUILD = '2026-12-22 08:20';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -9992,145 +9992,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       var n = seed();
       if (n) { try { render(); } catch (e) {} }
     } catch (e) {}
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else setTimeout(boot, 200);
-})();
-</script>
-<script>
-/* ===== تصحيح مصروف «برجر ميكس بيض وجبنة»: ٨٠ ج إجمالي / ٤٠ ج للواحد =====
-   الأرقام القديمة (٤٠ إجمالي و٢٠ للواحد) كانت غلط. التصحيح بيتعمل مرة واحدة بس
-   (علامة fdseed=v4)، وبس لو المصروف والبند لسه على القيم اللي زرعها التطبيق.
-   لو إبراهيم عدّلهم بنفسه، مفيش أي لمس. */
-(function () {
-  if (window.__RYQ_FD_FIX4) return; window.__RYQ_FD_FIX4 = 1;
-  var VER = 'v4';
-  var OLD = 'uldz';
-  var DAY = '2026-12-21', YM = '2026-12';
-  var NAME = 'برجر ميكس بيض وجبنة';
-  var EXP_A = 80, ITEM_A = 40;
-  var NOTE = '٢ برجر · شارع المركز · ٤٠ ج للواحد';
-  var WAS_EXP = 40, WAS_ITEM = 20;
-
-  function norm(s) {
-    return String(s == null ? '' : s)
-      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
-      .replace(/\u0649/g, '\u064A')
-      .replace(/\u0629/g, '\u0647')
-      .replace(/\s+/g, ' ').trim();
-  }
-  function months() {
-    var out = [], i, m;
-    for (i = 0; i < 4; i++) { m = wMShift(wMon(), -i); if (out.indexOf(m) < 0) out.push(m); }
-    if (out.indexOf(YM) < 0) out.push(YM);
-    return out;
-  }
-
-  /* زرع من الأول بالأرقام الصح (جهاز جديد) */
-  function seedFd(st) {
-    var added = 0, base = Date.now(), i, x;
-    var arr = (wExp(YM) || []).slice(), dup = 0;
-    for (i = 0; i < arr.length; i++) {
-      x = arr[i];
-      if (x && x.c === 'fd' && norm(x.n) === norm(NAME) && x.d === DAY) dup = 1;
-    }
-    if (!dup) {
-      arr.push({ id: 'fdx' + base.toString(36), c: 'fd', n: NAME, a: EXP_A, d: DAY, k: 0, note: NOTE });
-      wExpPut(YM, arr);
-      added++;
-    }
-    var its = st.qi || [], have = 0;
-    for (i = 0; i < its.length; i++) {
-      x = its[i];
-      if (x && x.c === 'fd' && norm(x.n) === norm(NAME)) have = 1;
-    }
-    if (!have) {
-      its.push({
-        id: 'fd' + base.toString(36),
-        n: NAME, c: 'fd', e: '\u{1F354}',
-        a: ITEM_A, valsByQty: { '1': [ITEM_A] }, u: base
-      });
-      st.qi = its;
-      added++;
-    }
-    return added;
-  }
-
-  /* ترحيل الأجهزة اللي جاية من seq79 (فئة «مطعم لذيذ») */
-  function migrate(st) {
-    var moved = 0, left = 0;
-    months().forEach(function (mm) {
-      var arr = (wExp(mm) || []).slice(), ch = 0;
-      arr.forEach(function (e) {
-        if (!e || e.c !== OLD) return;
-        if (String(e.id || '').indexOf('fdx') !== 0) { left++; return; }
-        e.c = 'fd'; ch++; moved++;
-      });
-      if (ch) wExpPut(mm, arr);
-    });
-    (st.qi || []).forEach(function (q) {
-      if (!q || q.c !== OLD) return;
-      if (String(q.id || '').indexOf('fd') === 0) { q.c = 'fd'; moved++; }
-      else left++;
-    });
-    if (!left) {
-      st.cats = (st.cats || []).filter(function (x) { return !(x && x.id === OLD); });
-      if (st.catov) { try { delete st.catov[OLD]; } catch (e) {} }
-    }
-    return { moved: moved, left: left };
-  }
-
-  /* التصحيح نفسه: بس لو القيم لسه زي ما التطبيق زرعها */
-  function fix(st) {
-    var n = 0, i, e, arr, ch;
-    months().forEach(function (mm) {
-      arr = (wExp(mm) || []).slice(); ch = 0;
-      for (i = 0; i < arr.length; i++) {
-        e = arr[i];
-        if (!e) continue;
-        if (e.c !== 'fd') continue;
-        if (norm(e.n) !== norm(NAME)) continue;
-        if (e.d !== DAY) continue;
-        if (Number(e.a) !== WAS_EXP) continue;          /* اتعدّل بنفسه؟ سيبها */
-        e.a = EXP_A;
-        e.note = NOTE;
-        ch++; n++;
-      }
-      if (ch) wExpPut(mm, arr);
-    });
-    (st.qi || []).forEach(function (q) {
-      if (!q || q.c !== 'fd') return;
-      if (norm(q.n) !== norm(NAME)) return;
-      if (Number(q.a) !== WAS_ITEM) return;             /* اتعدّل بنفسه؟ سيبه */
-      q.a = ITEM_A;
-      q.valsByQty = q.valsByQty || {};
-      q.valsByQty['1'] = [ITEM_A];
-      if (q.vals) {
-        var seen = {};
-        q.vals = q.vals.map(function (v) { return Number(v) === WAS_ITEM ? ITEM_A : v; })
-          .filter(function (v) { if (seen[v]) return false; seen[v] = 1; return true; });
-      }
-      n++;
-    });
-    return n;
-  }
-
-  function run() {
-    var st = wSet();
-    if (st.fdseed === VER) return 0;
-    var n = 0;
-    if (!st.fdseed) n += seedFd(st);
-    else {
-      if (st.fdseed === 'v2') n += migrate(st).moved;
-      n += fix(st);
-    }
-    st.fdseed = VER;
-    wSetPut(st);
-    return n;
-  }
-  window.__ryqFixFd4 = run;
-  function boot() {
-    try { if (run()) { try { render(); } catch (e) {} } } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else setTimeout(boot, 200);
