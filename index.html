@@ -6879,7 +6879,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-22 08:20';
+  var BUILD = '2026-12-22 09:05';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -10049,9 +10049,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     };
   }
 
-  /* ---------- (٢) سحب وترتيب ---------- */
-  var HOLD = 450;
+  /* ---------- (٢) ضغطة مطوّلة على أي تاب: تسحبه في أي مكان، أو تسيبه فتعدّل اسمه ---------- */
+  var HOLD = 420;
   var holdT = null, dragEl = null, kind = '', x0 = 0, y0 = 0, moved = 0, touched = [];
+  var ghost = null, gx = 0, gy = 0, order0 = '', swallow = 0;
 
   function kindOf(el) {
     if (!el || !el.getAttribute) return '';
@@ -10067,6 +10068,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var els = [].slice.call(document.querySelectorAll('#main ' + sel));
     if (!els.length) els = [].slice.call(document.querySelectorAll('#main [data-ryq-' + k + ']'));
     return els;
+  }
+  function val(el, k) {
+    if (!el || !el.getAttribute) return '';
+    var v = el.getAttribute('data-ryq-' + k);
+    if (v == null) v = el.getAttribute(ATTR[k]);
+    return v == null ? '' : String(v);
   }
   function detach() {
     touched = [];
@@ -10085,22 +10092,25 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     touched = [];
   }
   function cls(el, on) { try { el.classList[on ? 'add' : 'remove']('ryq-drag'); } catch (e) {} }
+  function orderNow(k) {
+    return list(k).map(function (el) { return val(el, k); }).filter(Boolean).join(',');
+  }
 
   function persist(k) {
     try {
       var st = wSet();
       if (k === 'cat') {
-        st.catord = list('cat').map(function (el) { return String(el.getAttribute('data-ryq-cat') || '').replace(/^go:x:/, ''); }).filter(Boolean);
+        st.catord = list('cat').map(function (el) { return val(el, 'cat').replace(/^go:x:/, ''); }).filter(Boolean);
         wSetPut(st);
         return 'اتحفظ ترتيب الأقسام ✓';
       }
       if (k === 'trmode') {
-        st.trmodeord = list('trmode').map(function (el) { return el.getAttribute('data-ryq-trmode'); }).filter(Boolean);
+        st.trmodeord = list('trmode').map(function (el) { return val(el, 'trmode'); }).filter(Boolean);
         wSetPut(st);
         return 'اتحفظ ترتيب التابات ✓';
       }
       if (k === 'trsub') {
-        var ids = list('trsub').map(function (el) { return el.getAttribute('data-ryq-trsub'); }).filter(Boolean);
+        var ids = list('trsub').map(function (el) { return val(el, 'trsub'); }).filter(Boolean);
         st.qi = st.qi || [];
         var m = {};
         st.qi.forEach(function (q) { if (q && q.id) m[q.id] = q; });
@@ -10110,6 +10120,48 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       }
     } catch (e) {}
     return '';
+  }
+
+  /* اسم التاب من نفس الضغطة — بدل ما ينزل لزر التعديل اللي فوق */
+  function openName(k, id) {
+    try {
+      if (k === 'trmode') {
+        var stm = wSet(), nm = (stm.trmodename || {})[id] || (id === 'mb' ? 'ميكروباص' : 'أوبر');
+        wkOpen('✏️ اسم التاب', [{ l: 'الاسم', v: nm }], function (v) {
+          var n = String(v[0] == null ? '' : v[0]).replace(/[<>&"']/g, '').trim();
+          if (!n) { toast('اكتب الاسم'); return false; }
+          var s = wSet(); s.trmodename = s.trmodename || {}; s.trmodename[id] = n; wSetPut(s);
+          try { render(); } catch (e) {}
+        });
+        return;
+      }
+      if (k === 'trsub') {
+        var stq = wSet(), q = null;
+        (stq.qi || []).forEach(function (x) { if (x && x.id === id) q = x; });
+        wkOpen('✏️ اسم التاب', [{ l: 'الاسم', v: q ? (q.n || '') : '' }], function (v) {
+          var n = String(v[0] == null ? '' : v[0]).replace(/[<>&"']/g, '').trim();
+          if (!n) { toast('اكتب الاسم'); return false; }
+          var s = wSet();
+          (s.qi || []).forEach(function (x) { if (x && x.id === id) x.n = n; });
+          wSetPut(s);
+          try { render(); } catch (e) {}
+        });
+        return;
+      }
+      if (k === 'cat') {
+        var cid = String(id).replace(/^go:x:/, '');
+        var c = (typeof wCat === 'function') ? wCat(cid) : null;
+        wkOpen('✏️ اسم التاب', [{ l: 'الاسم', v: c ? c[2] : '' }], function (v) {
+          var n = String(v[0] == null ? '' : v[0]).replace(/[<>&"']/g, '').trim();
+          if (!n) { toast('اكتب الاسم'); return false; }
+          var s = wSet(); s.catov = s.catov || {};
+          if (cid.charAt(0) === 'u') { (s.cats || []).forEach(function (x) { if (x && x.id === cid) x.n = n; }); }
+          else s.catov[cid] = { n: n };
+          wSetPut(s);
+          try { render(); } catch (e) {}
+        });
+      }
+    } catch (e) {}
   }
 
   document.addEventListener('pointerdown', function (e) {
@@ -10122,21 +10174,35 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     clearTimeout(holdT);
     holdT = setTimeout(function () {
       dragEl = el;
+      order0 = orderNow(kind);
       detach();
+      var r = el.getBoundingClientRect();
+      gx = x0 - r.left; gy = y0 - r.top;
+      try {
+        ghost = el.cloneNode(true);
+        if (ghost.removeAttribute) ghost.removeAttribute('id');
+        ghost.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;'
+          + 'margin:0;box-sizing:border-box;pointer-events:none;z-index:99999;opacity:.98;transform:scale(1.04);'
+          + 'box-shadow:0 10px 24px #0003;border-radius:14px;background:#EFEBFC;color:#4B3F9E';
+        document.body.appendChild(ghost);
+      } catch (x) { ghost = null; }
+      try { el.style.opacity = '.25'; } catch (x) {}
       cls(el, true);
       try { navigator.vibrate && navigator.vibrate(25); } catch (x) {}
       try { el.setPointerCapture(e.pointerId); } catch (x) {}
-      try { toast('اسحب وحدّد مكانه'); } catch (x) {}
     }, HOLD);
   }, true);
 
   document.addEventListener('pointermove', function (e) {
     if (!dragEl) {
-      if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) { clearTimeout(holdT); }
+      if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) clearTimeout(holdT);
       return;
     }
-    moved = 1;
+    if (Math.abs(e.clientX - x0) > 4 || Math.abs(e.clientY - y0) > 4) moved = 1;
     try { e.preventDefault(); } catch (x) {}
+    if (ghost) {
+      try { ghost.style.left = (e.clientX - gx) + 'px'; ghost.style.top = (e.clientY - gy) + 'px'; } catch (x) {}
+    }
     var t = document.elementFromPoint(e.clientX, e.clientY);
     var ob = t && t.closest ? t.closest('[data-ryq-' + kind + ']') : null;
     if (ob && ob !== dragEl) {
@@ -10148,26 +10214,41 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     }
   }, { capture: true, passive: false });
 
-  function drop() {
+  /* على الموبايل: منع سكرول الصفحة وهو بيسحب */
+  document.addEventListener('touchmove', function (e) {
+    if (dragEl) { try { e.preventDefault(); } catch (x) {} }
+  }, { passive: false });
+
+  /* أي كليك بعد السحب أو بعد ما ساب إيده ماينقّلش لشاشة */
+  document.addEventListener('click', function (e) {
+    if (swallow) { try { e.stopPropagation(); } catch (x) {} try { e.preventDefault(); } catch (x) {} }
+  }, true);
+
+  function drop(cx) {
     clearTimeout(holdT);
     if (!dragEl) return;
-    var el = dragEl, k = kind;
-    dragEl = null; kind = '';
+    var el = dragEl, k = kind, mv = moved, vid = val(el, k);
+    dragEl = null; kind = ''; moved = 0;
     cls(el, false);
+    try { el.style.opacity = ''; } catch (x) {}
+    if (ghost && ghost.parentNode) { try { ghost.parentNode.removeChild(ghost); } catch (x) {} }
+    ghost = null;
+    var changed = orderNow(k) !== order0;
+    swallow = 1; setTimeout(function () { swallow = 0; }, 420);
     var msg = '';
-    try { msg = persist(k); } catch (x) {}
-    /* نأجّل إعادة الرسم شوية عشان الضغطة اللي بعد السحب ما تنقّلش لشاشة */
+    if (changed) { try { msg = persist(k); } catch (x) {} }
     setTimeout(function () {
       try { if (typeof render === 'function') render(); } catch (x) {}
       reattach();
       if (msg) { try { toast(msg); } catch (x) {} }
-    }, 320);
+      if (!changed && !mv && !cx && vid) { try { openName(k, vid); } catch (x) {} }
+    }, changed ? 260 : 40);
   }
-  document.addEventListener('pointerup', function () { drop(); }, true);
-  document.addEventListener('pointercancel', function () { drop(); }, true);
+  document.addEventListener('pointerup', function () { drop(0); }, true);
+  document.addEventListener('pointercancel', function () { drop(1); }, true);
 
   var stl = document.createElement('style');
-  stl.textContent = '.ryq-drag{transform:scale(1.06);box-shadow:0 10px 24px #0003;opacity:.96;z-index:9;position:relative}';
+  stl.textContent = '.ryq-drag{opacity:.25!important}';
   document.head.appendChild(stl);
 })();
 </script>
@@ -10320,5 +10401,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }, true);
 })();
 </script>
+<style id="navfit88">
+/* شريط التابات: الثمانية كلهم يبانوا كاملين على أي شاشة، والأسماء الطويلة تلف على سطرين */
+#nav{overflow:hidden!important}
+#nav button{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+  line-height:1.15!important;text-align:center!important;padding:6px 0 6px!important;font-size:clamp(7.8px,2.45vw,10px)!important;
+  -webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;letter-spacing:0!important}
+#nav button span{font-size:clamp(15px,4.7vw,19px)!important;line-height:1.05!important;margin:0 0 1px!important}
+</style>
 </body>
 </html>
