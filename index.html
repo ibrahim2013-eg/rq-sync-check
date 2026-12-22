@@ -2961,6 +2961,7 @@ function expIcon(n,e){var ic=String(e==null?'':e).trim();if(ic&&ic!=='🧾')retu
 function wCats(){var c=WCATS.map(function(x){return x.slice()}),st=wSet(),i,cols=['#FFF0C4','#D9F2EE','#FCE3C9','#D4EAF9'];(st.cats||[]).forEach(function(x,i2){c.push([x.id,expIcon(x.n,x.e),x.n,cols[i2%4]])});
   var ov=(st.catov||{});c.forEach(function(x){if(ov[x[0]]){if(ov[x[0]].n)x[2]=ov[x[0]].n}});
   try{var _o=st.catord;if(_o&&_o.length){var _m={},_out=[];c.forEach(function(x,i3){_m[x[0]]=i3});_o.forEach(function(id){if(_m[id]!=null){_out.push(c[_m[id]]);_m[id]=null}});c.forEach(function(x){if(_m[x[0]]!=null)_out.push(x)});c=_out}}catch(e){}
+  try{var _hd=(st.cathide||[]);if(_hd.length)c=c.filter(function(x){return _hd.indexOf(x[0])<0})}catch(e){}
   return c}
 function wCat(id){var c=wCats();for(var i=0;i<c.length;i++)if(c[i][0]===id)return c[i];return null}
 function wExpTotal(ym,cat){var a=wExp(ym),t=0;a.forEach(function(e){if(!cat||e.c===cat)t+=e.a||0});return r2(t)}
@@ -6325,7 +6326,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     });
     h += '</div></div>';
 
-    var a = wExp(ym).filter(function (e) { return e.c === cid; }).sort(function (x, y) { return (y.d || '') > (x.d || '') ? 1 : -1; });
+    var a = wExp(ym).filter(function (e) { return e.c === cid; });
     h += '<div class="exppane" id="exppane">';
     if (!its.length) {
       h += '<div style="background:#FFF9E6;border:1px solid #F0E0A8;border-radius:16px;padding:14px;margin:0 0 12px;font-size:14.5px;line-height:1.6;color:#7C4A03">'
@@ -6562,8 +6563,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
 
   function rows(ym, cid) {
-    var a = (wExp(ym) || []).filter(function (e) { return e && e.c === cid; })
-      .sort(function (x, y) { return (y.d || '') > (x.d || '') ? 1 : -1; });
+    var a = (wExp(ym) || []).filter(function (e) { return e && e.c === cid; });
     if (!a.length) return '<div class="empty"><b>🧾</b>لسه مفيش في الشهر ده</div>';
     var h = '';
     a.forEach(function (e) {
@@ -6879,7 +6879,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-22 09:05';
+  var BUILD = '2026-12-22 10:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7306,16 +7306,17 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       mm = wMShift(ym, -k); arr = wExp(mm) || [];
       for (i = arr.length - 1; i >= 0; i--) {
         e = arr[i]; if (!e) continue;
-        if ((e.base || e.n) === it.n && (Number(e.q || 1) || 1) === 1) add(e.a);
+        if (e.c === 'tr' && e.itid === it.id && (Number(e.q || 1) || 1) === 1) add(e.a);
       }
     }
     return out.slice(0, 8);
   }
 
-  function rec(it, v, g) {
+  function rec(it, v, g, dIn) {
     v = r2(Number(v) || 0);
     if (!v || v <= 0) { toast('اكتب السعر'); return; }
-    var d = wToday(), ym = d.slice(0, 7), arr = (wExp(ym) || []).slice();
+    var d = (dIn && /^\d{4}-\d{2}-\d{2}$/.test(dIn)) ? dIn : wToday();
+    var ym = d.slice(0, 7), arr = (wExp(ym) || []).slice();
     arr.push({ id: wid(), c: 'tr', n: it.n, base: it.n, itid: it.id, q: 1, a: v, d: d, k: 0, tm: ryqHM() });
     wExpPut(ym, arr);
     var byq = it.valsByQty || {}, vs = (byq['1'] || []).filter(function (x) { return r2(x) !== v; });
@@ -7344,7 +7345,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var el = document.getElementById('trin');
     var v = el ? wNum(el.value) : 0;
     if (!v || v <= 0) { toast('اكتب السعر'); return; }
-    rec(it, v, g);
+    var de = document.getElementById('trdate');
+    var d = de && de.value ? de.value : wToday();
+    rec(it, v, g, d);
   }
 
   /* ---------- التاب اللي هو فيه دلوقتي ---------- */
@@ -7438,6 +7441,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     } else {
       h += '<div style="background:#FFF9E6;border:1px solid #F0E0A8;border-radius:12px;padding:7px 9px;margin:6px 0 0;font-size:12.5px;line-height:1.45;color:#7C4A03">مفيش سعر محفوظ للتاب ده لسه — اكتب اللي دفعته.</div>';
     }
+    h += '<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:#1F5E3C;background:#EAF7EE;border:1px solid #CBE8D6;border-radius:9px;padding:5px 9px">📌 بتسجل سعر لتاب: ' + esc(subLabel(g, it)) + '</div>';
+    h += '<div style="display:flex;gap:8px;margin-top:6px;align-items:center">'
+      + '<span style="font-size:12.5px;font-weight:800;color:#6B6880;flex:0 0 auto">📅 التاريخ</span>'
+      + '<input id="trdate" type="date" value="' + wToday() + '" style="flex:1;min-width:0;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #D8D2F0;font:inherit;font-size:14px;background:#fff;color:#2B2A3A">'
+      + '</div>';
     h += '<div style="display:flex;gap:8px;margin-top:6px">'
       + '<input id="trin" type="text" inputmode="decimal" autocomplete="off" placeholder="سعر جديد" style="flex:1;min-width:0;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #D8D2F0;font:inherit;font-size:16px;background:#fff;color:#2B2A3A">'
       + '<button type="button" data-trsave="' + esc(it.id) + '" style="flex:0 0 auto;border:0;border-radius:10px;padding:0 14px;font:inherit;font-weight:800;font-size:15px;background:#3FA796;color:#fff">سجّل</button></div>';
@@ -7452,11 +7460,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function body(g, it, ym) {
     var h = '';
     var all = (wExp(ym) || []).filter(function (e) { return e && e.c === 'tr'; });
-    all.sort(function (x, y) {
-      if ((y.d || '') !== (x.d || '')) return (y.d || '') > (x.d || '') ? 1 : -1;
-      return (y.tm || '') > (x.tm || '') ? 1 : ((y.tm || '') < (x.tm || '') ? -1 : 0);
-    });
-    h += '<div style="font-weight:800;font-size:15px;margin:2px 2px 6px">مشاوير ' + wMName(ym) + ' <span style="font-size:12.5px;font-weight:600;color:#8C88A3">· ' + ar(all.length) + ' مشوار · الأحدث فوق</span></div>';
+    h += '<div style="font-weight:800;font-size:15px;margin:2px 2px 6px">مشاوير ' + wMName(ym) + ' <span style="font-size:12.5px;font-weight:600;color:#8C88A3">· ' + ar(all.length) + ' مشوار · بترتيب الإضافة</span></div>';
     if (!all.length) {
       h += '<div class="empty"><b>🧾</b>لسه مفيش مشاوير في الشهر ده</div>';
       return h;
@@ -7538,7 +7542,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var it = itemById(parts[0]);
     if (!it) return;
     var g = groupOf(it);
-    if (k === 'rec') { rec(it, parts[1], g); return; }
+    if (k === 'rec') {
+      var inp = document.getElementById('trin');
+      if (inp) { inp.value = parts[1]; try { inp.focus(); } catch (x) {} }
+      try { toast('السعر في الخانة — دوس سجّل'); } catch (x) {}
+      return;
+    }
     if (k === 'del') { delPrice(it, parts[1]); return; }
     if (k === 'save') { saveTyped(it, g); return; }
   }, true);
@@ -10124,6 +10133,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
   /* اسم التاب من نفس الضغطة — بدل ما ينزل لزر التعديل اللي فوق */
   function openName(k, id) {
+    try { window.__tabDelCtx = { k: k, id: id }; } catch (e) {}
     try {
       if (k === 'trmode') {
         var stm = wSet(), nm = (stm.trmodename || {})[id] || (id === 'mb' ? 'ميكروباص' : 'أوبر');
@@ -10410,5 +10420,313 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   -webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;letter-spacing:0!important}
 #nav button span{font-size:clamp(15px,4.7vw,19px)!important;line-height:1.05!important;margin:0 0 1px!important}
 </style>
+<style id="notrunc89">
+/* seq89: مفيش نص مقصوص — أي اسم أو بند يبان كامل ويلف، والسعر يفضل في عموده */
+[style*="text-overflow:ellipsis"]{text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+.grow .gn{white-space:normal!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+#cx .cxnm{text-overflow:clip!important;white-space:normal!important;overflow:visible!important}
+</style>
+<script>
+/* ===== مسح التاب — من نفس شيت الاسم، بتأكيد واختيار مصير اللي جواه (seq89) ===== */
+(function () {
+  if (window.__RYQ_TABDEL) return; window.__RYQ_TABDEL = 1;
+  function S() { return wSet(); }
+  function put(st) { wSetPut(st); }
+  function months() {
+    var out = [], k;
+    try { for (k in T) { if (k.indexOf('cfg|wk|e|') === 0) out.push(k.slice(9)); } } catch (e) {}
+    return out;
+  }
+  function trItems() { return (S().qi || []).filter(function (q) { return q && q.c === 'tr'; }); }
+  function cats() { try { return wCats(); } catch (e) { return []; } }
+  function isMb(q) { return q.g === 'mb' || (!q.g && String(q.n || '').indexOf('ميكروباص') > -1); }
+  function isUb(q) { return q.g === 'uber' || (!q.g && String(q.n || '').indexOf('اوبر') > -1); }
+
+  function info(k, id) {
+    var o = { k: k, id: id, name: '', items: [], exps: [], targets: [] };
+    if (k === 'trsub') {
+      var it = null;
+      trItems().forEach(function (x) { if (x.id === id) it = x; });
+      o.name = it ? (it.n || '') : '';
+      if (it) o.items = [it];
+      months().forEach(function (ym) {
+        (wExp(ym) || []).forEach(function (e) {
+          if (!e || e.c !== 'tr') return;
+          var mine = (e.itid === id) || (!e.itid && String(e.base || e.n || '') === String(o.name));
+          if (mine) o.exps.push([ym, e]);
+        });
+      });
+      trItems().forEach(function (x) { if (x.id !== id) o.targets.push({ id: x.id, n: x.n || '' }); });
+      o.targets.push({ id: '', n: 'بدون تصنيف' });
+      return o;
+    }
+    if (k === 'trmode') {
+      o.items = trItems().filter(function (q) { return (id === 'mb') ? isMb(q) : isUb(q); });
+      var onm = {};
+      try { onm = (S().trmodename || {}); } catch (e) {}
+      o.name = onm[id] || (id === 'mb' ? 'ميكروباص' : 'أوبر');
+      var ids = {};
+      o.items.forEach(function (x) { ids[x.id] = 1; });
+      months().forEach(function (ym) {
+        (wExp(ym) || []).forEach(function (e) {
+          if (e && e.c === 'tr' && e.itid && ids[e.itid]) o.exps.push([ym, e]);
+        });
+      });
+      var other = (id === 'mb') ? 'uber' : 'mb';
+      o.targets = [{ id: other, n: onm[other] || (other === 'mb' ? 'ميكروباص' : 'أوبر') }];
+      return o;
+    }
+    if (k === 'cat') {
+      var cid = String(id).replace(/^go:x:/, '');
+      o.id = cid;
+      var c = null;
+      cats().forEach(function (x) { if (x[0] === cid) c = x; });
+      o.name = c ? c[2] : '';
+      o.items = (S().qi || []).filter(function (x) { return x && x.c === cid; });
+      months().forEach(function (ym) {
+        (wExp(ym) || []).forEach(function (e) { if (e && e.c === cid) o.exps.push([ym, e]); });
+      });
+      cats().forEach(function (x) { if (x[0] !== cid) o.targets.push({ id: x[0], n: x[2] }); });
+      return o;
+    }
+    return o;
+  }
+
+  function dropExps(o) {
+    months().forEach(function (ym) {
+      var arr = (wExp(ym) || []).slice(), out = [], ch = 0;
+      arr.forEach(function (e) {
+        if (!e) return;
+        var mine = false;
+        if (o.k === 'trsub') mine = e.c === 'tr' && ((e.itid === o.id) || (!e.itid && String(e.base || e.n || '') === String(o.name)));
+        else if (o.k === 'trmode') mine = e.c === 'tr' && e.itid && o.items.some(function (x) { return x.id === e.itid; });
+        else if (o.k === 'cat') mine = e.c === o.id;
+        if (mine) { ch++; return; }
+        out.push(e);
+      });
+      if (ch) wExpPut(ym, out);
+    });
+  }
+  function moveExps(o, target) {
+    months().forEach(function (ym) {
+      var arr = (wExp(ym) || []).slice(), ch = 0;
+      arr.forEach(function (e) {
+        if (!e) return;
+        var mine = false;
+        if (o.k === 'trsub') mine = e.c === 'tr' && ((e.itid === o.id) || (!e.itid && String(e.base || e.n || '') === String(o.name)));
+        else if (o.k === 'cat') mine = e.c === o.id;
+        if (!mine) return;
+        if (o.k === 'trsub') { if (target) e.itid = target; else { try { delete e.itid; } catch (x) { e.itid = ''; } } }
+        else e.c = target;
+        ch++;
+      });
+      if (ch) wExpPut(ym, arr);
+    });
+  }
+
+  function apply(o, mode, target) {
+    if (mode === 'all') dropExps(o); else moveExps(o, target);
+    var st = S(), gone = {};
+    gone[o.id] = 1;
+    if (o.k === 'trmode') o.items.forEach(function (x) { gone[x.id] = 1; });
+    if (o.k === 'cat') {
+      if (mode === 'move') (st.qi || []).forEach(function (q) { if (q && q.c === o.id) q.c = target; });
+      else st.qi = (st.qi || []).filter(function (q) { return !(q && q.c === o.id); });
+      st.cats = (st.cats || []).filter(function (x) { return !(x && x.id === o.id); });
+      var isBuilt = false;
+      try { WCATS.forEach(function (w) { if (w[0] === o.id) isBuilt = true; }); } catch (e) {}
+      if (isBuilt) { st.cathide = st.cathide || []; if (st.cathide.indexOf(o.id) < 0) st.cathide.push(o.id); }
+      if (st.catord) st.catord = st.catord.filter(function (x) { return x !== o.id; });
+    } else if (o.k === 'trmode') {
+      if (mode === 'move') (st.qi || []).forEach(function (q) { if (q && gone[q.id]) q.g = target || 'mb'; });
+      else st.qi = (st.qi || []).filter(function (q) { return !(q && gone[q.id]); });
+      st.trmodeord = (st.trmodeord || []).filter(function (x) { return x !== o.id; });
+    } else {
+      st.qi = (st.qi || []).filter(function (q) { return !(q && gone[q.id]); });
+    }
+    put(st);
+    try {
+      var w = String(wsub || '');
+      if (o.k === 'trsub' && w.indexOf('x:tr') === 0 && w.indexOf(o.id) > -1) wsub = 'x:tr';
+      if (o.k === 'trmode' && w.indexOf('x:tr:' + o.id) === 0) wsub = 'x:tr';
+      if (o.k === 'cat' && w === 'x:' + o.id) wsub = 'exp';
+    } catch (e) {}
+    try { render(); } catch (e) {}
+  }
+
+  function close() { var d = document.getElementById('tabdel89ov'); if (d) d.style.display = 'none'; }
+  function open(k, id) {
+    var o = info(k, id);
+    var d = document.getElementById('tabdel89ov');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'tabdel89ov';
+      d.className = 'ov';
+      d.style.zIndex = '1200';
+      document.body.appendChild(d);
+    }
+    var nExp = o.exps.length, nIt = o.items.length, what = '';
+    if (k === 'trsub') what = ar(nExp) + ' مشوار';
+    else if (k === 'trmode') what = ar(nIt) + ' تاب' + (nExp ? ' و' + ar(nExp) + ' مشوار' : '');
+    else what = ar(nIt) + ' بند' + (nExp ? ' و' + ar(nExp) + ' مصروف' : '');
+    var opts = '';
+    o.targets.forEach(function (t) {
+      opts += '<option value="' + String(t.id).replace(/"/g, '&quot;') + '">' + String(t.n).replace(/</g, '&lt;') + '</option>';
+    });
+    var h = '<div class="sheet">'
+      + '<div class="qh" style="font-size:19px">🗑 مسح التاب</div>'
+      + '<div class="qs" style="font-size:15px">«' + String(o.name).replace(/</g, '&lt;') + '»</div>'
+      + '<div class="qs">فيه: <b>' + what + '</b></div>'
+      + '<div class="lbl" style="margin-top:12px">البنود اللي جواه تتعمل إيه؟</div>'
+      + '<button type="button" data-d89="all" style="width:100%;text-align:right;margin:0 0 8px;border:2px solid #F3C9C9;border-radius:14px;background:#FFF6F6;color:#9B2C2C;font:inherit;font-weight:800;font-size:15px;padding:13px">🗑 تتمسح مع التاب (حذف نهائي)</button>'
+      + '<button type="button" data-d89="move" style="width:100%;text-align:right;margin:0 0 8px;border:2px solid #D8D2F0;border-radius:14px;background:#F7F5FF;color:#3A3552;font:inherit;font-weight:800;font-size:15px;padding:13px">↪️ تتنقل لتاب تاني</button>'
+      + '<select id="d89sel" style="width:100%;box-sizing:border-box;display:none;margin:0 0 8px;border:2px solid #D8D2F0;border-radius:12px;padding:12px;font:inherit;font-size:15px;background:#fff;color:#2B2A3A">'
+      + '<option value="__pick">اختار التاب…</option>' + opts + '</select>'
+      + '<button type="button" id="d89ok" disabled style="width:100%;margin:6px 0 8px;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:#E6E3F0;color:#9A96AE">امسح التاب</button>'
+      + '<button type="button" class="back" id="d89x" style="width:100%;padding:12px">إلغاء</button>'
+      + '</div>';
+    d.innerHTML = h;
+    d.style.display = 'flex';
+
+    var mode = '', okBtn = d.querySelector('#d89ok'), sel = d.querySelector('#d89sel');
+    function sync() {
+      var ready = (mode === 'all') || (mode === 'move' && sel.value && sel.value !== '__pick');
+      okBtn.disabled = !ready;
+      okBtn.style.background = ready ? '#C0392B' : '#E6E3F0';
+      okBtn.style.color = ready ? '#fff' : '#9A96AE';
+    }
+    d.querySelectorAll('[data-d89]').forEach(function (b) {
+      b.onclick = function () {
+        mode = b.getAttribute('data-d89');
+        d.querySelectorAll('[data-d89]').forEach(function (x) {
+          var on = (x === b), isAll = x.getAttribute('data-d89') === 'all';
+          x.style.borderColor = on ? (isAll ? '#C0392B' : '#6C5CE7') : (isAll ? '#F3C9C9' : '#D8D2F0');
+          x.style.boxShadow = on ? '0 0 0 2px ' + (isAll ? '#F3C9C9' : '#DCD6F7') : 'none';
+        });
+        sel.style.display = (mode === 'move') ? 'block' : 'none';
+        sync();
+      };
+    });
+    sel.onchange = sync;
+    d.querySelector('#d89x').onclick = close;
+    okBtn.onclick = function () {
+      if (okBtn.disabled) return;
+      var target = (mode === 'move') ? sel.value : '';
+      close();
+      try { apply(o, mode, target); } catch (e) {}
+      try { toast(mode === 'all' ? 'اتمسح التاب' : 'اتمسح التاب، واللي جواه اتنقل'); } catch (e) {}
+    };
+    sync();
+  }
+
+  window.__ryqTabDel = { open: open, close: close };
+})();
+</script>
+<script>
+/* ===== زرار «مسح التاب» جوه شيت الاسم (seq89) ===== */
+(function () {
+  if (window.__RYQ_TABDELBTN) return; window.__RYQ_TABDELBTN = 1;
+
+  function addBtn(k, id) {
+    var sheet = document.querySelector('#wkov .sheet');
+    if (!sheet) return;
+    var old = document.getElementById('tabdel89');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'tabdel89';
+    b.textContent = '🗑 مسح التاب';
+    b.style.cssText = 'width:100%;margin-top:8px;border:2px solid #F3C9C9;border-radius:14px;background:#FFF6F6;color:#9B2C2C;font:inherit;font-weight:800;font-size:15px;padding:12px';
+    b.onclick = function () {
+      var d = document.getElementById('tabdel89ov');
+      try { wkClose(); } catch (e) {}
+      setTimeout(function () {
+        try {
+          var nb = document.getElementById('nav');
+          var nh = nb ? Math.round(nb.getBoundingClientRect().height) : 0;
+          var ov = document.getElementById('tabdel89ov');
+          window.__ryqTabDel.open(k, id);
+          var o2 = document.getElementById('tabdel89ov');
+          if (o2) o2.style.paddingBottom = (nh > 0 ? nh + 6 : 70) + 'px';
+        } catch (e) {}
+      }, 70);
+    };
+    try {
+      var nb = document.getElementById('nav');
+      var nh = nb ? Math.round(nb.getBoundingClientRect().height) : 0;
+      var ov = document.getElementById('wkov');
+      if (ov) ov.style.paddingBottom = (nh > 0 ? nh + 8 : 70) + 'px';
+    } catch (e) {}
+    var x = document.getElementById('wk-x');
+    if (x && x.parentNode === sheet) sheet.insertBefore(b, x);
+    else sheet.appendChild(b);
+  }
+
+  var _wk = window.wkOpen;
+  window.wkOpen = function () {
+    var old = document.getElementById('tabdel89');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    try { var ov0 = document.getElementById('wkov'); if (ov0) ov0.style.paddingBottom = ''; } catch (e) {}
+    var r = _wk.apply(this, arguments);
+    try {
+      var t = document.getElementById('wk-t'), ctx = window.__tabDelCtx;
+      window.__tabDelCtx = null;
+      if (t && ctx && /اسم التاب/.test(t.textContent || '')) addBtn(ctx.k, ctx.id);
+    } catch (e) {}
+    return r;
+  };
+})();
+</script>
+<script>
+/* ===== الأسعار المقترحة لكل تاب لوحده (seq89) ===== */
+(function () {
+  if (window.__RYQ_TRPRICE) return; window.__RYQ_TRPRICE = 1;
+  function months() {
+    var out = [], k;
+    try { for (k in T) { if (k.indexOf('cfg|wk|e|') === 0) out.push(k.slice(9)); } } catch (e) {}
+    return out;
+  }
+  function run() {
+    var st = wSet();
+    if (st.trp1) return;
+    var qi = st.qi || [], trs = qi.filter(function (q) { return q && q.c === 'tr'; });
+    if (!trs.length) { st.trp1 = 1; wSetPut(st); return; }
+    var byName = {};
+    trs.forEach(function (q) { var k = String(q.n || '').trim(); (byName[k] = byName[k] || []).push(q); });
+    months().forEach(function (ym) {
+      var arr = (wExp(ym) || []).slice(), ch = 0;
+      arr.forEach(function (x) {
+        if (!x || x.c !== 'tr' || x.itid) return;
+        var cand = byName[String(x.base || x.n || '').trim()];
+        if (cand && cand.length === 1) { x.itid = cand[0].id; ch++; }
+      });
+      if (ch) wExpPut(ym, arr);
+    });
+    var cur = '';
+    try { var w = String(wsub || ''), p = w.split(':'); if (p[2] === 'tr') cur = p[3] || ''; } catch (e) {}
+    var own = {};
+    months().forEach(function (ym) {
+      (wExp(ym) || []).forEach(function (x) {
+        if (!x || x.c !== 'tr' || !x.itid) return;
+        (own[x.itid] = own[x.itid] || []).push({ v: r2(Number(x.a) || 0), d: String(x.d || '') + String(x.tm || '') });
+      });
+    });
+    trs.forEach(function (q) {
+      var list = (own[q.id] || []).slice().sort(function (a, b) { return a.d < b.d ? 1 : (a.d > b.d ? -1 : 0); });
+      var vs = [];
+      list.forEach(function (o) { if (o.v > 0 && vs.indexOf(o.v) < 0) vs.push(o.v); });
+      if (vs.length) { q.a = vs[0]; q.valsByQty = { '1': vs.slice(0, 8) }; q.vals = vs.slice(0, 8); }
+      else if (q.id !== cur) { q.a = null; q.valsByQty = {}; q.vals = []; }
+    });
+    st.qi = qi;
+    st.trp1 = 1;
+    wSetPut(st);
+    try { render(); } catch (e) {}
+  }
+  function boot() { try { run(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 1400); });
+  else setTimeout(boot, 1400);
+})();
+</script>
 </body>
 </html>
