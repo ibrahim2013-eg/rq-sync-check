@@ -6877,7 +6877,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-23 20:20';
+  var BUILD = '2026-12-23 21:30';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -12026,6 +12026,39 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     wSetPut(st);
     try { render(); } catch (x) {}
   }, true);
+})();
+</script>
+<script>
+/* ===== seq99: بنود جاهزة في «ملابس» و«العناية الشخصية» ===== */
+(function () {
+  if (window.__RYQ_99) return; window.__RYQ_99 = 1;
+
+  function seedTab(cid, list, flag) {
+    try {
+      var st = wSet();
+      if (st[flag]) return;
+      st.qi = st.qi || [];
+      var have = {};
+      st.qi.forEach(function (q) { if (q && q.c === cid) have[String(q.n || '').trim()] = 1; });
+      var n = 0;
+      list.forEach(function (x) {
+        if (have[x[0]]) return;
+        st.qi.push({ id: cid + Date.now().toString(36) + Math.random().toString(36).slice(2, 4) + n, n: x[0], c: cid, e: x[1], a: null, valsByQty: {}, ord: null, u: Date.now() + n });
+        n++;
+      });
+      st[flag] = 1;
+      wSetPut(st);
+    } catch (e) {}
+  }
+  function seedAll() {
+    seedTab('clothes', [['ترزي', '\u2702\uFE0F'], ['غسيل بطانية', '\u{1F9FA}']], 'clothesSeed99');
+    seedTab('care', [['حلاقة شعر', '\u2702\uFE0F'], ['حلاقة ذقن', '\u{1FA92}']], 'careSeed99');
+  }
+  seedAll();
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); try { seedAll(); } catch (e) {} return out; };
+  }
 })();
 </script>
 </body>
