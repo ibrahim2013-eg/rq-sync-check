@@ -6881,7 +6881,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-23 13:10';
+  var BUILD = '2026-12-23 15:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -11206,6 +11206,198 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
   document.addEventListener('DOMContentLoaded', function () { setTimeout(inject, 1800); });
   setTimeout(inject, 2000);
+})();
+</script>
+<script>
+/* ===== «ملخص المصروفات» — يوم / أسبوع / شهر، كل واحد مفتوح على التابات (seq94)
+   قراءة بس: مابيلمسش بنود ولا تابات ولا أسعار. */
+(function () {
+  if (window.__RYQ_SUM94) return; window.__RYQ_SUM94 = 1;
+  var LV = 'day';
+  var DAYN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+  function YM() { return wMon(); }
+  function rowsOf() {
+    var a = wExp(YM()) || [], out = [], i, e;
+    for (i = 0; i < a.length; i++) {
+      e = a[i];
+      if (!e || typeof e.a !== 'number' || !isFinite(e.a) || e.a < 0) continue;
+      if (!e.d || String(e.d).slice(0, 7) !== YM()) continue;
+      out.push(e);
+    }
+    return out;
+  }
+  function catMap() {
+    var m = {}, cs = wCats(), i;
+    for (i = 0; i < cs.length; i++) m[cs[i][0]] = { e: cs[i][1], n: cs[i][2] };
+    return m;
+  }
+  function wstart(ds) {
+    var p = String(ds).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    var off = (d.getDay() + 1) % 7;          /* الأسبوع يبدأ السبت */
+    d.setDate(d.getDate() - off);
+    return dkey(d);
+  }
+  function wend(s) {
+    var p = String(s).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    d.setDate(d.getDate() + 6);
+    return d;
+  }
+  function dayName(ds) {
+    var p = String(ds).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return DAYN[d.getDay()];
+  }
+  function cnt(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return ar(n) + ' ' + few;
+    return ar(n) + ' ' + many;
+  }
+  function itemsN(n) { return cnt(n, 'بند واحد', 'بندين', 'بنود', 'بند'); }
+  function weeksN(n) { return cnt(n, 'أسبوع واحد', 'أسبوعين', 'أسابيع', 'أسبوع'); }
+  function bucket() { return { t: 0, c: {}, n: 0 }; }
+  function push(b, e) { b.t += Number(e.a) || 0; b.c[e.c || ''] = (b.c[e.c || ''] || 0) + (Number(e.a) || 0); b.n++; }
+
+  function tabLines(b, cm) {
+    var ids = Object.keys(b.c), h = '', i, id, v;
+    ids.sort(function (x, y) { return b.c[y] - b.c[x]; });
+    for (i = 0; i < ids.length; i++) {
+      id = ids[i]; v = b.c[id];
+      if (!(v > 0)) continue;
+      var nm = cm[id] || { e: '•', n: 'تاني' };
+      h += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #F0EDFA">'
+        + '<span style="font-size:16px;font-weight:700;color:#2B2A3A;min-width:0">' + nm.e + ' ' + esc(nm.n) + '</span>'
+        + '<b style="font-size:17px;color:#2B2A3A;white-space:nowrap">' + wF(v) + ' ج</b></div>';
+    }
+    return h || '<div style="font-size:14px;color:#8C88A3;padding:4px 0">مفيش بنود</div>';
+  }
+
+  function card(title, sub, b, cm, foot) {
+    var h = '<div style="background:#fff;border-radius:18px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 6px #0001">'
+      + '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">'
+      + '<div style="min-width:0"><b style="font-size:17px;color:#2B2A3A">' + title + '</b>'
+      + (sub ? '<div style="font-size:12.5px;color:#8C88A3;margin-top:2px">' + sub + '</div>' : '')
+      + '</div>'
+      + '<b style="font-size:20px;color:#1F5E3C;white-space:nowrap">' + wF(b.t) + ' ج</b></div>'
+      + '<div style="margin-top:6px">' + tabLines(b, cm) + '</div>';
+    if (foot) h += '<div style="margin-top:8px;font-size:12.5px;color:#6B6880;line-height:1.6">' + foot + '</div>';
+    return h + '</div>';
+  }
+
+  function build() {
+    var rs = rowsOf(), cm = catMap(), i, e, h = '';
+    var month = bucket(), weeks = {}, days = {}, order = [];
+    for (i = 0; i < rs.length; i++) {
+      e = rs[i];
+      push(month, e);
+      var wk = wstart(e.d);
+      if (!weeks[wk]) weeks[wk] = bucket();
+      push(weeks[wk], e);
+      if (!days[e.d]) { days[e.d] = bucket(); order.push(e.d); }
+      push(days[e.d], e);
+    }
+    order.sort(function (x, y) { return x < y ? 1 : (x > y ? -1 : 0); });
+    var wkeys = Object.keys(weeks).sort(function (x, y) { return x < y ? 1 : (x > y ? -1 : 0); });
+
+    h += '<div style="background:#241F3D;color:#fff;border-radius:18px;padding:13px 15px;margin:0 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px">'
+      + '<span style="font-size:15px;font-weight:700">إجمالي ' + wMName(YM()) + '</span>'
+      + '<b style="font-size:22px;white-space:nowrap">' + wF(month.t) + ' ج</b></div>';
+
+    if (!rs.length) {
+      h += '<div style="background:#fff;border-radius:18px;padding:18px;text-align:center;font-size:16px;color:#6B6880">مفيش مصروفات متسجلة الشهر ده.</div>';
+      return h;
+    }
+
+    if (LV === 'day') {
+      for (i = 0; i < order.length; i++) {
+        var d = order[i], b = days[d];
+        var wk = wstart(d);
+        var wen = wend(wk), wsm = +wk.slice(5, 7) - 1, wem = wen.getMonth();
+        var wlbl = (wsm === wem) ? (ar(+wk.slice(8, 10)) + '–' + ar(wen.getDate()) + ' ' + MON[wem])
+                                 : (ar(+wk.slice(8, 10)) + ' ' + MON[wsm] + ' – ' + ar(wen.getDate()) + ' ' + MON[wem]);
+        h += card(dayName(d) + ' ' + dLabel(d), itemsN(b.n), b, cm,
+          'أسبوع ' + wlbl + ': ' + wF(weeks[wk].t) + ' ج · الشهر: ' + wF(month.t) + ' ج');
+      }
+    } else if (LV === 'week') {
+      for (i = 0; i < wkeys.length; i++) {
+        var k = wkeys[i], wb = weeks[k], en = wend(k);
+        var sm = +k.slice(5, 7) - 1, em = en.getMonth();
+        var lbl = (sm === em)
+          ? (ar(+k.slice(8, 10)) + '–' + ar(en.getDate()) + ' ' + MON[em])
+          : (ar(+k.slice(8, 10)) + ' ' + MON[sm] + ' – ' + ar(en.getDate()) + ' ' + MON[em]);
+        h += card('أسبوع ' + lbl, itemsN(wb.n), wb, cm, 'إجمالي الشهر: ' + wF(month.t) + ' ج');
+      }
+    } else {
+      h += card('تفصيل التابات', itemsN(month.n) + ' · ' + weeksN(wkeys.length) + ' في ' + wMName(YM()), month, cm, '');
+    }
+    return h;
+  }
+
+  function paint() {
+    var body = document.getElementById('sum94-body');
+    if (!body) return;
+    body.innerHTML = build();
+    var btns = document.querySelectorAll('#sum94 [data-sumlv]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-sumlv') === LV;
+      btns[i].style.background = on ? '#3FA796' : '#fff';
+      btns[i].style.color = on ? '#fff' : '#3A3552';
+    }
+  }
+
+  function open() {
+    var d = document.getElementById('sum94');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'sum94';
+      d.style.cssText = 'position:fixed;inset:0;z-index:1400;background:#F6F4FF;display:flex;flex-direction:column';
+      d.innerHTML = '<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;box-shadow:0 1px 8px #0002">'
+        + '<button type="button" id="sum94-x" style="border:0;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;font-size:15px;padding:9px 13px;border-radius:12px">‹ المصروفات</button>'
+        + '<b style="font-size:18px;color:#2B2A3A">📊 ملخص المصروفات</b></div>'
+        + '<div style="display:flex;gap:8px;padding:11px 14px 2px">'
+        + '<button type="button" data-sumlv="day" style="flex:1;border:0;border-radius:14px;padding:11px 6px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 1px 4px #0001">يوم</button>'
+        + '<button type="button" data-sumlv="week" style="flex:1;border:0;border-radius:14px;padding:11px 6px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 1px 4px #0001">أسبوع</button>'
+        + '<button type="button" data-sumlv="month" style="flex:1;border:0;border-radius:14px;padding:11px 6px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 1px 4px #0001">شهر</button>'
+        + '</div>'
+        + '<div id="sum94-body" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 14px 90px"></div>';
+      document.body.appendChild(d);
+      d.querySelector('#sum94-x').onclick = function () { d.style.display = 'none'; };
+      d.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-sumlv]') : null;
+        if (!b) return;
+        LV = b.getAttribute('data-sumlv');
+        paint();
+      });
+    }
+    d.style.display = 'flex';
+    paint();
+  }
+  window.__sum94 = open;
+
+  function inject() {
+    try {
+      if (String(tab) !== 'exp') return;
+      var w = String(wsub || '');
+      if (w.indexOf('x:') === 0) return;
+      var qb = document.querySelector('#main [data-qbar="1"]');
+      if (!qb || !qb.parentNode) return;
+      if (document.getElementById('sum94btn')) return;
+      var b = document.createElement('button');
+      b.id = 'sum94btn'; b.type = 'button';
+      b.textContent = '📊 ملخص المصروفات';
+      b.style.cssText = 'display:block;width:100%;box-sizing:border-box;min-height:54px;border:0;border-radius:18px;margin:0 0 12px;font:inherit;font-weight:800;font-size:17px;background:#3FA796;color:#fff';
+      b.onclick = function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} open(); };
+      var anchor = document.getElementById('imp93') || qb;
+      anchor.parentNode.insertBefore(b, anchor.nextSibling);
+    } catch (e) {}
+  }
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); inject(); return out; };
+  }
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(inject, 1900); });
+  setTimeout(inject, 2100);
 })();
 </script>
 </body>
