@@ -6887,7 +6887,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-23 22:40';
+  var BUILD = '2026-12-23 23:50';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7830,18 +7830,17 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       return h;
     }
     var wd = wdOf(ym, +ds.slice(8)), label = dLabel(ds) + ' · ' + DNM[wd];
-    if (ds > today) return '<div class="wrow" style="opacity:.45"><span>' + label + '</span><b>لسه جاي</b></div>';
+    if (ds > today) return '<button class="wrow" data-wk="addshd:' + job + ':' + ds + '" style="border:1px dashed #C9C3E4;opacity:.8"><span>' + label + ' · لسه جاي</span><b>سجّل ›</b></button>';
     return '<button class="wrow" data-wk="addshd:' + job + ':' + ds + '" style="border:1px dashed #C9C3E4"><span>' + label + ' · مسجلش</span><b>سجّل ›</b></button>';
   }
 
   function rebuild(h, job, ym) {
     var st = wSet(), days = (st[job] && st[job].days) || [];
-    if (!days.length) return h;
     var J = wJob(job, ym), today = wToday(), last = lastDay(ym), i, ds;
     var byDate = {};
     (J.sh || []).forEach(function (x) { (byDate[x.d] = byDate[x.d] || []).push(x); });
     var list = [];
-    for (i = last; i >= 1; i--) { if (days.indexOf(wdOf(ym, i)) < 0) continue; list.push(ym + '-' + pad(i)); }
+    for (i = last; i >= 1; i--) { list.push(ym + '-' + pad(i)); }
     Object.keys(byDate).forEach(function (d) { if (list.indexOf(d) < 0) list.push(d); });
     /* النهارده وفات منه فوق (الأحدث الأول)، والأيام الجاية تحت (الأقرب الأول) */
     list.sort(function (a, b) {
