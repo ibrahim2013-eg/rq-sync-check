@@ -2541,12 +2541,8 @@ function topLayer(){
   if(tab!=='home')return function(){tab='home';sub=null;HAB=null;render()};
   return null}
 window.addEventListener('popstate',function(){
-  BKD=Math.max(0,BKD-1);
-  var f=topLayer();
-  if(f){try{f()}catch(e){}BK.last=0;if(BKD<1)bkPush();return}
-  var n=Date.now();
-  if(BK.last&&n-BK.last<2500){BK.last=0;var k=BKD+1;BKD=0;try{history.go(-k)}catch(e){}return}
-  BK.last=n;toast('اضغط رجوع تاني للخروج');if(BKD<1)bkPush()});
+  /* seq97: الرجوع بقى بيديره معالج واحد بس (closer) — ده بيحافظ على عدّاد الهيستوري فقط */
+  BKD=Math.max(0,BKD-1)});
 try{history.replaceState({r:1},'');bkPush()}catch(e){}
 (function(){
   var x0=0,y0=0,act=false,el=document.getElementById('app');
@@ -6881,7 +6877,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-23 18:10';
+  var BUILD = '2026-12-23 19:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -11896,6 +11892,71 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   } catch (e) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 900); });
   else setTimeout(run, 900);
+})();
+</script>
+<script>
+/* ===== seq97: سلسلة الرجوع — الرئيسية هي الديفولت =====
+   البرنامج كان فيه معالجين للرجوع: قديم في الأساس وواحد أحدث (closer). القديم كان
+   بياخد خطوة قبل الأحدث، فيقفل الشاشة الرئيسية على طول من غير شاشة التاب، والأحدث
+   بعدها يرجّع خطوة زيادة من الهيستوري لحد ما الرجوع يطلّع من التطبيق.
+   القديم بقى بلا خطوة (اتشال في البناء)، والقرار كله للمعالج الأحدث. */
+(function () {
+  if (window.__RYQ_97) return; window.__RYQ_97 = 1;
+
+  function ovOpen() {
+    try {
+      if (typeof whEd !== 'undefined' && whEd && document.getElementById('wh') && document.getElementById('wh').style.display === 'flex') return true;
+      var ovs = document.querySelectorAll('.ov,#cxov,#qov'), i, o;
+      for (i = 0; i < ovs.length; i++) { o = ovs[i]; if (o.style.display && o.style.display !== 'none') return true; }
+      var q = document.getElementById('qn');
+      if (q && (q.classList.contains('on') || getComputedStyle(q).display !== 'none')) return true;
+    } catch (e) {}
+    return false;
+  }
+  function expSub() {
+    try { return (typeof tab !== 'undefined' && tab === 'exp' && String(wsub || '') !== '' && String(wsub) !== 'exp'); } catch (e) { return false; }
+  }
+  function atRoot() { try { return tab === 'home' && !ovOpen(); } catch (e) { return true; } }
+  window.__atRoot97 = atRoot;
+
+  function fallback() {
+    try {
+      if (expSub()) return function () { wsub = 'exp'; render(); };
+      if (tab !== 'home') return function () { tab = 'home'; wsub = ''; try { sub = null; } catch (e) {} try { HAB = null; } catch (e) {} render(); };
+    } catch (e) {}
+    return null;
+  }
+  window.__backStep97 = fallback;
+
+  var _tl = window.topLayer;
+  if (typeof _tl === 'function') {
+    window.topLayer = function () {
+      try {
+        if (ovOpen()) return _tl.apply(this, arguments);
+        if (expSub()) return function () { wsub = 'exp'; render(); };
+      } catch (e) {}
+      var f = null;
+      try { f = _tl.apply(this, arguments); } catch (e) { f = null; }
+      return f || fallback();
+    };
+  }
+
+  /* ضمان إن فيه خطوة في الهيستوري طول ما إحنا جوه تاب، عشان الرجوع ما يطلعش من التطبيق */
+  function ensure() {
+    try {
+      if (atRoot()) return;
+      var s = history.state;
+      if (!s || (!s.rq97 && !s.ryq && !s.a)) { try { history.pushState({ rq97: 1 }, ''); } catch (e) {} }
+    } catch (e) {}
+  }
+  window.__backEnsure97 = ensure;
+  window.addEventListener('popstate', function () { try { setTimeout(ensure, 60); } catch (e) {} });
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); try { ensure(); } catch (e) {} return out; };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(ensure, 500); });
+  else setTimeout(ensure, 500);
 })();
 </script>
 </body>
