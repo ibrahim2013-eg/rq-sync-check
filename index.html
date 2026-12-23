@@ -6877,7 +6877,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-23 19:10';
+  var BUILD = '2026-12-23 20:20';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7234,12 +7234,15 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
   /* التابات: أوبر (سكوتر/عربية)، ميكروباص (خط لكل تاب)، وأي بند تاني تايل لوحده */
   function groups() {
-    var its = trList(), uber = [], mb = [], mini = [], rest = [], i, q;
+    var its = trList(), uber = [], mb = [], mini = [], rest = [], metro = [], train = [], plane = [], i, q;
     for (i = 0; i < its.length; i++) {
       q = its[i];
       if (q.g === 'uber') uber.push(q);
       else if (q.g === 'mb') mb.push(q);
       else if (q.g === 'mini') mini.push(q);
+      else if (q.g === 'metro') metro.push(q);
+      else if (q.g === 'train') train.push(q);
+      else if (q.g === 'plane') plane.push(q);
       else if (hasW(q.n, ['اوبر'])) uber.push(q);
       else if (hasW(q.n, ['ميكروباص'])) mb.push(q);
       else rest.push(q);
@@ -7254,6 +7257,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       G.forEach(function (gg) { if (_nm[gg.id]) gg.n = _nm[gg.id]; });
     } catch (e) {}
     rest.forEach(function (x) { G.push({ id: 'it' + x.id, e: x.e || emoFor(x.n), n: x.n, subs: [x] }); });
+    /* seq98: مترو / قطار / طائرة — أقسام جاهزة بتظهر حتى لو فاضية، وفي الآخر */
+    var _em = {};
+    try { _em = (wSet().trmodeemo || {}); } catch (e) {}
+    [['metro', '\u{1F687}', 'مترو', metro], ['train', '\u{1F686}', 'قطار', train], ['plane', '\u2708\uFE0F', 'طائرة', plane]].forEach(function (x) {
+      var has = false;
+      G.forEach(function (g) { if (g.id === x[0]) has = true; });
+      if (!has) G.push({ id: x[0], e: _em[x[0]] || x[1], n: (_nm && _nm[x[0]]) || x[2], subs: x[3] });
+    });
     try {
       var _ord = (wSet().trmodeord || []);
       if (_ord.length) {
@@ -7383,10 +7394,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return '<button type="button" ' + attr + '="' + esc(val) + '" style="flex:1 1 auto;border:0;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:' + (green ? '44' : '48') + 'px;min-width:68px;max-width:100%;padding:5px 8px;border-radius:' + (green ? '14' : '18') + 'px;box-shadow:0 1px 4px #0001;background:' + bg + ';color:' + fg + '">' + inner + '</button>';
   }
   function modeTabs(G, cur) {
-    var h = '<div style="display:flex;gap:6px;padding:0 0 5px">';
+    var h = '<div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 0 5px">';
     G.forEach(function (g) {
       var on = g.id === cur.id;
-      h += '<button type="button" data-trmode="' + esc(g.id) + '" style="flex:1 1 0;min-width:0;border:0;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 8px;border-radius:12px;background:' + (on ? '#6C5CE7' : '#fff') + ';color:' + (on ? '#fff' : '#3A3552') + '">'
+      h += '<button type="button" data-trmode="' + esc(g.id) + '" style="flex:1 1 auto;min-width:calc(33% - 5px);border:0;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 8px;border-radius:12px;background:' + (on ? '#6C5CE7' : '#fff') + ';color:' + (on ? '#fff' : '#3A3552') + '">'
         + '<span style="font-size:18px;line-height:1">' + g.e + '</span>'
         + '<span style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(g.n) + '</span></button>';
     });
@@ -7490,6 +7501,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       return h + '<div class="card" style="font-size:15px;line-height:1.7">مفيش بنود مواصلات لسه. ضيف أول بند (أوبر، ميكروباص، توك توك…).</div>' + addBtn();
     }
     var S = state(G);
+    if (!S.g.subs.length) {
+      if (G.length > 1) h += modeTabs(G, S.g);
+      h += '<div class="card" style="font-size:15px;line-height:1.7">' + S.g.e + ' قسم «' + esc(S.g.n) + '» جاهز وفاضي. ضيف أول بند فيه (اسم + سعر + إيموجي) وهيتحفظ جوه القسم ده.</div>';
+      h += '<button type="button" data-tremptyadd="' + esc(S.g.id) + '" style="width:100%;box-sizing:border-box;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:#3FA796;color:#fff;margin:2px 0 10px">\u2795 بند جديد في «' + esc(S.g.n) + '»</button>';
+      return h;
+    }
     remember(S.g, S.it);
     if (G.length > 1) h += modeTabs(G, S.g);
     if (S.g.subs.length > 1) h += subTabs(S.g, S.it);
@@ -10416,9 +10433,15 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if (its.some(function (q) { return /ميكروباص/.test(q.n) || q.g === 'mb'; })) modes.push({ id: 'mb', n: 'ميكروباص' });
     if (its.some(function (q) { return q.g === 'mini'; })) modes.push({ id: 'mini', n: 'ميني باص' });
     if (its.some(function (q) { return /اوبر/.test(q.n) || q.g === 'uber'; })) modes.push({ id: 'uber', n: 'أوبر' });
+    /* seq98 */
+    [['metro', 'مترو'], ['train', 'قطار'], ['plane', 'طائرة']].forEach(function (x) {
+      var has = false; modes.forEach(function (m) { if (m.id === x[0]) has = true; });
+      if (!has) modes.push({ id: x[0], n: x[1] });
+    });
     var ord = st.trmodeord || [];
     if (ord.length) modes.sort(function (a, b) { return (ord.indexOf(a.id) < 0 ? 99 : ord.indexOf(a.id)) - (ord.indexOf(b.id) < 0 ? 99 : ord.indexOf(b.id)); });
     var nm = st.trmodename || {};
+    var emo = st.trmodeemo || {};
 
     var h = '<div class="qh" style="font-size:19px">✏️ أسماء التابات وترتيبها</div>';
     h += '<div class="qs">اكتب الاسم زي ما تحبه (بيتحفظ على طول)، وحرّك التاب بعلامة ▲ ▼. الترتيب بيتحفظ لوحده.</div>';
@@ -10427,6 +10450,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       h += '<div class="lbl">التابات الكبيرة</div>';
       modes.forEach(function (m, i) {
         h += '<div style="display:flex;gap:6px;align-items:center;margin:0 0 8px">'
+          + '<input data-trmne="' + m.id + '" value="' + esc((emo[m.id] || (m.id === 'mb' ? '\u{1F690}' : m.id === 'mini' ? '\u{1F68C}' : m.id === 'uber' ? '\u{1F697}' : m.id === 'metro' ? '\u{1F687}' : m.id === 'train' ? '\u{1F686}' : '\u2708\uFE0F'))) + '" aria-label="إيموجي" style="flex:0 0 56px;box-sizing:border-box;padding:11px 4px;border-radius:12px;border:1px solid #D8D2F0;font:inherit;font-size:19px;text-align:center">'
           + '<input data-trmn="' + m.id + '" value="' + esc(nm[m.id] || m.n) + '" style="flex:1;min-width:0;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid #D8D2F0;font:inherit;font-size:16px">'
           + '<button type="button" data-trmup="' + m.id + '" ' + (i === 0 ? 'disabled' : '') + ' style="border:0;border-radius:10px;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;padding:9px 12px">▲</button>'
           + '<button type="button" data-trmdn="' + m.id + '" ' + (i === modes.length - 1 ? 'disabled' : '') + ' style="border:0;border-radius:10px;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;padding:9px 12px">▼</button>'
@@ -10496,7 +10520,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       if ((st.qi || []).some(function (q) { return /ميكروباص/.test(q.n) || q.g === 'mb'; })) ord.push('mb');
     }
     var i = ord.indexOf(id);
-    if (i < 0) return;
+    if (i < 0) { ord.push(id); i = ord.length - 1; }
     var j = i + dir;
     if (j < 0 || j >= ord.length) return;
     var t = ord[i]; ord[i] = ord[j]; ord[j] = t;
@@ -11957,6 +11981,51 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(ensure, 500); });
   else setTimeout(ensure, 500);
+})();
+</script>
+<script>
+/* ===== seq98: مترو / قطار / طائرة ===== */
+(function () {
+  if (window.__RYQ_98) return; window.__RYQ_98 = 1;
+  var EMO = { metro: '\u{1F687}', train: '\u{1F686}', plane: '\u2708\uFE0F' };
+  var NAM = { metro: 'مترو', train: 'قطار', plane: 'طائرة' };
+
+  function addItemIn(gid) {
+    var nm = NAM[gid] || '';
+    try { var c = (wSet().trmodename || {})[gid]; if (c) nm = c; } catch (e) {}
+    wkOpen('➕ بند جديد في «' + nm + '»',
+      [{ l: 'الاسم (مثال: محطة الجيزة – وسط البلد)', v: '' }, { l: 'السعر (اختياري)', t: 'number', v: '' }],
+      function (v) {
+        var n = String(v[0] || '').replace(/[<>&"']/g, '').trim();
+        if (!n) { toast('اكتب الاسم'); return false; }
+        var price = String(v[1] || '').trim() === '' ? null : wNum(v[1]);
+        var st = wSet(); st.qi = st.qi || [];
+        var nid = 'tr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+        st.qi.push({ id: nid, n: n, c: 'tr', e: EMO[gid] || '\u{1F68C}', a: price, g: gid, valsByQty: (price ? { '1': [price] } : {}), u: Date.now() });
+        wSetPut(st);
+        toast('اتضاف: ' + n);
+        try { wsub = 'x:tr:' + gid + ':' + nid; render(); } catch (e) {}
+      }, null, 'بيتحفظ جوه قسم «' + nm + '»، وبعد كده بتدوس عليه وتسجّل بسعر واحد.');
+  }
+  window.__addTr98 = addItemIn;
+
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var b = t.closest('[data-tremptyadd]');
+    if (!b) return;
+    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+    addItemIn(b.getAttribute('data-tremptyadd'));
+  }, true);
+
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.getAttribute) return;
+    var id = t.getAttribute('data-trmne');
+    if (!id) return;
+    var st = wSet(); st.trmodeemo = st.trmodeemo || {};
+    st.trmodeemo[id] = String(t.value || '').slice(0, 8);
+    wSetPut(st);
+    try { render(); } catch (x) {}
+  }, true);
 })();
 </script>
 </body>
