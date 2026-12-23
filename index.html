@@ -6881,7 +6881,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-23 17:10';
+  var BUILD = '2026-12-23 18:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -11529,7 +11529,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     try {
       if (typeof tab !== 'undefined' && tab !== 'exp') return;
       var m = document.getElementById('main'); if (!m) return;
-      var rows = m.querySelectorAll('div[style*="display:flex"]'), i, j;
+      var all = m.querySelectorAll('div'), rows = [], i, j;
+      for (i = 0; i < all.length; i++) { if (/display\s*:\s*flex/.test(all[i].getAttribute('style') || '')) rows.push(all[i]); }
       for (i = 0; i < rows.length; i++) {
         var row = rows[i];
         if (row.getAttribute('data-fx95')) continue;
@@ -11759,6 +11760,142 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
   document.addEventListener('DOMContentLoaded', function () { setTimeout(inject, 1900); });
   setTimeout(inject, 2100);
+})();
+</script>
+<script>
+/* ===== seq96: تعديل اسم التاب + ملاحظة ظاهرة تحت في التاب ===== */
+(function () {
+  if (window.__RYQ_96) return; window.__RYQ_96 = 1;
+  var NK = 'cfg|wk|notes';
+
+  function notes() { try { return wGet(NK, {}) || {}; } catch (e) { return {}; } }
+  function noteOf(id) { var n = notes(); return String(n[id] == null ? '' : n[id]); }
+  function setNote(id, t) {
+    var n = notes();
+    if (t) n[id] = t; else delete n[id];
+    try { wPut(NK, n); } catch (e) {}
+  }
+
+  function askNote(cid, name) {
+    var cur = noteOf(cid);
+    try {
+      wkOpen('📝 ملاحظة على «' + name + '»', [{ l: 'الملاحظة (بتظهر تحت في التاب على طول)', v: cur }], function (v) {
+        setNote(cid, String(v[0] == null ? '' : v[0]).trim());
+        toast(String(v[0] || '').trim() ? 'اتحفظت الملاحظة ✓' : 'الملاحظة اتشالت');
+        return true;
+      }, null, 'الملاحظة بتتخزن على موبايلك، وبتفضل ظاهرة تحت في التاب من غير ما تفتحها.');
+    } catch (e) { return; }
+    try {
+      var i0 = document.getElementById('wkf0');
+      if (i0) {
+        var ta = document.createElement('textarea');
+        ta.id = 'wkf0'; ta.rows = 3; ta.setAttribute('dir', 'rtl');
+        ta.value = i0.value;
+        ta.style.cssText = 'width:100%;box-sizing:border-box;border:2px solid #D8D2F0;border-radius:12px;padding:10px;font:inherit;min-height:92px;line-height:1.6';
+        if (i0.parentNode) i0.parentNode.replaceChild(ta, i0);
+      }
+    } catch (e) {}
+  }
+
+  function cidNow(m) {
+    try {
+      var a = m.querySelector('[data-wk^="addx:"]');
+      if (a) return String(a.getAttribute('data-wk')).slice(5);
+      if (m.querySelector('[data-trtabsed]')) return 'tr';
+    } catch (e) {}
+    return '';
+  }
+
+  function btn(kind, cid, label, bg, fg) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('data-wk96', kind);
+    b.setAttribute('data-cid96', cid);
+    b.textContent = label;
+    b.style.cssText = 'flex:0 0 auto;border:0;border-radius:14px;padding:9px 11px;font:inherit;font-weight:800;font-size:16px;background:' + bg + ';color:' + fg;
+    return b;
+  }
+
+  function noteBox(cid) {
+    var t = noteOf(cid);
+    var d = document.createElement('div');
+    d.id = 'note96';
+    d.style.cssText = 'margin:14px 0 96px;border-radius:16px;padding:12px 14px;line-height:1.65;' + (t
+      ? 'background:#FFF9E6;border:1px solid #F0E0A8'
+      : 'background:#F4F2FB;border:1px dashed #CFC7E8');
+    d.innerHTML = t
+      ? '<div style="font-weight:800;font-size:13.5px;color:#7C4A03;margin-bottom:4px">📝 ملاحظة التاب</div>'
+        + '<div style="font-size:15.5px;font-weight:700;color:#3A3552;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(t) + '</div>'
+      : '<div style="font-size:14px;font-weight:700;color:#6B6880">📝 مفيش ملاحظة على التاب ده — دوس 📝 اللي فوق تضيف واحدة</div>';
+    return d;
+  }
+
+  function run() {
+    try {
+      var m = document.getElementById('main');
+      if (!m) return;
+      var cid = cidNow(m);
+      if (!cid) return;
+      var back = m.querySelector('[data-wk="go:exp"]');
+      var row = back ? back.parentNode : null;
+      if (row && !row.querySelector('[data-wk96]')) {
+        var c = null;
+        try { c = wCat(cid); } catch (e) {}
+        var nm = c ? c[2] : cid;
+        var b1 = btn('ren', cid, '✏️', '#EFEBFC', '#4B3F9E');
+        b1.setAttribute('aria-label', 'تعديل اسم التاب');
+        var b2 = btn('note', cid, '📝', '#FFF3D6', '#8A3B12');
+        b2.setAttribute('aria-label', 'ملاحظة على التاب');
+        if (back.nextSibling) row.insertBefore(b2, back.nextSibling); else row.appendChild(b2);
+        row.insertBefore(b1, b2);
+        try { b1.title = 'تعديل اسم «' + nm + '»'; b2.title = 'ملاحظة على «' + nm + '»'; } catch (e) {}
+        try {
+          if (row.getAttribute('data-fx95')) {
+            row.removeAttribute('data-fx95');
+            if (typeof window.__hdr95 === 'function') window.__hdr95();
+          }
+        } catch (e) {}
+      }
+      if (!document.getElementById('note96')) m.appendChild(noteBox(cid));
+    } catch (e) {}
+  }
+  window.__note96 = run;
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('[data-wk96]');
+    if (!b) return;
+    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+    var cid = b.getAttribute('data-cid96');
+    var c = null;
+    try { c = wCat(cid); } catch (x) {}
+    var nm = c ? c[2] : cid;
+    if (b.getAttribute('data-wk96') === 'ren') {
+      try { window.wkAct('catedit:' + cid); } catch (x) {}
+    } else {
+      askNote(cid, nm);
+    }
+  }, true);
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      try { run(); } catch (e) {}
+      return out;
+    };
+  }
+  try {
+    var mo = new MutationObserver(function () {
+      if (window.__n96t) return;
+      window.__n96t = setTimeout(function () { window.__n96t = 0; run(); }, 60);
+    });
+    function obs() { var x = document.getElementById('main'); if (x) mo.observe(x, { childList: true, subtree: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', obs); else obs();
+  } catch (e) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 900); });
+  else setTimeout(run, 900);
 })();
 </script>
 </body>
