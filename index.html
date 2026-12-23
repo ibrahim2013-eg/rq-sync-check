@@ -5093,7 +5093,7 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     h += '</div>';
     h += '<div class="qs" style="font-size:16px;margin-top:12px">بكام' + (QTY > 1 ? ' (الـ' + ar(QTY) + ' مع بعض)' : '') + '؟</div>';
     if (ps.length) {
-      h += '<div style="margin-top:10px;font-size:13px;color:#6E68A8">الأسعار اللي دفعتها قبل كده' + (QTY > 1 ? ' للكمية دي' : '') + ' — دوسة واحدة وبيتسجل</div>';
+      h += '<div style="margin-top:10px;font-size:13px;color:#6E68A8">الأسعار اللي دفعتها قبل كده' + (QTY > 1 ? ' للكمية دي' : '') + ' — دوسة واحدة بتنزّلها في الخانة، وبعدين دوس «سجّل بالمبلغ ده»</div>';
       h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">';
       ps.forEach(function (v) {
         h += '<span style="display:inline-flex;align-items:center;gap:4px;background:#DDF0D2;border-radius:16px;padding:4px 6px 4px 4px">'
@@ -5107,6 +5107,8 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     }
     h += '<label style="display:block;margin-top:14px;color:#6E68A8;font-size:13px">أو اكتب السعر بنفسك</label>';
     h += '<input id="qvin" type="text" inputmode="decimal" autocomplete="off" placeholder="السعر" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #D8D2F0;font:inherit;font-size:20px">';
+    var __d100 = new Date(), __dn100 = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    h += '<div id="qvwhen" style="margin-top:10px;font-size:13.5px;font-weight:800;color:#4B3F9E;background:#F1EFF8;border-radius:12px;padding:9px 12px;line-height:1.6;text-align:center">هيتسجل: ' + __dn100[__d100.getDay()] + ' ' + ar(__d100.getDate()) + ' ' + MON[__d100.getMonth()] + ' · ' + t12(ryqHM()) + '</div>';
     h += '<button type="button" class="prim" data-qvsave="1" style="width:100%;margin-top:10px;padding:15px;font-size:19px">سجّل بالمبلغ ده</button>';
     if (it.src === 'items') {
       h += '<button type="button" data-itemdel="' + esc(it.id) + '" style="width:100%;margin-top:10px;border:0;border-radius:14px;background:#FDECEC;color:#9B2C2C;font:inherit;font-weight:700;padding:12px">🗑 امسح البند ده</button>';
@@ -5171,7 +5173,15 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
       draw(CUR);
       return;
     }
-    if (t.getAttribute && t.getAttribute('data-qval') !== null) { rec(CUR, t.getAttribute('data-qval')); return; }
+    if (t.getAttribute && t.getAttribute('data-qval') !== null) {
+      var __inp100 = document.getElementById('qvin');
+      if (__inp100) {
+        __inp100.value = String(r2(t.getAttribute('data-qval')));
+        try { __inp100.focus(); } catch (x) {}
+        try { __inp100.setSelectionRange(__inp100.value.length, __inp100.value.length); } catch (x) {}
+      }
+      return;
+    }
     if (t.getAttribute && t.getAttribute('data-qdelval') !== null) {
       var v = r2(t.getAttribute('data-qdelval')), byq = CUR.valsByQty || {};
       byq[String(QTY)] = (byq[String(QTY)] || []).filter(function (x) { return r2(x) !== v; });
@@ -6877,7 +6887,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-23 21:30';
+  var BUILD = '2026-12-23 22:40';
   window.__BUILD = BUILD;
 
   function hard() {
