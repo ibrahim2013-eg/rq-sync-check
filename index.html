@@ -6881,7 +6881,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-22 14:10';
+  var BUILD = '2026-12-23 13:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7238,11 +7238,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
   /* التابات: أوبر (سكوتر/عربية)، ميكروباص (خط لكل تاب)، وأي بند تاني تايل لوحده */
   function groups() {
-    var its = trList(), uber = [], mb = [], rest = [], i, q;
+    var its = trList(), uber = [], mb = [], mini = [], rest = [], i, q;
     for (i = 0; i < its.length; i++) {
       q = its[i];
       if (q.g === 'uber') uber.push(q);
       else if (q.g === 'mb') mb.push(q);
+      else if (q.g === 'mini') mini.push(q);
       else if (hasW(q.n, ['اوبر'])) uber.push(q);
       else if (hasW(q.n, ['ميكروباص'])) mb.push(q);
       else rest.push(q);
@@ -7251,6 +7252,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var G = [];
     if (uber.length) G.push({ id: 'uber', e: '🚗', n: 'أوبر', subs: uber });
     if (mb.length) G.push({ id: 'mb', e: '🚐', n: 'ميكروباص', subs: mb });
+    if (mini.length) G.push({ id: 'mini', e: '🚌', n: 'ميني باص', subs: mini });
     try {
       var _nm = (wSet().trmodename || {});
       G.forEach(function (gg) { if (_nm[gg.id]) gg.n = _nm[gg.id]; });
@@ -8738,7 +8740,13 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
      أي وسوم. أي مفتاح تاني أو شكل تاني بيترفض من غير أي كتابة. */
   var RX_EXP = /^cfg\|wk\|e\|\d{4}-(0[1-9]|1[0-2])$/;
   var RX_DATE = /^\d{4}-\d{2}-\d{2}$/;
-  var CATS = { fix: 1, tr: 1, fd: 1, sp: 1, md: 1, pc: 1 };
+  var CATS = { fix: 1, tr: 1, fd: 1, sp: 1, md: 1, pc: 1, clothes: 1, care: 1 };
+  function catOk(c) {
+    if (!c || typeof c !== 'string') return false;
+    if (CATS[c]) return true;
+    try { var cs = wCats(); for (var i = 0; i < cs.length; i++) if (cs[i][0] === c) return true; } catch (e) {}
+    return false;
+  }
 
   function clean(v, max) {
     return String(v == null ? '' : v).replace(/[<>]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -8750,13 +8758,21 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var id = (typeof r.id === 'string' && r.id && r.id.length <= 64) ? clean(r.id, 64) : '';
     if (!id) return null;
     var c = (typeof r.c === 'string') ? r.c : '';
-    if (!CATS[c]) return null;
+    if (!catOk(c)) return null;
     var a = num(r.a);
     if (a == null || a < 0) return null;
     var d = (typeof r.d === 'string' && RX_DATE.test(r.d)) ? r.d : '';
     if (!d || d.slice(0, 7) !== ym) return null;
     var n = clean(r.n, 120);
-    return { id: id, c: c, n: n, a: r2(a), d: d, k: (r.k ? 1 : 0) };
+    var row = { id: id, c: c, n: n, a: r2(a), d: d, k: (r.k ? 1 : 0) };
+    if (typeof r.tm === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.tm)) row.tm = r.tm;
+    var itid = (typeof r.itid === 'string' && r.itid && r.itid.length <= 64) ? clean(r.itid, 64) : '';
+    if (itid) row.itid = itid;
+    var bse = clean(r.base, 120);
+    if (bse) row.base = bse;
+    var qq = num(r.q);
+    if (qq != null && qq >= 1 && qq <= 99) row.q = Math.round(qq);
+    return row;
   }
   function lendRow(r) {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
@@ -8774,6 +8790,18 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return out;
   }
 
+  function borrowRow(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    var id = (typeof r.id === 'string' && r.id && r.id.length <= 64) ? clean(r.id, 64) : '';
+    if (!id) return null;
+    var n = clean(r.n, 60);
+    if (!n) return null;
+    var a = num(r.a);
+    if (a == null || a <= 0) return null;
+    var d = (typeof r.d === 'string' && RX_DATE.test(r.d)) ? r.d : '';
+    if (!d) return null;
+    return { id: id, n: n, a: r2(a), d: d };
+  }
   function lgRow(r) {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
     var id = (typeof r.id === 'string' && r.id && r.id.length <= 64) ? clean(r.id, 64) : '';
@@ -8805,6 +8833,65 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     }
     function note(lbl, st) { if (notes.length < 6) notes.push(lbl + ': ' + st); }
 
+    var addedItems = 0, keptItems = 0, badItems = 0, addedCats = 0, itemMap = {};
+    try {
+      var st0 = wSet(), qi0 = (st0.qi || []).slice(), cs0 = (st0.cats || []).slice(), ch0 = 0, chc = 0, k0, nm0;
+      function normN(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+      function kname(s) {
+        return normN(String(s == null ? '' : s)
+          .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+          .replace(/\u0649/g, '\u064A')
+          .replace(/\u0629/g, '\u0647')
+          .replace(/[\u2192\u2190\u2013\u2014\-:()]/g, ' '));
+      }
+      (Array.isArray(o.cats) ? o.cats : []).forEach(function (raw) {
+        if (!raw || typeof raw !== 'object') { return; }
+        var cid = (typeof raw.id === 'string' && /^[a-z][a-z0-9_]{1,23}$/.test(raw.id)) ? raw.id : '';
+        var cnm = clean(raw.n, 40);
+        if (!cid || !cnm) return;
+        var ex = false;
+        for (var i = 0; i < cs0.length; i++) if (cs0[i] && cs0[i].id === cid) ex = true;
+        for (var i2 = 0; i2 < WCATS.length; i2++) if (WCATS[i2][0] === cid) ex = true;
+        if (ex) return;
+        cs0.push({ id: cid, n: cnm, e: clean(raw.e, 8) });
+        chc = 1; addedCats++;
+      });
+      if (chc) { st0.cats = cs0; wSetPut(st0); CATS[cs0[cs0.length - 1].id] = 1; }
+      var byId = {}, byName = {};
+      for (k0 = 0; k0 < qi0.length; k0++) {
+        var q0 = qi0[k0];
+        if (!q0 || !q0.id) continue;
+        byId[q0.id] = q0; byName[kname(q0.n)] = q0;
+      }
+      (Array.isArray(o.items) ? o.items : []).forEach(function (raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { badItems++; return; }
+        var iid = (typeof raw.id === 'string' && raw.id && raw.id.length <= 64) ? clean(raw.id, 64) : '';
+        var inm = clean(raw.n, 80);
+        var ic = (typeof raw.c === 'string') ? raw.c : '';
+        if (!iid || !inm || !catOk(ic)) { badItems++; return; }
+        var hit = byId[iid] || byName[kname(inm)];
+        if (hit) { itemMap[iid] = hit.id; keptItems++; return; }
+        var it = { id: iid, n: inm, c: ic };
+        var ie = clean(raw.e, 8); if (ie) it.e = ie;
+        if (raw.g === 'mb' || raw.g === 'uber' || raw.g === 'mini') it.g = raw.g;
+        var ia = num(raw.a); if (ia != null && ia > 0) it.a = r2(ia);
+        var vq = {}, hasVq = 0;
+        if (raw.valsByQty && typeof raw.valsByQty === 'object' && !Array.isArray(raw.valsByQty)) {
+          Object.keys(raw.valsByQty).forEach(function (kk) {
+            if (!/^[1-9]\d?$/.test(kk)) return;
+            var arr = raw.valsByQty[kk]; if (!Array.isArray(arr)) return;
+            var vs = [];
+            arr.slice(0, 8).forEach(function (v) { var x = num(v); if (x != null && x > 0) vs.push(r2(x)); });
+            if (vs.length) { vq[kk] = vs; hasVq = 1; }
+          });
+        }
+        if (hasVq) it.valsByQty = vq;
+        it.ord = null; it.u = Date.now() + (addedItems * 7);
+        qi0.push(it); byId[iid] = it; byName[kname(inm)] = it; itemMap[iid] = iid; addedItems++; ch0 = 1;
+      });
+      if (ch0) { st0.qi = qi0; wSetPut(st0); }
+    } catch (e0) {}
+
     var rows = o.rows || {};
     Object.keys(rows).forEach(function (k) {
       if (!RX_EXP.test(k)) { bad++; return; }
@@ -8820,6 +8907,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       inc.forEach(function (raw) {
         var r = expRow(raw, ym);
         if (!r) { bad++; return; }
+        if (r.itid && itemMap[r.itid]) r.itid = itemMap[r.itid];
         if (have[r.id]) { var pv = null; arr.forEach(function (x) { if (x && x.id === r.id) pv = x; }); if (rowSame(pv, r)) { same++; } else { kept++; } return; }
         arr.push(r); have[r.id] = 1; added++; put++;
       });
@@ -8946,7 +9034,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       var base = cur ? JSON.parse(JSON.stringify(cur)) : {};
       var put = 0;
       Object.keys(spec).forEach(function (sub) {
-        if (sub !== 'lend') { bad++; return; }
+        if (sub !== 'lend' && sub !== 'borrow') { bad++; return; }
         var inc = spec[sub];
         if (!Array.isArray(inc)) { bad++; return; }
         var ex = base[sub];
@@ -8955,7 +9043,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         var have = {};
         arr.forEach(function (x) { if (x && x.id) have[x.id] = 1; });
         inc.forEach(function (raw) {
-          var r = lendRow(raw);
+          var r = (sub === 'borrow') ? borrowRow(raw) : lendRow(raw);
           if (!r) { bad++; return; }
           if (have[r.id]) { var pv = null; arr.forEach(function (x) { if (x && x.id === r.id) pv = x; }); if (rowSame(pv, r)) { same++; } else { kept++; } return; }
           arr.push(r); have[r.id] = 1; added++; put++;
@@ -8965,7 +9053,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       if (put) { wPut(k, base); wrote++; }
     });
 
-    return { added: added, skipped: skipped, bad: bad, wrote: wrote, same: same, kept: kept, notes: notes };
+    return { added: added, skipped: skipped, bad: bad, wrote: wrote, same: same, kept: kept, notes: notes,
+             addedItems: addedItems, keptItems: keptItems, badItems: badItems, addedCats: addedCats };
   }
 
   window.__ryqAdditive = applyAdditive;
@@ -10294,6 +10383,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var mode = curMode();
     var modes = [];
     if (its.some(function (q) { return /ميكروباص/.test(q.n) || q.g === 'mb'; })) modes.push({ id: 'mb', n: 'ميكروباص' });
+    if (its.some(function (q) { return q.g === 'mini'; })) modes.push({ id: 'mini', n: 'ميني باص' });
     if (its.some(function (q) { return /اوبر/.test(q.n) || q.g === 'uber'; })) modes.push({ id: 'uber', n: 'أوبر' });
     var ord = st.trmodeord || [];
     if (ord.length) modes.sort(function (a, b) { return (ord.indexOf(a.id) < 0 ? 99 : ord.indexOf(a.id)) - (ord.indexOf(b.id) < 0 ? 99 : ord.indexOf(b.id)); });
@@ -11038,6 +11128,84 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       return out;
     };
   }
+})();
+</script>
+<script>
+/* ===== «استيراد إضافي» لتاب المصروفات (seq93)
+   بيقرا ملف JSON شكله: {app:'rayeq', kind:'addrows', cats:[], items:[], rows:{...}}
+   وبيضيف اللي مش موجود بس — عمره ما بيمسح أو بيستبدل حاجة موجودة. */
+(function () {
+  if (window.__RYQ_IMP93) return; window.__RYQ_IMP93 = 1;
+
+  function summ(r) {
+    var p = [];
+    if (r.added) p.push('اتضاف ' + ar(r.added) + ' بند');
+    if (r.addedItems) p.push('+ ' + ar(r.addedItems) + ' بند جديد في القوايم');
+    if (r.addedCats) p.push('+ ' + ar(r.addedCats) + ' تاب جديد');
+    if (r.same) p.push('مطابق ' + ar(r.same));
+    if (r.kept) p.push('موجود بقيمة مختلفة ' + ar(r.kept) + ' — ماتغيرش');
+    if (r.bad || r.badItems) p.push('مرفوض ' + ar((r.bad || 0) + (r.badItems || 0)));
+    return p.length ? p.join(' · ') : 'مفيش حاجة جديدة تتضاف';
+  }
+
+  function pick() {
+    if (typeof window.__ryqAdditive !== 'function') { toast('الاستيراد مش متاح في النسخة دي'); return; }
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,application/json,text/plain';
+    inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) { try { inp.remove(); } catch (e) {} return; }
+      var rd = new FileReader();
+      rd.onload = function () {
+        var r = null;
+        try { r = window.__ryqAdditive(String(rd.result || '')); } catch (e) { r = { err: 'الملف مش مقروء' }; }
+        try { inp.remove(); } catch (e) {}
+        if (!r || r.err) { toast((r && r.err) || 'الملف مش مقروء'); return; }
+        toast(summ(r));
+        try { render(); } catch (e) {}
+      };
+      rd.onerror = function () { toast('مش قادر أقرا الملف'); };
+      rd.readAsText(f);
+    });
+    try { inp.click(); } catch (e) { toast('التطبيق مش بيفتح ملفات'); }
+  }
+
+  function fixModes() {
+    try {
+      var b = document.querySelector('#main [data-trmode]');
+      if (!b || !b.parentNode) return;
+      var p = b.parentNode, n = p.children.length;
+      if (n < 3) return;
+      p.style.flexWrap = 'wrap';
+      for (var i = 0; i < n; i++) { p.children[i].style.flex = '0 0 auto'; p.children[i].style.padding = '8px 13px'; }
+    } catch (e) {}
+  }
+
+  function inject() {
+    try {
+      if (String(tab) !== 'exp') return;
+      var w = String(wsub || '');
+      if (w.indexOf('x:') === 0) return;
+      var qb = document.querySelector('#main [data-qbar="1"]');
+      if (!qb || !qb.parentNode) return;
+      if (document.getElementById('imp93')) return;
+      var b = document.createElement('button');
+      b.id = 'imp93'; b.type = 'button';
+      b.textContent = '📥 استيراد إضافي';
+      b.style.cssText = 'display:block;width:100%;box-sizing:border-box;min-height:54px;border:0;border-radius:18px;margin:0 0 12px;font:inherit;font-weight:800;font-size:17px;background:#4B3F9E;color:#fff';
+      b.onclick = function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} pick(); };
+      qb.parentNode.insertBefore(b, qb.nextSibling);
+    } catch (e) {}
+  }
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); inject(); fixModes(); return out; };
+  }
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(inject, 1800); });
+  setTimeout(inject, 2000);
 })();
 </script>
 </body>
