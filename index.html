@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><style id="noshift105">
+/* seq105: مساحة شريط «وضع تعديل الأماكن» محجوزة من أول لحظة — مفيش قفزة لما يتحط */
+#main:has(> .hm)::before{content:'';display:block;height:50px}
+#main.ed95ready::before{display:none!important}
+</style>
 <base target="_top">
 
 <meta charset="utf-8">
@@ -4914,7 +4918,9 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     h+=wFaint('الأرقام اللي مكتوب عليها «المسجل لحد دلوقتي» حقيقية من تاب المصروفات، بس الشهر لسه ما خلصش فهي أقل من الحقيقي. لو الدخل عليه «جزئي» يبقى فيه دخل لسه ما اتسجلش. مفيش أي رقم هنا متخمين.');
     h+='<div class="h2" style="margin:16px 0 6px">⚖️ ضروري وممكن يتخفّض</div>';
     h+=rw('✅','ضروري (إيجار + مواصلات + أكل + مكملات ودوا + مخطط)',r2(p.rt+p.tr+p.fd+p.sp+p.rec+p.fx),'من اللي فوق');
-    h+=rw('✂️','ممكن يتخفّض (مشتريات وحاجات تانية)',r2(p.pc),'المسجل في تاب المصروفات');
+    h+='<button type="button" data-cut104="1" style="display:flex;width:100%;box-sizing:border-box;border:0;background:#fff;font:inherit;text-align:right;border-radius:16px;padding:12px 14px;margin:0 0 8px;box-shadow:0 1px 4px #0001;align-items:center;justify-content:space-between;gap:10px">'
+      +'<span style="flex:1;min-width:0;text-align:right;font-weight:700;font-size:15px">✂️ ممكن يتخفّض (مشتريات وحاجات تانية)<br><small style="color:#8C88A3;font-size:11.5px;font-weight:600">المسجل في تاب المصروفات — دوس تشوف البنود اللي جوّاه</small></span>'
+      +'<b style="color:#1F5B3C;font-size:17px;white-space:nowrap">'+wF(p.pc)+' ج ›</b></button>';
     var E=wGet('cfg|wk|est|'+p.ym,null);
     h+='<div class="h2" style="margin:16px 0 6px">📒 من دفتر المصروفات</div>';
     if(E){
@@ -6910,7 +6916,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-24 10:40';
+  var BUILD = '2026-12-24 12:40';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -12190,6 +12196,98 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
   setTimeout(setNavH, 600);
   setTimeout(setNavH, 1800);
+})();
+</script>
+<script>
+/* ===== seq104: تفاصيل «ممكن يتخفّض» ===== */
+(function () {
+  if (window.__RYQ_104) return; window.__RYQ_104 = 1;
+
+  function rows() {
+    var ym = wMon(), out = [];
+    (wExp(ym) || []).forEach(function (e) {
+      if (!e || e.c !== 'pc') return;
+      var a = Number(e.a);
+      if (!isFinite(a) || a <= 0) return;
+      out.push({ n: e.n || e.base || 'بند', a: r2(a), d: e.d || '', tm: e.tm || '' });
+    });
+    out.sort(function (x, y) { return y.a - x.a; });
+    return out;
+  }
+
+  function open() {
+    var d = document.getElementById('cut104');
+    if (!d) { d = document.createElement('div'); d.id = 'cut104'; d.className = 'ov'; d.innerHTML = '<div class="sheet"></div>'; document.body.appendChild(d); }
+    var rs = rows(), tot = 0, h = '';
+    rs.forEach(function (x) { tot += x.a; });
+    tot = r2(tot);
+    h += '<div class="qh" style="font-size:19px">✂️ ممكن يتخفّض — ' + wMName(wMon()) + '</div>';
+    h += '<div class="qs">البنود اللي مكوّنة المبلغ، من الأكبر للأصغر.</div>';
+    if (!rs.length) {
+      h += '<div class="qs" style="margin:10px 0">مفيش بنود مسجلة في «مشتريات (حاجة حاجة)» الشهر ده.</div>';
+    } else {
+      rs.forEach(function (x) {
+        h += '<div class="wrow" style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;text-align:right">' + esc(x.n) + (x.d ? '<br><small style="color:#8C88A3;font-size:11.5px">' + dLabel(x.d) + (x.tm ? ' · ' + t12(x.tm) : '') + '</small>' : '') + '</span><b style="white-space:nowrap">' + wF(x.a) + ' ج</b></div>';
+      });
+    }
+    h += '<div class="wtot" style="border-top:1px solid #E4E1F0;margin-top:8px;padding-top:10px"><div><b>الإجمالي</b></div><b>' + wF(tot) + ' ج</b></div>';
+    if (rs.length) {
+      h += '<div class="wtot" style="background:#FFF6DA"><div>أكتر حاجة ممكن تقص منها</div><b style="color:#7C4A0E">' + esc(rs[0].n) + ' · ' + wF(rs[0].a) + ' ج</b></div>';
+    }
+    h += '<button class="back" id="cut104-x" style="width:100%;margin-top:10px;padding:12px">إغلاق</button>';
+    d.querySelector('.sheet').innerHTML = h;
+    d.style.display = 'flex'; d.classList.add('on');
+  }
+  window.__cut104 = open;
+
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#cut104-x')) { var d0 = document.getElementById('cut104'); if (d0) d0.style.display = 'none'; return; }
+    if (!t.closest('[data-cut104]')) return;
+    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+    open();
+  }, true);
+})();
+</script>
+<script>
+(function () {
+  if (window.__RYQ_105) return; window.__RYQ_105 = 1;
+
+  /* (١) مفيش اهتزاز: نحجز مساحة الشريط قبل أول رسم، ونشيلها في نفس اللحظة اللي بيتحط فيها */
+  function syncBar() {
+    try {
+      var m = document.getElementById('main');
+      if (!m) return;
+      if (m.querySelector('#ed95bar')) m.classList.add('ed95ready');
+      else m.classList.remove('ed95ready');
+    } catch (e) {}
+  }
+  try {
+    var mo = new MutationObserver(function () { syncBar(); });
+    function obs() { var x = document.getElementById('main'); if (x) mo.observe(x, { childList: true, subtree: false }); syncBar(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', obs); else obs();
+  } catch (e) {}
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); try { syncBar(); } catch (e) {} return out; };
+  }
+  syncBar();
+
+  /* (٢) الرجوع: نضمن خطوة في الهيستوري طول ما إحنا مش في الرئيسية، مهما كان عدّاد التطبيق */
+  function atRoot() { try { return (typeof tab === 'undefined' || tab === 'home'); } catch (e) { return true; } }
+  function ensure() {
+    try {
+      if (atRoot()) return;
+      var s = history.state;
+      if (!s || s.rq97 !== 1) { history.pushState({ rq97: 1 }, ''); }
+    } catch (e) {}
+  }
+  window.addEventListener('popstate', function () { setTimeout(ensure, 0); });
+  var _r2 = window.render;
+  if (typeof _r2 === 'function') {
+    window.render = function () { var out = _r2.apply(this, arguments); try { ensure(); } catch (e) {} return out; };
+  }
+  setTimeout(ensure, 400);
 })();
 </script>
 </body>
