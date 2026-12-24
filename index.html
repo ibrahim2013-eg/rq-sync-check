@@ -6932,7 +6932,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-24 16:40';
+  var BUILD = '2026-12-24 17:20';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -12380,6 +12380,288 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     try { e.preventDefault(); } catch (x) {}
     openFor(b.getAttribute('data-paywho'));
   }, { passive: false, capture: true });
+})();
+</script>
+<style id="pd110css">
+/* seq110: صفحة الشخص فوق شيت الديون، وصفوف قابلة للضغط */
+#pd110,#pw110{z-index:110 !important}
+.pd110row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:0;background:#fff;border-radius:14px;padding:14px;margin:0 0 8px;font:inherit;font-size:16px;color:#3A3552;box-shadow:0 1px 4px #0001;text-align:right;font-weight:700;cursor:pointer}
+.pd110row small{display:block;color:#8C88A3;font-size:12.5px;font-weight:600;margin-top:3px}
+.pd110row b{font-size:16px;color:#4B3F9E;white-space:nowrap}
+.pd110row .pd110amt{font-size:17px;color:#1F1B33}
+</style>
+<script>
+/* ===== seq110: «تفاصيل الدين» أسماء بس، وكل اسم بيفتح صفحته
+   صفحة الشخص: الدين الأصلي، المتبقي، وكل سداد (المبلغ + التاريخ + اليوم + الساعة).
+   ومن نفس الصفحة: تعديل أي سداد أو مسحه. المجاميع بتتحسب من جديد بعد أي تغيير. */
+(function () {
+  if (window.__RYQ_110) return; window.__RYQ_110 = 1;
+  var KEY = 'cfg|wk|debt';
+
+  function D() {
+    try {
+      var o = wGet(KEY, null);
+      if (!o || typeof o !== 'object') o = {};
+      o.borrow = o.borrow || []; o.pay = o.pay || [];
+      return o;
+    } catch (e) { return { borrow: [], pay: [] }; }
+  }
+  function S(o) { try { wPut(KEY, o); } catch (e) {} }
+  function paidOf(o, id) { var s = 0; (o.pay || []).forEach(function (p) { if (p && p.to === id) s += Number(p.a) || 0; }); return r2(s); }
+  function leftOf(o, b) { return r2((Number(b.a) || 0) - paidOf(o, b.id)); }
+  function leftClamp(o, b) { var l = leftOf(o, b); return l > 0 ? l : 0; }
+  function byId(o, id) { var x = null; (o.borrow || []).forEach(function (b) { if (b && b.id === id) x = b; }); return x; }
+  function nm(x) { return esc((x && x.n) ? x.n : 'سلفة'); }
+
+  function wdOf(ds) {
+    try {
+      var p = String(ds || '').split('-');
+      if (p.length !== 3) return '';
+      var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      if (typeof DNM !== 'undefined' && DNM[dt.getDay()]) return DNM[dt.getDay()];
+    } catch (e) {}
+    return '';
+  }
+  /* السداد القديم اللي اتسجل قبل seq110 مفيهوش ساعة محفوظة، لكن الـid نفسه
+     «w» + وقت التسجيل بالنظام الستيني — بنقراه بس لو طلع نفس يوم السداد. */
+  function legacyTime(p) {
+    try {
+      var id = String((p && p.id) || '');
+      if (id.charAt(0) !== 'w') return '';
+      var raw = id.slice(1, 9);
+      if (raw.length < 8) return '';
+      var ms = parseInt(raw, 36);
+      if (!isFinite(ms) || ms < 1500000000000 || ms > 4102444800000) return '';
+      var dt = new Date(ms);
+      if (p.d && dkey(dt) !== p.d) return '';
+      return ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2);
+    } catch (e) { return ''; }
+  }
+  function whenLabel(p) {
+    var parts = [];
+    var wd = wdOf(p.d); if (wd) parts.push(wd);
+    if (p.d) { try { parts.push(dLabel(p.d)); } catch (e) {} }
+    var line = parts.join(' · ');
+    var t = String(p.t || '') || legacyTime(p);
+    if (t && t.indexOf(':') > 0) {
+      var q = t.split(':');
+      line += ' · الساعة ' + ar(q[0]) + ':' + ar(q[1]);
+    } else {
+      line += ' · الساعة مش مسجلة';
+    }
+    return line;
+  }
+
+  function ov(id) {
+    var d = document.getElementById(id);
+    if (!d) { d = document.createElement('div'); d.id = id; d.className = 'ov'; d.innerHTML = '<div class="sheet"></div>'; document.body.appendChild(d); }
+    return d;
+  }
+  function show(id) { var d = ov(id); d.style.display = 'flex'; d.classList.add('on'); }
+  function hide(id) { var d = document.getElementById(id); if (d) { d.style.display = 'none'; d.classList.remove('on'); } }
+  function isShown(id) { var d = document.getElementById(id); if (!d) return false; try { return getComputedStyle(d).display !== 'none'; } catch (e) { return d.style.display !== 'none'; } }
+
+  function refresh() {
+    try { if (typeof window.__debtOpen === 'function') window.__debtOpen(); } catch (e) {}
+    try { if (typeof render === 'function') render(); } catch (e) {}
+  }
+
+  /* ---------- «تفاصيل الدين»: أسماء بس ---------- */
+  function enhance() {
+    var d = document.getElementById('dbov');
+    if (!d) return;
+    try { if (getComputedStyle(d).display === 'none') return; } catch (e) { if (d.style.display === 'none') return; }
+    var sh = d.querySelector('.sheet'); if (!sh) return;
+    var o = D(), sig = JSON.stringify(o);
+    var old = sh.querySelector('#pd110wrap');
+    if (old && old.getAttribute('data-sig') === sig) return;
+
+    var kids = [].slice.call(sh.children), hi = -1, i;
+    for (i = 0; i < kids.length; i++) {
+      var k = kids[i], cn = ' ' + (k.className || '') + ' ';
+      if (cn.indexOf(' h2 ') > -1 && String(k.textContent || '').indexOf('تفاصيل الدين') > -1) { hi = i; break; }
+    }
+    if (hi < 0) return;
+    var ei = kids.length;
+    for (i = hi + 1; i < kids.length; i++) {
+      var c2 = kids[i], cn2 = ' ' + (c2.className || '') + ' ';
+      if (cn2.indexOf(' hbg ') > -1) { ei = i; break; }
+    }
+    for (i = ei - 1; i > hi; i--) { try { sh.removeChild(kids[i]); } catch (e) {} }
+
+    var h = '', tot = 0;
+    if (!o.borrow.length) h += '<div class="qs">لسه مفيش دين مسجل.</div>';
+    o.borrow.forEach(function (b) {
+      var lf = leftClamp(o, b), pd = paidOf(o, b.id);
+      tot += lf;
+      h += '<button type="button" class="pd110row" data-person="' + esc(b.id) + '">'
+        + '<span>' + nm(b) + '<small>باقي ' + wF(lf) + ' ج' + (pd > 0 ? ' · اتسدد ' + wF(pd) + ' ج' : '') + '</small></span>'
+        + '<b>‹</b></button>';
+    });
+    h += '<div class="wtot"><div>المتبقي</div><b style="color:#9B2C2C">' + wF(r2(tot)) + ' ج</b></div>';
+    var wrap = document.createElement('div');
+    wrap.id = 'pd110wrap';
+    wrap.setAttribute('data-sig', sig);
+    wrap.innerHTML = h;
+    sh.insertBefore(wrap, kids[hi].nextSibling);
+  }
+
+  /* ---------- صفحة الشخص ---------- */
+  function page(id) {
+    var o = D(), b = byId(o, id);
+    if (!b) return;
+    var d = ov('pd110'), sheet = d.querySelector('.sheet');
+    var pays = (o.pay || []).filter(function (p) { return p && p.to === id; });
+    pays.sort(function (x, y) {
+      var a = String(x.d || '') + String(x.t || '00:00');
+      var c = String(y.d || '') + String(y.t || '00:00');
+      return a < c ? 1 : (a > c ? -1 : 0);
+    });
+    var pd = paidOf(o, id), lf = leftOf(o, b), lfc = lf > 0 ? lf : 0;
+    var h = '';
+    h += '<div class="qh" style="font-size:19px">👤 ' + nm(b) + '</div>';
+    h += '<div class="wrow"><span>الدين الأصلي' + (b.d ? '<br><small style="color:#8C88A3;font-size:11.5px">' + dLabel(b.d) + '</small>' : '') + '</span><b>' + wF(b.a) + ' ج</b></div>';
+    h += '<div class="wrow"><span>اتسدد</span><b style="color:#1F5B3C">' + wF(pd) + ' ج</b></div>';
+    h += '<div class="wtot"><div>المتبقي</div><b style="color:#9B2C2C">' + wF(r2(lfc)) + ' ج</b></div>';
+    if (lf < 0) h += '<div class="qs" style="color:#7C4A0E">السداد المسجل أكبر من الدين بـ ' + wF(r2(-lf)) + ' ج — عدّل أو امسح سداد من تحت.</div>';
+    h += '<div class="h2" style="margin:16px 0 6px">🧾 السداد اللي اتعمل</div>';
+    if (!pays.length) h += '<div class="qs">لسه مفيش سداد متسجل على ' + nm(b) + '.</div>';
+    pays.forEach(function (p) {
+      h += '<button type="button" class="pd110row" data-payedit="' + esc(p.id) + '">'
+        + '<span class="pd110amt">' + wF(p.a) + ' ج<small>' + whenLabel(p) + '</small></span>'
+        + '<b>✏️</b></button>';
+    });
+    h += '<div class="hbg" style="margin-top:8px"><button class="prim" type="button" data-personpay="' + esc(id) + '" style="background:#2E9C6A">✅ سداد جديد</button></div>';
+    h += '<button class="back" id="pd110-x" type="button" style="width:100%;margin-top:10px;padding:12px">رجوع</button>';
+    sheet.innerHTML = h;
+    show('pd110');
+  }
+
+  /* ---------- تعديل / مسح سداد ---------- */
+  function afterChange(id) {
+    try { if (typeof window.__debtOpen === 'function') window.__debtOpen(); } catch (e) {}
+    try { if (typeof render === 'function') render(); } catch (e) {}
+    if (id && isShown('pd110')) page(id);
+  }
+
+  function editPay(pid) {
+    var o = D(), p = null;
+    (o.pay || []).forEach(function (x) { if (x && x.id === pid) p = x; });
+    if (!p) return;
+    var who = byId(o, p.to);
+    var title = '✏️ تعديل سداد' + (who ? ' — ' + (who.n || '') : '');
+    wkOpen(title, [{ l: 'المبلغ (جنيه)', t: 'number', v: p.a }], function (v) {
+      var a = wNum(v[0]);
+      if (!a || a <= 0) { toast('اكتب مبلغ صح'); return false; }
+      var o2 = D(), t = null;
+      (o2.pay || []).forEach(function (x) { if (x && x.id === pid) t = x; });
+      if (!t) return false;
+      t.a = r2(a); S(o2);
+      toast('اتعدّل السداد لـ' + wF(r2(a)) + ' ج');
+      afterChange(t.to);
+      return true;
+    }, function () {
+      var o3 = D(), removed = null;
+      o3.pay = (o3.pay || []).filter(function (x) { if (x && x.id === pid) { removed = x; return false; } return true; });
+      S(o3);
+      toast('اتمسح السداد', function () {
+        var o4 = D(), arr = (o4.pay || []).slice(), has = false;
+        arr.forEach(function (x) { if (removed && x && x.id === removed.id) has = true; });
+        if (removed && !has) arr.push(removed);
+        o4.pay = arr; S(o4);
+        afterChange(p.to);
+        toast('رجع السداد زي ما كان');
+      });
+      afterChange(p.to);
+    }, 'التعديل بيغيّر المبلغ بس — التاريخ والساعة زي ما هما. المتبقي بيتحسب من جديد على طول.');
+  }
+
+  /* ---------- سداد جديد ---------- */
+  function payForm(id) {
+    var o = D(), b = id ? byId(o, id) : null;
+    var lf = b ? leftOf(o, b) : 0;
+    var pre = (b && lf > 0) ? lf : '';
+    wkOpen('✅ سداد' + (b ? ' — ' + (b.n || '') : ''), [{ l: 'المبلغ (جنيه)', t: 'number', v: pre }], function (v) {
+      var a = wNum(v[0]);
+      if (!a || a <= 0) { toast('اكتب المبلغ'); return false; }
+      var o2 = D();
+      var rec = { id: wid(), a: r2(a), d: dkey(new Date()), t: wNowT() };
+      if (b) rec.to = b.id;
+      o2.pay.push(rec); S(o2);
+      toast('اتسجل سداد ' + wF(r2(a)) + ' ج' + (b ? ' لـ' + (b.n || '') : ''));
+      afterChange(b ? b.id : null);
+      return true;
+    }, null, b ? 'السداد بينقص المتبقي على طول، وبيتحفظ باسم ' + (b.n || '') + '.' : 'السداد بينقص المتبقي على طول.');
+  }
+
+  function whoList() {
+    var o = D(), lefts = [];
+    (o.borrow || []).forEach(function (b) {
+      var l = leftClamp(o, b);
+      if (l > 0) lefts.push({ id: b.id, n: b.n || 'سلفة', a: l });
+    });
+    if (!lefts.length) { payForm(null); return; }
+    var d = ov('pw110'), sheet = d.querySelector('.sheet');
+    var h = '<div class="qh" style="font-size:19px">✅ سداد — لمين؟</div>';
+    h += '<div class="qs">اختار الشخص، وبعدين اكتب المبلغ.</div>';
+    lefts.forEach(function (x) {
+      h += '<button type="button" class="pd110row" data-personpay="' + esc(x.id) + '">'
+        + '<span>' + esc(x.n) + '</span><b>باقي ' + wF(x.a) + ' ج ›</b></button>';
+    });
+    h += '<button class="back" id="pw110-x" type="button" style="width:100%;margin-top:8px;padding:12px">إلغاء</button>';
+    sheet.innerHTML = h;
+    show('pw110');
+  }
+
+  /* ---------- الضغطات ---------- */
+  function act(el) {
+    if (el.id === 'pd110-x') { hide('pd110'); return; }
+    if (el.id === 'pw110-x') { hide('pw110'); return; }
+    var a;
+    if ((a = el.getAttribute('data-person'))) { page(a); return; }
+    if ((a = el.getAttribute('data-payedit'))) { editPay(a); return; }
+    if ((a = el.getAttribute('data-personpay'))) { hide('pw110'); payForm(a); return; }
+    if ((a = el.getAttribute('data-debt'))) {
+      if (a === 'open') { try { if (typeof window.__debtOpen === 'function') window.__debtOpen(); } catch (e) {} return; }
+      if (a === 'pay') { whoList(); return; }
+    }
+  }
+  var SEL = '#pd110-x,#pw110-x,[data-person],[data-payedit],[data-personpay],[data-debt="open"],[data-debt="pay"]';
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var el = t.closest(SEL);
+    if (!el) return;
+    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+    act(el);
+  }, true);
+  document.addEventListener('touchend', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var el = t.closest(SEL);
+    if (!el) return;
+    try { e.preventDefault(); } catch (x) {}
+    try { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); } catch (x) {}
+  }, { passive: false, capture: true });
+
+  /* ---------- أي إعادة رسم لشيت الديون تعدّي على enhance ---------- */
+  var mo = null;
+  function watch() {
+    try {
+      var d = document.getElementById('dbov');
+      if (!d || mo) return;
+      mo = new MutationObserver(function () { setTimeout(function () { try { enhance(); } catch (e) {} }, 0); });
+      mo.observe(d, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  var _o = window.__debtOpen;
+  if (typeof _o === 'function') {
+    window.__debtOpen = function () {
+      var r = _o.apply(this, arguments);
+      try { watch(); enhance(); } catch (e) {}
+      return r;
+    };
+  }
+  setTimeout(function () { try { watch(); enhance(); } catch (e) {} }, 900);
+  window.__debt110 = { open: function (id) { page(id); }, who: whoList, enhance: enhance };
 })();
 </script>
 </body>
