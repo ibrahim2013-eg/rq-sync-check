@@ -4933,10 +4933,14 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     h+='<div class="h2" style="margin:16px 0 6px">📌 تفاصيل الدين</div>';
     var i,t=0;
     if(!o.borrow.length&&!o.pay.length)h+='<div class="qs">لسه مفيش دين مسجل.</div>';
+    function __paidTo(id){var s=0;(o.pay||[]).forEach(function(p){if(p.to===id)s+=Number(p.a)||0});return r2(s)}
+    function __payName(id){var n='';o.borrow.forEach(function(b){if(b.id===id)n=b.n});return n}
     o.borrow.forEach(function(x){t+=Number(x.a)||0;
-      h+='<div class="wrow"><span>'+(x.n||'سلفة')+(x.d?' · '+dLabel(x.d):'')+'</span><b>'+wF(x.a)+' ج</b></div>'});
+      var __pd=__paidTo(x.id),__lf=r2((Number(x.a)||0)-__pd);
+      h+='<div class="wrow"><span>'+(x.n||'سلفة')+(x.d?' · '+dLabel(x.d):'')+(__pd>0?'<br><small style="color:#1F5B3C;font-size:11.5px">اتسدد '+wF(__pd)+' ج · باقي '+wF(__lf)+' ج</small>':'')+'</span><b>'+wF(x.a)+' ج</b></div>'});
     o.pay.forEach(function(x){t-=Number(x.a)||0;
-      h+='<div class="wrow"><span>سداد'+(x.d?' · '+dLabel(x.d):'')+'</span><b style="color:#1F5B3C">−'+wF(x.a)+' ج</b></div>'});
+      var __nm=x.to?__payName(x.to):'';
+      h+='<div class="wrow"><span>سداد'+(__nm?' — '+esc(__nm):'')+(x.d?' · '+dLabel(x.d):'')+'</span><b style="color:#1F5B3C">−'+wF(x.a)+' ج</b></div>'});
     h+='<div class="wtot"><div><b>المتبقي</b></div><b style="color:#9B2C2C">'+wF(t)+' ج</b></div>';
     h+='<div class="hbg" style="margin-top:8px"><button class="prim" data-debt="add" style="background:#9B2C2C">➕ سلفة</button>'
       +'<button class="prim" data-debt="pay" style="background:#2E9C6A">✅ سداد</button></div>';
@@ -4959,11 +4963,30 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     },null,'الدين مش دخل — بيتسجل هنا بس، ومش بيتحسب في الدخل.');
   }
   function addPay(){
-    wkOpen('✅ سداد من الدين',[{l:'المبلغ (جنيه)',t:'number',v:''}],function(v){
-      var a=wNum(v[0]);
-      if(!a){toast('اكتب المبلغ');return false}
-      var o=dO();o.pay.push({id:wid(),a:r2(a),d:dkey(new Date())});dS(o);open();toast('اتسجل السداد');
-    },null,'السداد بينقص المتبقي على طول.');
+    var o=dO(),lefts=[];
+    (o.borrow||[]).forEach(function(b){
+      var paid=0;(o.pay||[]).forEach(function(p){if(p.to===b.id)paid+=Number(p.a)||0});
+      var l=r2((Number(b.a)||0)-paid);
+      if(l>0)lefts.push({id:b.id,n:b.n||'سلفة',a:l});
+    });
+    if(!lefts.length){
+      wkOpen('✅ سداد من الدين',[{l:'المبلغ (جنيه)',t:'number',v:''}],function(v){
+        var a=wNum(v[0]);
+        if(!a){toast('اكتب المبلغ');return false}
+        var o2=dO();o2.pay.push({id:wid(),a:r2(a),d:dkey(new Date())});dS(o2);open();toast('اتسجل السداد');
+      },null,'السداد بينقص المتبقي على طول.');
+      return;
+    }
+    var d=document.getElementById('paywho');
+    if(!d){d=document.createElement('div');d.id='paywho';d.className='ov';d.innerHTML='<div class="sheet"></div>';document.body.appendChild(d)}
+    var h='<div class="qh" style="font-size:19px">✅ سداد — لمين؟</div>';
+    h+='<div class="qs">اختار الشخص اللي بتسدد له، وبعدين اكتب المبلغ.</div>';
+    lefts.forEach(function(x){
+      h+='<button type="button" class="wrow" data-paywho="'+esc(x.id)+'" style="width:100%;box-sizing:border-box;margin:0 0 8px"><span>'+esc(x.n)+'</span><b>باقي '+wF(x.a)+' ج ›</b></button>';
+    });
+    h+='<button class="back" id="paywho-x" style="width:100%;margin-top:8px;padding:12px">إلغاء</button>';
+    d.querySelector('.sheet').innerHTML=h;
+    d.style.display='flex';d.classList.add('on');
   }
   document.addEventListener('click',function(e){
     var t=e.target,a=null;
@@ -6887,7 +6910,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-23 23:50';
+  var BUILD = '2026-12-24 10:20';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -12068,6 +12091,78 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   if (typeof _r === 'function') {
     window.render = function () { var out = _r.apply(this, arguments); try { seedAll(); } catch (e) {} return out; };
   }
+})();
+</script>
+<script>
+/* ===== seq102: مدخل «الديون» في المصروفات + سداد بالاسم ===== */
+(function () {
+  if (window.__RYQ_102) return; window.__RYQ_102 = 1;
+
+  function DK() { return 'cfg|wk|debt'; }
+  function debt() { try { var o = wGet(DK(), null); if (!o || typeof o !== 'object') o = {}; o.borrow = o.borrow || []; o.pay = o.pay || []; return o; } catch (e) { return { borrow: [], pay: [] }; } }
+  function paidTo(o, id) { var s = 0; (o.pay || []).forEach(function (p) { if (p.to === id) s += Number(p.a) || 0; }); return r2(s); }
+  function leftOf(o, b) { return r2((Number(b.a) || 0) - paidTo(o, b.id)); }
+  function totalLeft() {
+    var o = debt(), t = 0;
+    o.borrow.forEach(function (b) { t += Math.max(0, leftOf(o, b)); });
+    return r2(t);
+  }
+  window.__debtLeft102 = totalLeft;
+
+  function closeWho() { var d = document.getElementById('paywho'); if (d) d.style.display = 'none'; }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#paywho-x')) { closeWho(); return; }
+    var b = t.closest('[data-paywho]');
+    if (!b) return;
+    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+    var o = debt(), id = b.getAttribute('data-paywho'), who = null;
+    o.borrow.forEach(function (x) { if (x.id === id) who = x; });
+    if (!who) return;
+    var left = leftOf(o, who);
+    wkOpen('✅ سداد — ' + (who.n || 'سلفة'), [{ l: 'المبلغ (جنيه)', t: 'number', v: left }], function (v) {
+      var a = wNum(v[0]);
+      if (!a || a <= 0) { toast('اكتب المبلغ'); return false; }
+      var o2 = debt();
+      o2.pay.push({ id: wid(), a: r2(a), d: dkey(new Date()), to: id });
+      try { wPut(DK(), o2); } catch (x) {}
+      closeWho();
+      toast('اتسجل سداد ' + wF(r2(a)) + ' ج لـ' + (who.n || ''));
+      try { if (typeof window.__debtOpen === 'function') window.__debtOpen(); } catch (x) {}
+      return true;
+    }, null, 'السداد بينقص المتبقي على طول، وبيتحفظ باسم ' + (who.n || '') + '.');
+    try { var i0 = document.getElementById('wkf0'); if (i0) { i0.value = String(left); i0.select && i0.select(); } } catch (x) {}
+  }, true);
+
+  function injectDebtBtn() {
+    try {
+      if (typeof tab === 'undefined' || tab !== 'exp') return;
+      if (String(wsub || '') !== 'exp') return;
+      var m = document.getElementById('main'); if (!m) return;
+      if (m.querySelector('#debtslot102')) return;
+      var btn = null, all = m.querySelectorAll('button'), i;
+      for (i = 0; i < all.length; i++) { if ((all[i].textContent || '').indexOf('ملخص المصروفات') >= 0) { btn = all[i]; break; } }
+      if (!btn || !btn.parentNode) return;
+      var t = totalLeft();
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'debtslot102';
+      b.textContent = '💸 الديون' + (t > 0 ? ' — عليّا ' + wF(t) + ' ج' : '');
+      b.style.cssText = 'display:block;width:100%;box-sizing:border-box;min-height:54px;border:0;border-radius:18px;margin:10px 0 0;font:inherit;font-weight:800;font-size:17px;background:#9B2C2C;color:#fff';
+      b.onclick = function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (x) {} try { window.__debtOpen(); } catch (x) {} };
+      btn.parentNode.insertBefore(b, btn.nextSibling);
+    } catch (e) {}
+  }
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); try { injectDebtBtn(); } catch (e) {} return out; };
+  }
+  try {
+    var mo = new MutationObserver(function () { if (window.__d102t) return; window.__d102t = setTimeout(function () { window.__d102t = 0; injectDebtBtn(); }, 60); });
+    function obs() { var x = document.getElementById('main'); if (x) mo.observe(x, { childList: true, subtree: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', obs); else obs();
+  } catch (e) {}
+  setTimeout(injectDebtBtn, 800);
 })();
 </script>
 </body>
