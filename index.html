@@ -6910,7 +6910,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-24 10:20';
+  var BUILD = '2026-12-24 10:40';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -12163,6 +12163,33 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', obs); else obs();
   } catch (e) {}
   setTimeout(injectDebtBtn, 800);
+})();
+</script>
+<style id="ovfit103">
+/* seq103: أي شيت سفلي ياخد مساحة ارتفاع شريط التابات، ومحتواه يتسكرول لو طويل */
+.ov{padding-bottom:calc(var(--navh103,64px) + 8px) !important;box-sizing:border-box !important}
+.ov>.sheet{max-height:calc(100vh - var(--navh103,64px) - 28px) !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch !important}
+</style>
+<script>
+(function () {
+  if (window.__RYQ_103) return; window.__RYQ_103 = 1;
+  function setNavH() {
+    try {
+      var n = document.getElementById('nav');
+      var h = n ? Math.round(n.getBoundingClientRect().height) : 0;
+      if (!h) h = 64;
+      document.documentElement.style.setProperty('--navh103', h + 'px');
+    } catch (e) {}
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  window.addEventListener('orientationchange', function () { setTimeout(setNavH, 200); });
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); try { setNavH(); } catch (e) {} return out; };
+  }
+  setTimeout(setNavH, 600);
+  setTimeout(setNavH, 1800);
 })();
 </script>
 </body>
