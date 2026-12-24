@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><style id="noshift105">
+<head><style id="kb106">
+/* seq106: الشيتات تتعامل مع الكيبورد — تتقيس على المساحة الظاهرة فوق الكيبورد */
+.ov{top:var(--ovtop106,0px) !important;bottom:auto !important;height:var(--ovh106,100vh) !important;padding-bottom:var(--ovpad106,8px) !important;box-sizing:border-box !important}
+.ov>.sheet{max-height:calc(var(--ovh106,100vh) - var(--ovpad106,8px) - 8px) !important;overflow-y:auto !important}
+</style><style id="noshift105">
 /* seq105: مساحة شريط «وضع تعديل الأماكن» محجوزة من أول لحظة — مفيش قفزة لما يتحط */
 #main:has(> .hm)::before{content:'';display:block;height:50px}
 #main.ed95ready::before{display:none!important}
@@ -6916,7 +6920,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-24 12:40';
+  var BUILD = '2026-12-24 13:40';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -12288,6 +12292,82 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     window.render = function () { var out = _r2.apply(this, arguments); try { ensure(); } catch (e) {} return out; };
   }
   setTimeout(ensure, 400);
+})();
+</script>
+<script>
+(function () {
+  if (window.__RYQ_106) return; window.__RYQ_106 = 1;
+
+  function navH() {
+    try { var n = document.getElementById('nav'); return n ? Math.round(n.getBoundingClientRect().height) : 64; } catch (e) { return 64; }
+  }
+  function sync() {
+    try {
+      var vv = window.visualViewport;
+      var h = vv ? Math.round(vv.height) : window.innerHeight;
+      var top = vv ? Math.round(vv.offsetTop) : 0;
+      var full = window.innerHeight || h;
+      var kb = (full - h) > 120;                 /* الكيبورد مفتوح */
+      var pad = kb ? 8 : (navH() + 8);
+      var root = document.documentElement;
+      root.style.setProperty('--ovh106', h + 'px');
+      root.style.setProperty('--ovtop106', top + 'px');
+      root.style.setProperty('--ovpad106', pad + 'px');
+    } catch (e) {}
+  }
+  window.__syncKB106 = sync;
+  sync();
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', sync);
+    window.visualViewport.addEventListener('scroll', sync);
+  }
+  window.addEventListener('resize', sync);
+  window.addEventListener('orientationchange', function () { setTimeout(sync, 200); });
+
+  /* أي خانة كتابة تتفعّل: الشيت يزوّدها للشوف + يتأكد إن الزرار تحت ظاهر */
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest('.ov')) return;
+    setTimeout(function () {
+      try { sync(); } catch (x) {}
+      try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {}
+    }, 260);
+  }, true);
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); try { sync(); } catch (e) {} return out; };
+  }
+  try {
+    var mo = new MutationObserver(function () { sync(); });
+    mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
+  } catch (e) {}
+  setTimeout(sync, 500);
+})();
+</script>
+<script>
+/* seq106b: صفوف السداد تستجيب للمس حتى لو النقرة اتاكلت على الموبايل */
+(function () {
+  if (window.__RYQ_106B) return; window.__RYQ_106B = 1;
+  var lastTap = 0;
+  function openFor(id) {
+    var now = Date.now();
+    if (now - lastTap < 600) return;
+    lastTap = now;
+    try {
+      var b = document.querySelector('[data-paywho="' + id + '"]');
+      if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    } catch (e) {}
+  }
+  document.addEventListener('touchend', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var b = t.closest('[data-paywho]');
+    if (!b) return;
+    try { e.preventDefault(); } catch (x) {}
+    openFor(b.getAttribute('data-paywho'));
+  }, { passive: false, capture: true });
 })();
 </script>
 </body>
