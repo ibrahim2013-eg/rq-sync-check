@@ -6922,7 +6922,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-25 04:05';
+  var BUILD = '2026-12-25 07:00';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7438,10 +7438,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return '<button type="button" ' + attr + '="' + esc(val) + '" style="flex:1 1 auto;border:0;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:' + (green ? '44' : '48') + 'px;min-width:68px;max-width:100%;padding:5px 8px;border-radius:' + (green ? '14' : '18') + 'px;box-shadow:0 1px 4px #0001;background:' + bg + ';color:' + fg + '">' + inner + '</button>';
   }
   function modeTabs(G, cur) {
-    var h = '<div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 0 5px">';
+    var h = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;padding:0 0 5px;width:100%;box-sizing:border-box">';
     G.forEach(function (g) {
       var on = g.id === cur.id;
-      h += '<button type="button" data-trmode="' + esc(g.id) + '" style="flex:1 1 auto;min-width:calc(33% - 5px);border:0;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 8px;border-radius:12px;background:' + (on ? '#6C5CE7' : '#fff') + ';color:' + (on ? '#fff' : '#3A3552') + '">'
+      h += '<button type="button" data-trmode="' + esc(g.id) + '" style="min-width:0;width:100%;box-sizing:border-box;border:0;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 10px;border-radius:12px;background:' + (on ? '#6C5CE7' : '#fff') + ';color:' + (on ? '#fff' : '#3A3552') + '">'
         + '<span style="font-size:18px;line-height:1">' + g.e + '</span>'
         + '<span style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(g.n) + '</span></button>';
     });
@@ -11251,16 +11251,41 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     try { inp.click(); } catch (e) { toast('التطبيق مش بيفتح ملفات'); }
   }
 
+  /* seq116: لو الكارت الأخير قعد لوحده في سطر، ياخد السطر كله — مفيش نص سطر فاضي */
+  function spanLastAlone(p) {
+    try {
+      var kids = [].slice.call(p.children);
+      if (!kids.length) return;
+      for (var i = 0; i < kids.length; i++) kids[i].style.gridColumn = '';
+      if (kids.length < 2) return;
+      var last = kids[kids.length - 1];
+      var lt = Math.round(last.getBoundingClientRect().top);
+      var same = 0;
+      for (var j = 0; j < kids.length; j++) if (Math.round(kids[j].getBoundingClientRect().top) === lt) same++;
+      if (same === 1) last.style.gridColumn = '1 / -1';
+    } catch (e) {}
+  }
+  function gridify(p) {
+    try {
+      p.style.display = 'grid';
+      p.style.gridTemplateColumns = 'repeat(auto-fit,minmax(140px,1fr))';
+      p.style.gap = '6px';
+      p.style.width = '100%';
+      p.style.boxSizing = 'border-box';
+      for (var i = 0; i < p.children.length; i++) { p.children[i].style.flex = '0 0 auto'; p.children[i].style.minWidth = '0'; p.children[i].style.width = '100%'; }
+      spanLastAlone(p);
+    } catch (e) {}
+  }
   function fixModes() {
     try {
       var b = document.querySelector('#main [data-trmode]');
-      if (!b || !b.parentNode) return;
-      var p = b.parentNode, n = p.children.length;
-      if (n < 3) return;
-      p.style.flexWrap = 'wrap';
-      for (var i = 0; i < n; i++) { p.children[i].style.flex = '0 0 auto'; p.children[i].style.padding = '8px 13px'; }
+      if (b && b.parentNode) gridify(b.parentNode);
+      var sb = document.querySelector('#main [data-trsub]');
+      if (sb && sb.parentNode) spanLastAlone(sb.parentNode);
     } catch (e) {}
   }
+  window.addEventListener('resize', function () { setTimeout(fixModes, 120); });
+  window.addEventListener('orientationchange', function () { setTimeout(fixModes, 300); });
 
   function inject() {
     try {
