@@ -5,6 +5,11 @@
 #nav{height:64px !important;min-height:64px !important;max-height:64px !important;box-sizing:border-box !important;padding-bottom:0 !important}
 #nav button{padding-top:4px !important;padding-bottom:2px !important}
 :root{--navh103:64px;--navh106:64px}
+</style><style id="wkz109">
+/* seq109: شيت الإدخال (#wkov) كان بنفس z-index بتاع باقي الشيتات، والشيتات اللي بتتعمل بعده
+   (سداد/ديون) بتترسم فوقه — فالكتابة والتأكيد كانوا بيروحوا للشيت اللي تحته.
+   رفعناه فوقهم عشان أي خانة إدخال تفتح قدام المستخدم. */
+#wkov{z-index:120 !important}
 </style><style id="kb106">
 /* seq106: الشيتات تتعامل مع الكيبورد — تتقيس على المساحة الظاهرة فوق الكيبورد */
 .ov{top:var(--ovtop106,0px) !important;bottom:auto !important;height:var(--ovh106,100vh) !important;padding-bottom:var(--ovpad106,8px) !important;box-sizing:border-box !important}
@@ -6927,7 +6932,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-24 15:45';
+  var BUILD = '2026-12-24 16:40';
   window.__BUILD = BUILD;
 
   function hard() {
