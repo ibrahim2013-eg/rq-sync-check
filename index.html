@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><style id="kb106">
+<head><style id="fixnav107">
+/* seq107: ارتفاع شريط التابات ثابت من أول فريم — مفيش أي تغيير في المقاس بعد التحميل */
+#nav{height:64px !important;min-height:64px !important;max-height:64px !important;box-sizing:border-box !important;padding-bottom:0 !important}
+#nav button{padding-top:4px !important;padding-bottom:2px !important}
+:root{--navh103:64px;--navh106:64px}
+</style><style id="kb106">
 /* seq106: الشيتات تتعامل مع الكيبورد — تتقيس على المساحة الظاهرة فوق الكيبورد */
 .ov{top:var(--ovtop106,0px) !important;bottom:auto !important;height:var(--ovh106,100vh) !important;padding-bottom:var(--ovpad106,8px) !important;box-sizing:border-box !important}
 .ov>.sheet{max-height:calc(var(--ovh106,100vh) - var(--ovpad106,8px) - 8px) !important;overflow-y:auto !important}
@@ -2212,7 +2217,9 @@ function _rayeqStateCloser(){
     if(typeof REP!=='undefined'&&REP)return function(){REP=false;try{render()}catch(e){}};
     if(typeof ALLOpen!=='undefined'&&ALLOpen)return function(){ALLOpen=false;try{render()}catch(e){}};
     if(typeof DTSW!=='undefined'&&DTSW)return function(){DTSW=0;try{render()}catch(e){}};
-    if(typeof wsub!=='undefined'&&wsub)return function(){wsub=null;try{render()}catch(e){}};
+    /* seq108: لو wsub هو نفس التاب (شاشة التاب نفسها) مفيش حاجة تتقفل — الرجوع ينزل لـtopLayer ويروح الرئيسية.
+       المشكلة قبل كده: الشاشة كانت بتعيد ضبط wsub بعد الرندر، فالرجوع كان بيلف في نفس المكان للأبد. */
+    if(typeof wsub!=='undefined'&&wsub&&String(wsub)!==String(tab))return function(){wsub=null;try{render()}catch(e){}};
     if(typeof sub!=='undefined'&&sub)return function(){sub=null;try{render()}catch(e){}};
   }catch(e){}
   return null;
@@ -6920,7 +6927,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-24 13:40';
+  var BUILD = '2026-12-24 15:45';
   window.__BUILD = BUILD;
 
   function hard() {
