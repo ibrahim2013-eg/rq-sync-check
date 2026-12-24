@@ -6932,7 +6932,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-24 18:35';
+  var BUILD = '2026-12-24 19:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -12373,13 +12373,27 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     } catch (e) {}
   }
+  var _t106 = null, _p106 = null;
+  document.addEventListener('touchstart', function (e) {
+    _t106 = null;
+    try {
+      if (!e.touches || e.touches.length !== 1) return;
+      var t = e.target; if (!t || !t.closest) return;
+      var b = t.closest('[data-paywho]'); if (!b) return;
+      _t106 = { b: b, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    } catch (x) { _t106 = null; }
+  }, { passive: true, capture: true });
   document.addEventListener('touchend', function (e) {
-    var t = e.target; if (!t || !t.closest) return;
-    var b = t.closest('[data-paywho]');
-    if (!b) return;
-    try { e.preventDefault(); } catch (x) {}
-    openFor(b.getAttribute('data-paywho'));
-  }, { passive: false, capture: true });
+    var s = _t106; _t106 = null;
+    if (!s || !s.b) return;
+    var ct = e.changedTouches && e.changedTouches[0];
+    if (!ct) return;
+    if (Math.abs(ct.clientX - s.x) > 10 || Math.abs(ct.clientY - s.y) > 10) return;
+    if (Date.now() - s.t > 700) return;
+    var b = s.b;
+    _p106 = b;
+    setTimeout(function () { if (_p106 === b) { _p106 = null; openFor(b.getAttribute('data-paywho')); } }, 350);
+  }, { passive: true, capture: true });
 })();
 </script>
 <style id="pd110css">
@@ -12627,20 +12641,40 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     }
   }
   var SEL = '#pd110-x,#pw110-x,[data-person],[data-payedit],[data-personpay],[data-debt="open"],[data-debt="pay"]';
+  var _pend = null;
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
     var el = t.closest(SEL);
     if (!el) return;
+    if (_pend === el) _pend = null;
     try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
     act(el);
   }, true);
+  /* seq112: اللمسة اللي بتبقى سكرول مش دوسة. بنسجّل مكان أول لمسة، ولو الإصبع
+     اتحرك أكتر من ١٠ بكسل أو اللمسة طالت أكتر من ٧٠٠ مللي يبقى دي سكرول —
+     مفيش أي فتح. الدوسة الحقيقية بيفتحها الـclick العادي، والاستدعاء بعد ٣٥٠
+     مللي ده بس لو الـclick اتاكل على الموبايل. */
+  var _tap = null;
+  document.addEventListener('touchstart', function (e) {
+    _tap = null;
+    try {
+      if (!e.touches || e.touches.length !== 1) return;
+      var t = e.target; if (!t || !t.closest) return;
+      var el = t.closest(SEL); if (!el) return;
+      _tap = { el: el, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    } catch (x) { _tap = null; }
+  }, { passive: true, capture: true });
   document.addEventListener('touchend', function (e) {
-    var t = e.target; if (!t || !t.closest) return;
-    var el = t.closest(SEL);
-    if (!el) return;
-    try { e.preventDefault(); } catch (x) {}
-    try { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); } catch (x) {}
-  }, { passive: false, capture: true });
+    var s = _tap; _tap = null;
+    if (!s || !s.el) return;
+    var ct = e.changedTouches && e.changedTouches[0];
+    if (!ct) return;
+    if (Math.abs(ct.clientX - s.x) > 10 || Math.abs(ct.clientY - s.y) > 10) return;
+    if (Date.now() - s.t > 700) return;
+    var el = s.el;
+    _pend = el;
+    setTimeout(function () { if (_pend === el) { _pend = null; try { act(el); } catch (x) {} } }, 350);
+  }, { passive: true, capture: true });
 
   /* ---------- أي إعادة رسم لشيت الديون تعدّي على enhance ---------- */
   var mo = null;
@@ -12923,20 +12957,40 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if (el.getAttribute('data-lopen')) { listScreen(); return; }
   }
   var SEL = '#lnd111-x,#lpd111-x,[data-lperson],[data-lpayedit],[data-lpaynew],[data-lnew],[data-limp],[data-lopen]';
+  var _pendL = null;
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
     var el = t.closest(SEL);
     if (!el) return;
+    if (_pendL === el) _pendL = null;
     try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
     act(el);
   }, true);
+  /* seq112: اللمسة اللي بتبقى سكرول مش دوسة. بنسجّل مكان أول لمسة، ولو الإصبع
+     اتحرك أكتر من ١٠ بكسل أو اللمسة طالت أكتر من ٧٠٠ مللي يبقى دي سكرول —
+     مفيش أي فتح. الدوسة الحقيقية بيفتحها الـclick العادي، والاستدعاء بعد ٣٥٠
+     مللي ده بس لو الـclick اتاكل على الموبايل. */
+  var _tapL = null;
+  document.addEventListener('touchstart', function (e) {
+    _tapL = null;
+    try {
+      if (!e.touches || e.touches.length !== 1) return;
+      var t = e.target; if (!t || !t.closest) return;
+      var el = t.closest(SEL); if (!el) return;
+      _tapL = { el: el, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    } catch (x) { _tapL = null; }
+  }, { passive: true, capture: true });
   document.addEventListener('touchend', function (e) {
-    var t = e.target; if (!t || !t.closest) return;
-    var el = t.closest(SEL);
-    if (!el) return;
-    try { e.preventDefault(); } catch (x) {}
-    try { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); } catch (x) {}
-  }, { passive: false, capture: true });
+    var s = _tapL; _tapL = null;
+    if (!s || !s.el) return;
+    var ct = e.changedTouches && e.changedTouches[0];
+    if (!ct) return;
+    if (Math.abs(ct.clientX - s.x) > 10 || Math.abs(ct.clientY - s.y) > 10) return;
+    if (Date.now() - s.t > 700) return;
+    var el = s.el;
+    _pendL = el;
+    setTimeout(function () { if (_pendL === el) { _pendL = null; try { act(el); } catch (x) {} } }, 350);
+  }, { passive: true, capture: true });
 
   /* ---------- كارت الرئيسية ---------- */
   var _vh = window.vHome;
