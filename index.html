@@ -6928,7 +6928,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-25 15:10';
+  var BUILD = '2026-12-25 17:20';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -9153,9 +9153,54 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       if (put) { wPut(k, base); wrote++; }
     });
 
+    /* seq123: مشتريات الشغل (buy) — إضافة بس: مفيش مسح، مفيش استبدال، واليوم الموجود بيتساب زي ما هو */
+    var addedBuys = 0, keptBuys = 0, badBuys = 0;
+    try {
+      var buySpec = o.buy;
+      if (buySpec && typeof buySpec === 'object' && !Array.isArray(buySpec)) {
+        Object.keys(buySpec).forEach(function (job) {
+          if (job !== 'ph' && job !== 'cc') { badBuys++; return; }
+          var per = buySpec[job];
+          if (!per || typeof per !== 'object' || Array.isArray(per)) { badBuys++; return; }
+          var byMonth = {};
+          Object.keys(per).forEach(function (ds) {
+            var rowIn = per[ds];
+            if (!rowIn || typeof rowIn !== 'object' || Array.isArray(rowIn)) { badBuys++; return; }
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) { badBuys++; return; }
+            var dd = new Date(ds + 'T12:00:00');
+            if (isNaN(dd) || dkey(dd) !== ds) { badBuys++; return; }
+            var a = num(rowIn.a);
+            if (a == null || a <= 0 || a > 1000000) { badBuys++; return; }
+            var nm = clean(rowIn.n, 40);
+            var ymk = ds.slice(0, 7);
+            (byMonth[ymk] = byMonth[ymk] || []).push({ d: ds, a: r2(a), n: nm });
+          });
+          Object.keys(byMonth).forEach(function (ymk) {
+            var rec = wRec(ymk), jobObj = rec[job] || { sh: [] };
+            jobObj.buy = jobObj.buy || {};
+            var ch = 0;
+            byMonth[ymk].forEach(function (x) {
+              var cur = jobObj.buy[x.d];
+              if (cur) {
+                if (cur.a != null && r2(cur.a) === x.a && String(cur.n || '') === String(x.n || '')) same++;
+                else kept++;
+                keptBuys++;
+                return;
+              }
+              var e = { a: x.a };
+              if (x.n) e.n = x.n;
+              jobObj.buy[x.d] = e; ch++; addedBuys++;
+            });
+            if (ch) { rec[job] = jobObj; wRecPut(ymk, rec); wrote++; }
+          });
+        });
+      }
+    } catch (eB) {}
+
     return { added: added, skipped: skipped, bad: bad, wrote: wrote, same: same, kept: kept, notes: notes,
              addedItems: addedItems, keptItems: keptItems, badItems: badItems, addedCats: addedCats,
-             addedTodos: addedTodos, keptTodos: keptTodos, badTodos: badTodos };
+             addedTodos: addedTodos, keptTodos: keptTodos, badTodos: badTodos,
+             addedBuys: addedBuys, keptBuys: keptBuys, badBuys: badBuys };
   }
 
   window.__ryqAdditive = applyAdditive;
@@ -11235,6 +11280,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if (r.addedTodos) p.push('+ ' + ar(r.addedTodos) + ' مهمة');
     if (r.same) p.push('مطابق ' + ar(r.same));
     if (r.kept) p.push('موجود بقيمة مختلفة ' + ar(r.kept) + ' — ماتغيرش');
+    if (r.addedBuys) p.push('مشتريات شغل ' + ar(r.addedBuys));
+    if (r.keptBuys) p.push('مشتريات موجودة ' + ar(r.keptBuys) + ' — ماتغيرتش');
     if (r.bad || r.badItems) p.push('مرفوض ' + ar((r.bad || 0) + (r.badItems || 0)));
     return p.length ? p.join(' · ') : 'مفيش حاجة جديدة تتضاف';
   }
@@ -11795,7 +11842,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if (r.addedCats) p.push('+ ' + ar(r.addedCats) + ' تاب جديد');
     if (r.same) p.push('مطابق ' + ar(r.same));
     if (r.kept) p.push('موجود بقيمة مختلفة ' + ar(r.kept) + ' — ماتغيرش');
-    if (r.bad || r.badItems || r.badTodos) p.push('مرفوض ' + ar((r.bad || 0) + (r.badItems || 0) + (r.badTodos || 0)));
+    if (r.addedBuys) p.push('مشتريات شغل ' + ar(r.addedBuys));
+    if (r.keptBuys) p.push('مشتريات موجودة ' + ar(r.keptBuys) + ' — ماتغيرتش');
+    if (r.bad || r.badItems || r.badTodos || r.badBuys) p.push('مرفوض ' + ar((r.bad || 0) + (r.badItems || 0) + (r.badTodos || 0) + (r.badBuys || 0)));
     return p.length ? p.join(' · ') : 'مفيش حاجة جديدة تتضاف';
   }
 
@@ -12943,7 +12992,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         if (r.added) pp.push('اتضاف ' + ar(r.added));
         if (r.same) pp.push('مطابق للموجود ' + ar(r.same));
         if (r.kept) pp.push('موجود بقيمة مختلفة ' + ar(r.kept));
-        if (r.bad) pp.push('مرفوض ' + ar(r.bad));
+        /* seq124: المشتريات في توست استيراد السلف/الديون */
+        if (r.addedBuys) pp.push('مشتريات شغل ' + ar(r.addedBuys));
+        if (r.keptBuys) pp.push('مشتريات موجودة ' + ar(r.keptBuys) + ' — ماتغيرتش');
+        if (r.bad || r.badBuys) pp.push('مرفوض ' + ar((r.bad || 0) + (r.badBuys || 0)));
         toast(pp.length ? pp.join(' · ') : 'مفيش حاجة جديدة تتضاف');
         afterChange(null);
       };
@@ -13567,6 +13619,13 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     for (k in rows) if (rows.hasOwnProperty(k) && rows[k] && rows[k].length) n += rows[k].length;
     if (o && o.items && o.items.length) n += o.items.length;
     if (o && o.todos && o.todos.length) n += o.todos.length;
+    /* seq124: مشتريات الشغل بتتعدّ كمان — ملف فيه buy بس مش «فاضي» */
+    var buy = (o && o.buy) || {}, j, per, ds;
+    for (j in buy) {
+      if (!buy.hasOwnProperty(j) || !buy[j] || typeof buy[j] !== 'object' || Array.isArray(buy[j])) continue;
+      per = buy[j];
+      for (ds in per) if (per.hasOwnProperty(ds)) n += 1;
+    }
     return n;
   }
 
@@ -13582,8 +13641,19 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         var r = null;
         try { r = (typeof window.__ryqAdditive === 'function') ? window.__ryqAdditive(String(t)) : null; } catch (e) { r = null; }
         if (!r || r.err) return 'rejected';
-        var added = (r.added || 0) + (r.addedItems || 0) + (r.addedCats || 0) + (r.addedTodos || 0);
-        if (added) { try { render(); } catch (e) {} try { toast('اتسجلوا لوحدهم: ' + ar(added)); } catch (e) {} }
+        /* seq124: نفس عدّادات «📥 استيراد إضافي» — مشتريات الشغل والمطابق والموجود */
+        var added = (r.added || 0) + (r.addedItems || 0) + (r.addedCats || 0) + (r.addedTodos || 0) + (r.addedBuys || 0);
+        var pp = [];
+        if (r.added) pp.push('اتضاف ' + ar(r.added) + ' بند');
+        if (r.addedItems) pp.push('+ ' + ar(r.addedItems) + ' بند جديد في القوايم');
+        if (r.addedCats) pp.push('+ ' + ar(r.addedCats) + ' تاب جديد');
+        if (r.addedTodos) pp.push('+ ' + ar(r.addedTodos) + ' مهمة');
+        if (r.addedBuys) pp.push('مشتريات شغل ' + ar(r.addedBuys));
+        if (r.keptBuys) pp.push('مشتريات موجودة ' + ar(r.keptBuys) + ' — ماتغيرتش');
+        if (r.same) pp.push('مطابق ' + ar(r.same));
+        if (r.kept) pp.push('موجود بقيمة مختلفة ' + ar(r.kept) + ' — ماتغيرش');
+        if (r.bad || r.badItems || r.badBuys) pp.push('مرفوض ' + ar((r.bad || 0) + (r.badItems || 0) + (r.badBuys || 0)));
+        if (pp.length) { try { render(); } catch (e) {} try { toast(pp.join(' · ')); } catch (e) {} }
         return clear(f.id).then(function () { return added ? ('applied:' + added) : 'same'; });
       });
     }).catch(function () { return 'skip'; });
