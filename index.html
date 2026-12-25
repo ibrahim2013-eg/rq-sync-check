@@ -4045,6 +4045,10 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
            :'<button style="background:#3FA796;color:#fff" data-wk="in:'+j[0]+'">\u23f1\ufe0f دخلت</button>')
         +'</div>';
     });
+    /* seq122: الزرارين دول كانوا في wAttCard الأصلية وضاعوا مع الـoverride —
+       من غيرهم شاشة «المرتب» و«سجل الحضور» ملهاش أي مدخل في الواجهة. */
+    h+='<button class="wrow" data-wk="go:att" style="margin-top:6px"><span>📋 سجل الحضور (كل الأيام)</span><b>‹</b></button>';
+    h+='<button class="wrow" data-wk="go:pay" style="margin-top:5px"><span>💵 المرتب — هاخد كام وهخصم كام</span><b>‹</b></button>';
     return h+'</div>';
   };
   var _vWork=window.vWork;
@@ -6924,7 +6928,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-25 08:10';
+  var BUILD = '2026-12-25 15:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7878,6 +7882,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var list = [];
     for (i = last; i >= 1; i--) { list.push(ym + '-' + pad(i)); }
     Object.keys(byDate).forEach(function (d) { if (list.indexOf(d) < 0) list.push(d); });
+    /* seq121: الصيدلية بتعرض الأيام اللي ليها تسجيل بس — مفيش صفوف «سجّل» لأيام ما اشتغلهاش */
+    var phOnly = (job === 'ph');
+    if (phOnly) list = list.filter(function (d) { return !!byDate[d]; });
     /* النهارده وفات منه فوق (الأحدث الأول)، والأيام الجاية تحت (الأقرب الأول) */
     list.sort(function (a, b) {
       var fa = a > today, fb = b > today;
@@ -7888,7 +7895,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     list.forEach(function (d) { if (byDate[d]) rec++; });
     var rows = '';
     list.forEach(function (d) { rows += rowFor(job, ym, d, byDate[d], J.rate, today); });
-    var head = '<div class="h2" style="margin:12px 0 4px">أيام الحضور (' + ar(rec) + ' من ' + ar(list.length) + ')</div>';
+    var head = phOnly
+      ? '<div class="h2" style="margin:12px 0 4px">أيام الحضور (' + ar(rec) + ')</div>'
+      : '<div class="h2" style="margin:12px 0 4px">أيام الحضور (' + ar(rec) + ' من ' + ar(list.length) + ')</div>';
+    if (phOnly && !list.length) rows = '<div class="empty"><b>🕐</b>لسه مفيش أيام مسجلة الشهر ده.<br>ضيف يوم من «➕ ضيف يوم يدوي» اللي تحت.</div>';
     var A = '<div class="h2" style="margin:12px 0 4px">أيام الحضور (';
     var B = '<button class="prim" style="background:#6C5CE7;margin-top:8px" data-wk="addsh:';
     var i1 = h.indexOf(A), i2 = h.indexOf(B);
@@ -13513,6 +13523,226 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   window.__molto117 = add;
   setTimeout(add, 1200);
   setTimeout(add, 3000);
+})();
+</script>
+
+<script>
+/* ===== seq118: رايق يسحب «rayeq-addrows.json» من درايفه لوحده =====
+   كل ما يفتح: بيدور على الملف في درايفه، يقراه، يطبّق اللي جواه بنفس
+   الاستيراد الإضافي (إضافة بالـid، مفيش مسح ولا استبدال)، وبعدها يفضّيه
+   عشان مفيش تكرار لو فتح تاني.
+   آمن بالتصميم: مفيش جلسة جوجل → مفيش أي حاجة بتحصل. ملف مش موجود أو شكله
+   غلط → يتجاهله ويكمل عادي. أي خطأ شبكة → يتجاهله. عمره ما بيوقف التطبيق. */
+(function () {
+  if (window.__RYQ_PULL) return; window.__RYQ_PULL = 1;
+  var NAME = 'rayeq-addrows.json';
+  var EMPTY = '{"app":"rayeq","kind":"addrows","rows":{}}';
+  var API = 'https://www.googleapis.com/drive/v3/files';
+
+  function gd() { try { return window.__gd || null; } catch (e) { return null; } }
+  function hasTok() { try { var g = gd(); return !!(g && g.tokenNow && g.tokenNow()); } catch (e) { return false; } }
+  function call(u, o) { var g = gd(); if (!g || !g.api) return Promise.reject(new Error('no-gd')); return g.api(u, o); }
+
+  function find() {
+    var q = encodeURIComponent("name = '" + NAME + "' and trashed = false");
+    return call(API + '?spaces=drive&q=' + q + '&fields=' + encodeURIComponent('files(id,name,size,modifiedTime)') + '&pageSize=5')
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return (j && j.files && j.files[0]) || null; });
+  }
+  function create() {
+    var b = 'rayeq' + Date.now();
+    var body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
+      + JSON.stringify({ name: NAME, mimeType: 'application/json' })
+      + '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + EMPTY + '\r\n--' + b + '--';
+    return call('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',
+      { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: body });
+  }
+  function read(id) { return call(API + '/' + encodeURIComponent(id) + '?alt=media').then(function (r) { return r.text(); }); }
+  function clear(id) {
+    return call('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(id) + '?uploadType=media',
+      { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: EMPTY });
+  }
+  function countRows(o) {
+    var n = 0, k, rows = (o && o.rows) || {};
+    for (k in rows) if (rows.hasOwnProperty(k) && rows[k] && rows[k].length) n += rows[k].length;
+    if (o && o.items && o.items.length) n += o.items.length;
+    if (o && o.todos && o.todos.length) n += o.todos.length;
+    return n;
+  }
+
+  function run() {
+    if (!hasTok()) return Promise.resolve('no-token');
+    return find().then(function (f) {
+      if (!f) { return create().then(function () { return 'created'; }); }
+      return read(f.id).then(function (t) {
+        var o = null;
+        try { o = JSON.parse(String(t || '')); } catch (e) { return 'bad-json'; }
+        if (!o || o.app !== 'rayeq' || o.kind !== 'addrows') return 'not-addrows';
+        if (!countRows(o)) return 'empty';
+        var r = null;
+        try { r = (typeof window.__ryqAdditive === 'function') ? window.__ryqAdditive(String(t)) : null; } catch (e) { r = null; }
+        if (!r || r.err) return 'rejected';
+        var added = (r.added || 0) + (r.addedItems || 0) + (r.addedCats || 0) + (r.addedTodos || 0);
+        if (added) { try { render(); } catch (e) {} try { toast('اتسجلوا لوحدهم: ' + ar(added)); } catch (e) {} }
+        return clear(f.id).then(function () { return added ? ('applied:' + added) : 'same'; });
+      });
+    }).catch(function () { return 'skip'; });
+  }
+  window.__ryqPull118 = run;
+  setTimeout(function () { try { run(); } catch (e) {} }, 4000);
+  setTimeout(function () { try { run(); } catch (e) {} }, 13000);
+})();
+</script>
+
+<script>
+/* ===== seq120: «📄 صورة» على كارت الصيدلية في شاشة المرتب =====
+   نفس كارت المرتب بالحرف: نفس الحقول ونفس الترتيب ونفس الأرقام (مفيش أي حساب جديد)،
+   بس أبيض وبخط كبير ولوحده على الشاشة عشان سكرين شوت. وفيه كمان حفظ كصورة PNG. */
+(function () {
+  if (window.__RYQ_PHIMG) return; window.__RYQ_PHIMG = 1;
+  var OV = 'phimg-ov';
+
+  /* أرقام لاتينية في الصورة والتقرير: أوضح للمدير، والقيم نفسها ما اتغيرتش */
+  function lmoney(v) {
+    var n = Number(v) || 0;
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function lhours(min) {
+    var m = Math.round(Number(min) || 0), hh = Math.floor(m / 60), mm = m % 60;
+    return hh + ' س' + (mm ? ' ' + mm + ' د' : '');
+  }
+
+  function rows(ym) {
+    var J = wJob('ph', ym), got = 0;
+    try { got = lgSumM(ym, ['ph']); } catch (e) { got = 0; }
+    var R = [];
+    R.push(['الأيام', J.sh.length + ' يوم']);
+    R.push(['الساعات', lhours(J.min)]);
+    R.push(['سعر الساعة (' + '\u2066' + lmoney(J.b) + ' ÷ ' + J.d + '\u2069' + ')', lmoney(J.rate) + ' ج']);
+    R.push(['قيمة الساعات', lmoney(J.hp) + ' ج']);
+    R.push(['بدل مواصلات', (J.tu ? 'غير محدد' : '+ ' + lmoney(J.tr) + ' ج')]);
+    R.push(['مشتريات من الصيدلية (بتتخصم)', (J.ded ? '− ' + lmoney(J.ded) + ' ج' : (J.dedu ? 'غير محدد' : '—'))]);
+    return { R: R, net: J.total, part: !!J.part, got: got, min: J.min, netTxt: lmoney(J.total), gotTxt: (got ? lmoney(got) + ' ج' : 'مفيش مسجل') };
+  }
+
+  function html(ym) {
+    var d = rows(ym), h = '';
+    h += '<div style="background:#fff;color:#111;padding:26px 20px 30px;max-width:760px;margin:0 auto">';
+    h += '<div style="text-align:center;font-size:27px;font-weight:900;color:#1F5E3C;border-bottom:4px solid #1F5E3C;padding-bottom:12px">الصيدلية — ' + wMName(ym) + '</div>';
+    d.R.forEach(function (r) {
+      h += '<div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:13px 0;border-bottom:1px solid #EEE">'
+        + '<span style="flex:1;min-width:0;font-size:19px;color:#444">' + r[0] + '</span>'
+        + '<b style="flex:0 0 auto;font-size:21px;color:#111">' + r[1] + '</b></div>';
+    });
+    h += '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding:14px 0;border-top:4px solid #1F5E3C">'
+      + '<span style="font-size:22px;font-weight:900">الصافي</span>'
+      + '<b style="font-size:32px;font-weight:900;color:#1F5E3C">' + d.netTxt + ' ج</b></div>';
+    if (d.part) h += '<div style="font-size:14px;color:#B23">جزئي — فيه مبلغ غير محدد مش محسوب</div>';
+    h += '<div style="margin-top:14px;font-size:17px;color:#333">اللي استلمته في ' + wMName(ym) + ': <b>' + d.gotTxt + '</b></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function savePng(ym) {
+    try {
+      var d = rows(ym);
+      var W = 1000, pad = 56, lineH = 74, headH = 210, footH = 200;
+      var H = headH + d.R.length * lineH + footH;
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      var c = cv.getContext('2d');
+      c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+      c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle';
+      c.fillStyle = '#1F5E3C'; c.font = 'bold 46px system-ui, "Segoe UI", Tahoma, Arial';
+      c.fillText('الصيدلية — ' + wMName(ym), W - pad, 86);
+      c.fillRect(pad, 118, W - pad * 2, 6);
+      var y = headH;
+      c.font = '400 32px system-ui, "Segoe UI", Tahoma, Arial';
+      d.R.forEach(function (r) {
+        c.fillStyle = '#333'; c.textAlign = 'right';
+        c.font = '400 32px system-ui, "Segoe UI", Tahoma, Arial';
+        c.fillText(r[0], W - pad, y);
+        c.fillStyle = '#111'; c.textAlign = 'left';
+        c.font = 'bold 33px system-ui, "Segoe UI", Tahoma, Arial';
+        c.fillText(r[1], pad, y);
+        c.strokeStyle = '#eee'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(pad, y + 34); c.lineTo(W - pad, y + 34); c.stroke();
+        y += lineH;
+      });
+      c.fillStyle = '#1F5E3C'; c.fillRect(pad, y - 6, W - pad * 2, 6);
+      c.fillStyle = '#111'; c.textAlign = 'right';
+      c.font = 'bold 38px system-ui, "Segoe UI", Tahoma, Arial';
+      c.fillText('الصافي', W - pad, y + 52);
+      c.fillStyle = '#1F5E3C'; c.textAlign = 'left';
+      c.font = 'bold 52px system-ui, "Segoe UI", Tahoma, Arial';
+      c.fillText(d.netTxt + ' ج', pad, y + 52);
+      c.fillStyle = '#333'; c.textAlign = 'right';
+      c.font = '400 26px system-ui, "Segoe UI", Tahoma, Arial';
+      c.fillText('اللي استلمته في ' + wMName(ym) + ': ' + d.gotTxt, W - pad, y + 120);
+      var url = cv.toDataURL('image/png');
+      try { window.__phImg120.lastUrl = url; } catch (e) {}
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'صيدلية-' + ym + '.png';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { a.parentNode.removeChild(a); } catch (e) {} }, 1500);
+      try { toast('اتحفظت صورة'); } catch (e) {}
+      return true;
+    } catch (e) { try { toast('مش قادر أحفظ الصورة'); } catch (x) {} return false; }
+  }
+
+  function close() {
+    var d = document.getElementById(OV);
+    if (d) d.parentNode.removeChild(d);
+    try { var n = document.getElementById('nav'); if (n) n.style.display = ''; } catch (e) {}
+  }
+  function open(ym) {
+    close();
+    var d = document.createElement('div');
+    d.id = OV;
+    d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch';
+    d.innerHTML = '<div style="position:sticky;top:0;display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 12px;background:#F7F6FB;border-bottom:1px solid #E6E2F2">'
+      + '<button type="button" data-phimgclose="1" style="border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;background:#EFECFA;color:#4B3F9E">✕ إغلاق</button>'
+      + '<button type="button" data-phimgsave="1" style="border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;background:#1F5E3C;color:#fff">💾 حفظ كصورة</button></div>'
+      + html(ym);
+    document.body.appendChild(d);
+    try { var n = document.getElementById('nav'); if (n) n.style.display = 'none'; } catch (e) {}
+  }
+
+  /* زرار «صورة» جوه كارت الصيدلية في شاشة المرتب */
+  var _p = window.vPay;
+  if (typeof _p === 'function') {
+    window.vPay = function () {
+      var h = _p.apply(this, arguments);
+      try {
+        if (typeof h === 'string' && h) {
+          var A = '<div class="pget">اللي استلمته في ';
+          var i = h.indexOf('🏪 الصيدلية');
+          if (i > -1) {
+            var j = h.indexOf(A, i);
+            if (j > -1) {
+              var B = '<button type="button" data-phimg="1" style="width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:13px;margin:8px 0 2px;font:inherit;font-weight:800;font-size:15px;background:#1F5E3C;color:#fff">📄 صورة</button>';
+              h = h.slice(0, j) + B + h.slice(j);
+            }
+          }
+        }
+      } catch (e) {}
+      return h;
+    };
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== document) {
+      if (t.getAttribute) {
+        if (t.getAttribute('data-phimg') !== null) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} open(wMon()); return; }
+        if (t.getAttribute('data-phimgclose') !== null) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} close(); return; }
+        if (t.getAttribute('data-phimgsave') !== null) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} savePng(wMon()); return; }
+      }
+      t = t.parentNode;
+    }
+  }, true);
+  window.__phImg120 = { open: open, close: close, save: savePng, html: html };
 })();
 </script>
 </body>
