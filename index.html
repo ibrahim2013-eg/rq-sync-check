@@ -4581,6 +4581,8 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
   }
   /* طبقة واحدة للقفل: شيت العادة، أو نافذة مفتوحة، أو شاشة جوه أهدافي، أو شاشة جوه الشغل */
   function closer(){
+    /* seq125: شاشة «طاقة زيادة» بتتقفل بالرجوع وترجع للتاب، مش تخرج من البرنامج */
+    try{ if(typeof window.__bsClose==='function' && document.getElementById('bsov')) return window.__bsClose; }catch(e){}
     /* النوافذ الطالعة فوق كل حاجة بتتقفل الأول، مهما كانت الشاشة اللي تحتها */
     if(ovs().length)return closeOneOv;
     try{ if(typeof tab!=='undefined'&&tab==='goals'&&window.IST&&IST.sub&&IST.sub!=='hub'){return function(){IST.sub='hub';istRender()}} }catch(e){}
@@ -6928,7 +6930,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-25 17:20';
+  var BUILD = '2026-12-26 00:55';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7097,6 +7099,53 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     'آمين.'
   ];
 
+
+  /* seq125: دعاء شخصي + دعاء صوفي + أدعية الكرب — كل واحد كارت بزرار نسخ.
+     النصوص بتتحفظ زي ما هي بالحرف، مفيش أي تعديل ولا إضافة، والمصدر تحت كل دعاء مأثور بس. */
+  var SUFI = 'إلهي،\nلا تَكِلْني إلى نفسي طرفة عين، فإنها أمارة بالسوء إلا ما رحمت.\nولا تُسلّمني إلى حَولي وحيلتي، فالحَولُ كلّه لك.\n\nمولاي،\nقلبي بين يديك تُقلّبه كيف تشاء، فاقلبه على طاعتك، واملأه بك حتى لا يبقى فيه موضعٌ لغيرك.\n\nأنا العبد الذي كلّما بَعُد أَعَدْتَه، وكلّما عَصى سَتَرْتَه، وكلّما أذنب غَفَرْت.\nلا أستحقّ أن أُذكَر عندك، وأنت لا تنسى من ذَكَرَك.\n\nاللهم اغسل قلبي بماء رحمتك، وامسح عنّي ما ليس لك، واجعل ما بقي لك وحدك.\nاللهم اجعلني بك عالمًا، وبغيرك جاهلًا، ولك خاضعًا، وللخلق متواضعًا.\n\nمولاي،\nلا تجعل الدنيا أكبر همّي، ولا مبلغ علمي.\nواجعلني ممن يمشي على الأرض وقلبه عندك.\nوإذا أردتَ بي فتنةً فثبّتني، وإذا أردتَ بي خيرًا فلا تسلبني الشكر.\n\nإلهي، اقبضني إليك على حالٍ ترضاه، وألحقني بالصالحين، ولا تفرّق بيني وبين من أحببتُهم فيك.';
+  var KARB = [
+    { t: 'لا يَتَمَنَّيَنَّ أحدٌ منكم الموتَ لضُرٍّ نزل به، فإن كان لا بدَّ فاعلًا فليقل: اللهم أحيني ما كانت الحياةُ خيرًا لي، وتوفّني إذا كانت الوفاةُ خيرًا لي', s: 'البخاري ومسلم' },
+    { t: 'لا إله إلا الله العظيم الحليم، لا إله إلا الله رب العرش العظيم، لا إله إلا الله رب السماوات ورب الأرض ورب العرش الكريم', s: 'البخاري ومسلم' },
+    { t: 'اللهم رحمتك أرجو، فلا تكلني إلى نفسي طرفة عين، وأصلح لي شأني كله، لا إله إلا أنت', s: 'أبو داود' },
+    { t: 'اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضَلَع الدين وغلبة الرجال', s: 'البخاري' }
+  ];
+
+  function copyTxt(txt) {
+    function done() { try { toast('اتنسخ'); } catch (e) {} }
+    function fb() {
+      try {
+        var t = document.createElement('textarea');
+        t.value = txt;
+        t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(t);
+        t.focus(); t.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(t);
+        done();
+      } catch (e) {}
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, fb);
+        return;
+      }
+    } catch (e) {}
+    fb();
+  }
+
+  /* seq127: كروت الشاشة بترتيبها — نص النسخ بيتاخد من الليستة دي بنفس ترتيب الكروت */
+  var COPIES = [];
+  function addCard(txt, src, big) { COPIES.push(txt); return dcard(txt, src, COPIES.length - 1, big); }
+
+  function dcard(txt, src, idx, big) {
+    var h = '<div style="background:#fff;border-radius:20px;padding:15px 16px 12px;margin:0 0 12px;box-shadow:0 1px 6px #0001">'
+      + '<div style="font-size:' + (big ? '17.5px' : '17px') + ';line-height:2.05;color:#2B2A3A;white-space:pre-line">' + esc(txt) + '</div>';
+    if (src) h += '<div style="font-size:12.5px;color:#8C88A3;margin:8px 0 0">' + esc(src) + '</div>';
+    h += '<button type="button" data-bscopy="' + idx + '" style="margin-top:10px;border:0;border-radius:14px;padding:11px 18px;font:inherit;font-weight:800;font-size:15px;background:#EFEBFC;color:#4B3F9E">📋 نسخ</button>';
+    h += '</div>';
+    return h;
+  }
+
   var TIMER = null, TICK = null, TICK2 = null, BOX = null;
 
   function stopAll() {
@@ -7109,7 +7158,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     stopAll();
     if (BOX && BOX.parentNode) BOX.parentNode.removeChild(BOX);
     BOX = null;
+    try { if (typeof window.render === 'function') window.render(); } catch (e) {}
   }
+  try { window.__bsClose = close; } catch (e) {}
 
   function mmss(s) {
     var m = Math.floor(s / 60), r = s % 60;
@@ -7143,6 +7194,16 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       h += '<div style="font-size:16.5px;line-height:2;color:#2B2A3A;margin:0 0 10px">' + esc(l) + '</div>';
     });
     h += '</div>';
+    COPIES = [];
+    /* الدعاء الشخصي مش في الكود: بيتقرا من بيانات إبراهيم (wSet().dua).
+       لو المفتاح فاضي، الكارت مش بيظهر خالص — مفيش نص بديل ولا نص شخصي هنا. */
+    var pd = '';
+    try { pd = String((typeof wSet === 'function' ? wSet() : {}).dua || ''); } catch (e) { pd = ''; }
+    pd = pd.replace(/^\s+|\s+$/g, '');
+    if (pd) h += '<div style="margin:14px 0 10px">' + addCard(pd, '', false) + '</div>';
+    h += addCard(SUFI, '', false);
+    h += '<div style="margin:18px 0 10px;font-weight:800;font-size:19px">أدعية الكرب</div>';
+    for (var ki = 0; ki < KARB.length; ki++) h += addCard(KARB[ki].t, KARB[ki].s, true);
     h += '<div style="margin:14px 0 6px;font-weight:800;font-size:17px">هات عمل حاجة دلوقتي</div>';
     h += '<button type="button" id="bs-walk" style="width:100%;box-sizing:border-box;border:0;border-radius:18px;background:#DDF0D2;color:#1F5E3C;font:inherit;font-weight:800;font-size:19px;padding:18px 14px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px">'
       + '<span>🚶 امشي ١٠ دقايق</span><span id="bs-walk-t" style="font-size:17px;opacity:.9">١٠:٠٠</span></button>';
@@ -7168,6 +7229,19 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
     var x = document.getElementById('bs-x');
     if (x) x.onclick = close;
+
+    var cps = BOX.querySelectorAll('[data-bscopy]');
+    for (var ci = 0; ci < cps.length; ci++) {
+      (function (el) {
+        el.onclick = function (ev) {
+          try { if (ev && ev.stopPropagation) ev.stopPropagation(); } catch (e) {}
+          var i = parseInt(el.getAttribute('data-bscopy'), 10) || 0;
+          copyTxt(COPIES[i] || '');
+        };
+      })(cps[ci]);
+    }
+    /* عشان زرار رجوع الموبايل يشوف الشاشة دي: nav3 بيقرأ window.__bsClose */
+    try { if (typeof window.render === 'function') window.render(); } catch (e) {}
 
     var walk = document.getElementById('bs-walk'), walkT = document.getElementById('bs-walk-t');
     if (walk) walk.onclick = function () {
@@ -9153,6 +9227,21 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       if (put) { wPut(k, base); wrote++; }
     });
 
+    /* seq127: الدعاء الشخصي — بيتحفظ في بيانات التطبيق (cfg|wk|set.dua) مش في الكود.
+       إضافة بس: لو فيه نص محفوظ خلاص، مفيش استبدال ولا مسح ولا أي تغيير. */
+    var addedDua = 0, keptDua = 0;
+    try {
+      if (typeof o.dua === 'string') {
+        var dt = String(o.dua).replace(/^\s+|\s+$/g, '');
+        if (!dt || dt.length > 4000) { keptDua++; }
+        else {
+          var stD = wSet();
+          if (!String(stD.dua || '').replace(/^\s+|\s+$/g, '')) { stD.dua = dt; wSetPut(stD); addedDua++; }
+          else keptDua++;
+        }
+      }
+    } catch (eD) {}
+
     /* seq123: مشتريات الشغل (buy) — إضافة بس: مفيش مسح، مفيش استبدال، واليوم الموجود بيتساب زي ما هو */
     var addedBuys = 0, keptBuys = 0, badBuys = 0;
     try {
@@ -9200,7 +9289,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return { added: added, skipped: skipped, bad: bad, wrote: wrote, same: same, kept: kept, notes: notes,
              addedItems: addedItems, keptItems: keptItems, badItems: badItems, addedCats: addedCats,
              addedTodos: addedTodos, keptTodos: keptTodos, badTodos: badTodos,
-             addedBuys: addedBuys, keptBuys: keptBuys, badBuys: badBuys };
+             addedBuys: addedBuys, keptBuys: keptBuys, badBuys: badBuys,
+             addedDua: addedDua, keptDua: keptDua };
   }
 
   window.__ryqAdditive = applyAdditive;
@@ -11282,6 +11372,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if (r.kept) p.push('موجود بقيمة مختلفة ' + ar(r.kept) + ' — ماتغيرش');
     if (r.addedBuys) p.push('مشتريات شغل ' + ar(r.addedBuys));
     if (r.keptBuys) p.push('مشتريات موجودة ' + ar(r.keptBuys) + ' — ماتغيرتش');
+    if (r.addedDua) p.push('الدعاء الشخصي اتسجل');
+    if (r.keptDua) p.push('الدعاء الشخصي موجود — ماتغيرش');
     if (r.bad || r.badItems) p.push('مرفوض ' + ar((r.bad || 0) + (r.badItems || 0)));
     return p.length ? p.join(' · ') : 'مفيش حاجة جديدة تتضاف';
   }
@@ -11844,6 +11936,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if (r.kept) p.push('موجود بقيمة مختلفة ' + ar(r.kept) + ' — ماتغيرش');
     if (r.addedBuys) p.push('مشتريات شغل ' + ar(r.addedBuys));
     if (r.keptBuys) p.push('مشتريات موجودة ' + ar(r.keptBuys) + ' — ماتغيرتش');
+    if (r.addedDua) p.push('الدعاء الشخصي اتسجل');
+    if (r.keptDua) p.push('الدعاء الشخصي موجود — ماتغيرش');
     if (r.bad || r.badItems || r.badTodos || r.badBuys) p.push('مرفوض ' + ar((r.bad || 0) + (r.badItems || 0) + (r.badTodos || 0) + (r.badBuys || 0)));
     return p.length ? p.join(' · ') : 'مفيش حاجة جديدة تتضاف';
   }
@@ -13619,6 +13713,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     for (k in rows) if (rows.hasOwnProperty(k) && rows[k] && rows[k].length) n += rows[k].length;
     if (o && o.items && o.items.length) n += o.items.length;
     if (o && o.todos && o.todos.length) n += o.todos.length;
+    /* seq127: ملف فيه دعاء شخصي بس مش «فاضي» */
+    if (o && typeof o.dua === 'string' && o.dua.replace(/\s/g, '')) n += 1;
     /* seq124: مشتريات الشغل بتتعدّ كمان — ملف فيه buy بس مش «فاضي» */
     var buy = (o && o.buy) || {}, j, per, ds;
     for (j in buy) {
@@ -13642,7 +13738,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         try { r = (typeof window.__ryqAdditive === 'function') ? window.__ryqAdditive(String(t)) : null; } catch (e) { r = null; }
         if (!r || r.err) return 'rejected';
         /* seq124: نفس عدّادات «📥 استيراد إضافي» — مشتريات الشغل والمطابق والموجود */
-        var added = (r.added || 0) + (r.addedItems || 0) + (r.addedCats || 0) + (r.addedTodos || 0) + (r.addedBuys || 0);
+        var added = (r.added || 0) + (r.addedItems || 0) + (r.addedCats || 0) + (r.addedTodos || 0) + (r.addedBuys || 0) + (r.addedDua || 0);
         var pp = [];
         if (r.added) pp.push('اتضاف ' + ar(r.added) + ' بند');
         if (r.addedItems) pp.push('+ ' + ar(r.addedItems) + ' بند جديد في القوايم');
@@ -13650,6 +13746,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
         if (r.addedTodos) pp.push('+ ' + ar(r.addedTodos) + ' مهمة');
         if (r.addedBuys) pp.push('مشتريات شغل ' + ar(r.addedBuys));
         if (r.keptBuys) pp.push('مشتريات موجودة ' + ar(r.keptBuys) + ' — ماتغيرتش');
+        if (r.addedDua) pp.push('الدعاء الشخصي اتسجل');
+        if (r.keptDua) pp.push('الدعاء الشخصي موجود — ماتغيرش');
         if (r.same) pp.push('مطابق ' + ar(r.same));
         if (r.kept) pp.push('موجود بقيمة مختلفة ' + ar(r.kept) + ' — ماتغيرش');
         if (r.bad || r.badItems || r.badBuys) pp.push('مرفوض ' + ar((r.bad || 0) + (r.badItems || 0) + (r.badBuys || 0)));
@@ -13661,6 +13759,51 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   window.__ryqPull118 = run;
   setTimeout(function () { try { run(); } catch (e) {} }, 4000);
   setTimeout(function () { try { run(); } catch (e) {} }, 13000);
+})();
+</script>
+
+<script>
+/* ===== seq127: رايق يسحب «rayeq-dua.json» من درايفه لوحده =====
+   الدعاء الشخصي مش في الكود: بيتكتب في ملف خاص في درايفه، والتطبيق بيسحبه
+   ويحفظه في بياناته (cfg|wk|set.dua)، وبعدها بيفضّي الملف. الإصدارات القديمة
+   متعرفش الملف ده أصلاً، فمفيش خطر إن حد يمسحه قبل ما يحدّث. */
+(function () {
+  if (window.__RYQ_PULLDUA) return; window.__RYQ_PULLDUA = 1;
+  var NAME = 'rayeq-dua.json';
+  var EMPTY = '{"app":"rayeq","kind":"dua"}';
+  var API = 'https://www.googleapis.com/drive/v3/files';
+
+  function gd() { try { return window.__gd || null; } catch (e) { return null; } }
+  function hasTok() { try { var g = gd(); return !!(g && g.tokenNow && g.tokenNow()); } catch (e) { return false; } }
+  function call(u, o) { var g = gd(); if (!g || !g.api) return Promise.reject(new Error('no-gd')); return g.api(u, o); }
+
+  function run() {
+    if (!hasTok()) return Promise.resolve('no-token');
+    var q = encodeURIComponent("name = '" + NAME + "' and trashed = false");
+    return call(API + '?spaces=drive&q=' + q + '&fields=' + encodeURIComponent('files(id,name,size)') + '&pageSize=5')
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return (j && j.files && j.files[0]) || null; })
+      .then(function (f) {
+        if (!f) return 'none';
+        return call(API + '/' + encodeURIComponent(f.id) + '?alt=media')
+          .then(function (r) { return r.text(); })
+          .then(function (t) {
+            var o = null;
+            try { o = JSON.parse(String(t || '')); } catch (e) { return 'bad-json'; }
+            if (!o || typeof o.dua !== 'string' || !o.dua.replace(/\s/g, '')) return 'empty';
+            var res = null;
+            /* الملف ممكن يكون kind=dua؛ الاستيراد الإضافي بياخد addrows، فبنغلّفه هنا */
+            try { res = (typeof window.__ryqAdditive === 'function') ? window.__ryqAdditive(JSON.stringify({ app: 'rayeq', kind: 'addrows', dua: o.dua })) : null; } catch (e) { res = null; }
+            if (!res || res.err) return 'rejected';
+            return call('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(f.id) + '?uploadType=media',
+              { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: EMPTY })
+              .then(function () { return res.addedDua ? 'applied' : 'same'; });
+          });
+      }).catch(function () { return 'skip'; });
+  }
+  window.__ryqPullDua = run;
+  setTimeout(function () { try { run(); } catch (e) {} }, 6000);
+  setTimeout(function () { try { run(); } catch (e) {} }, 15000);
 })();
 </script>
 
