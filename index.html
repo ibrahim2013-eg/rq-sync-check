@@ -5666,12 +5666,14 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
   }
   /* seq128: الكارت بيتحط في نفس لحظة الرسم (مفيش تأخير ١٢٠٠ مللي ولا ظهور مفاجئ بعد ثانية)،
      وبيتشاف تاني بعد أي تنقّل عشان ما يختفيش. */
-  function mountSoon() { try { mount(); } catch (e) {} }
+  /* seq130: على الرئيسية مش بنحط الكارت خالص — الرئيسية فيها كارت النسخة بتاعها
+     أصلاً، والكارت ده كان بيزوّد ارتفاع الصفحة بعد الرسم (رعشة). */
+  function mountSoon() { try { if (typeof tab === 'undefined' || tab !== 'home') mount(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSoon);
   else mountSoon();
   var _rM = window.render;
   if (typeof _rM === 'function') {
-    window.render = function () { var out = _rM.apply(this, arguments); try { mount(); } catch (e) {} return out; };
+    window.render = function () { var out = _rM.apply(this, arguments); try { if (typeof tab === 'undefined' || tab !== 'home') mount(); } catch (e) {} return out; };
   }
 })();
 
@@ -6938,7 +6940,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-26 02:55';
+  var BUILD = '2026-12-26 03:25';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -9765,8 +9767,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     say(m);
   }
   function boot() { mount(); hideMock(); setTimeout(askStatus, 800); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 1200); });
-  else setTimeout(boot, 1200);
+  /* seq130: كارت درايف بيتحط في نفس لحظة الرسم بدل ما يظهر بعد ١٢٠٠ مللي (كان بيطوّل الرئيسية) */
+  try { window.__driveMount = mount; } catch (e) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+  else setTimeout(boot, 0);
   setInterval(function(){mount();hideMock();}, 2500);
 })();
 </script>
@@ -13307,7 +13311,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <style>
 /* التاب العاشر: خلي أزرار الشريط تتقسم بالتساوي بدل ما واحد يتزنق لصفر */
 #nav button{min-width:0 !important}
-@media (max-width:430px){
+@media (max-width:345px){
   #nav{overflow-x:auto !important;overflow-y:hidden !important;justify-content:flex-start !important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #nav::-webkit-scrollbar{display:none}
   #nav button{flex:0 0 auto !important;min-width:58px !important;white-space:nowrap;font-size:10.5px !important}
@@ -13793,6 +13797,124 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
 /* مفيش تراكب: زرار التسجيل بيبعد عن الكارت اللي فوقه وبيرسم فوقه */
 #main [data-wk^="addx:"]{margin-top:16px !important;position:relative;z-index:1}
 </style>
+<script>
+/* ===== seq130: الشريط اللي تحت تحت سيطرته بالكامل =====
+   يقدر يشيل أي تاب من الشريط، يرجّعه، يرتّبهم من اليمين للشمال (سحب مطوّل زي
+   الأول)، ويخلي ٢ أو ٣ بس. الاختيار والترتيب بيتحفظوا في بياناته (cfg|nav).
+   الشريط بيفرش اللي مختاره بالظبط، ومفيش سحب أفقي إلا لو اختار أكتر من اللي يستحمل. */
+(function () {
+  if (window.__RYQ_NAV130) return; window.__RYQ_NAV130 = 1;
+
+  var ALL = [['exp', '🧾', 'المصروفات'], ['work', '💼', 'الشغل'], ['hab', '🌿', 'العادات اليومية'],
+             ['goals', '🎯', 'أهدافي'], ['prio', '🧭', 'الأولويات'], ['when', '📅', 'تو دو ليست'],
+             ['sleep', '😴', 'النوم'], ['rx', '💊', 'دواء'], ['ppl', '📇', 'جهات'],
+             ['where', '📍', 'أماكن'], ['wt', '⚖️', 'الوزن']];
+  var DEF = ['exp', 'work', 'hab', 'goals', 'prio', 'sleep'];
+
+  function get() {
+    var o = null;
+    try { o = wGet('cfg|nav', null); } catch (e) { o = null; }
+    if (!o || !o.length) { try { wPut('cfg|nav', DEF.slice()); } catch (e) {} return DEF.slice(); }
+    return o.slice();
+  }
+  function put(l) { try { wPut('cfg|nav', l.slice()); } catch (e) {} }
+
+  function apply() {
+    try {
+      var list = get(), nv = document.getElementById('nav');
+      if (!nv) return;
+      var nb = nv.querySelectorAll('button'), i, k;
+      for (i = 0; i < nb.length; i++) {
+        k = nb[i].getAttribute('data-t');
+        nb[i].style.display = (list.indexOf(k) >= 0) ? '' : 'none';
+      }
+      /* ترتيب حسب اختياره — RTL فالأول في القايمة يبقى أول من اليمين */
+      list.forEach(function (k) {
+        var b = nv.querySelector('button[data-t="' + k + '"]');
+        if (b) nv.appendChild(b);
+      });
+      /* لو الشريط أعرض من الشاشة بس، بيتسحب أفقيًا */
+      nv.style.overflowX = (nv.scrollWidth > nv.clientWidth + 2) ? 'auto' : 'hidden';
+    } catch (e) {}
+  }
+
+  function panel() {
+    var m = document.getElementById('main');
+    if (!m) return;
+    var old = document.getElementById('ed130');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!window.__editTabs95) return;
+    var list = get(), d = document.createElement('div');
+    d.id = 'ed130';
+    var h = '<div style="background:#fff;border-radius:18px;padding:12px;margin:0 0 12px;box-shadow:0 1px 6px #0001">'
+      + '<div style="font-weight:800;font-size:15px;margin:0 0 8px;color:#2B2A3A">اللي في الشريط دلوقتي (من اليمين لليسار)</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px">';
+    ALL.forEach(function (t) {
+      var on = list.indexOf(t[0]) >= 0;
+      h += '<button type="button" data-nav130="' + t[0] + '" style="border:0;border-radius:14px;padding:10px 12px;font:inherit;font-weight:800;font-size:14.5px;'
+        + (on ? 'background:#3FA796;color:#fff' : 'background:#EFEBFC;color:#4B3F9E') + '">'
+        + (on ? '✓ ' : '➕ ') + t[1] + ' ' + t[2] + '</button>';
+    });
+    h += '</div><div style="font-size:12.5px;color:#6B6880;line-height:1.6">دوس على أي تاب يطلع من الشريط أو يرجع. واسحب أي تاب في الشريط مطوّل عشان تغيّر مكانه.</div></div>';
+    d.innerHTML = h;
+    var ed = document.getElementById('ed95bar');
+    if (ed && ed.parentNode === m) m.insertBefore(d, ed.nextSibling);
+    else m.insertBefore(d, m.firstChild);
+    var bs = d.querySelectorAll('[data-nav130]');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = function (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+        var k = this.getAttribute('data-nav130'), l = get(), at = l.indexOf(k);
+        if (at >= 0) { if (l.length <= 1) { try { toast('لازم يفضل تاب واحد على الأقل'); } catch (x) {} return; } l.splice(at, 1); }
+        else l.push(k);
+        put(l); apply(); panel();
+      };
+    }
+  }
+
+  /* seq130: كارت «📴 النسخة الأوفلاين» في الرئيسية كان بيتضاف بعد الرسم لما النسخة
+     تخلص تجهيز، فالصفحة كانت بتطول بعد ثانية (رعشة). اتشال من الرئيسية —
+     فيه كارت «بياناتك على الجهاز ده» فوقه فيه نفس الزرار. */
+  function scrub() {
+    try {
+      if (typeof tab === 'undefined' || tab !== 'home') return;
+      var m = document.getElementById('main');
+      if (!m) return;
+      var els = m.querySelectorAll('.hmc'), i;
+      for (i = 0; i < els.length; i++) {
+        if ((els[i].textContent || '').indexOf('النسخة الأوفلاين') >= 0) els[i].style.display = 'none';
+      }
+    } catch (e) {}
+  }
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      try { apply(); panel(); scrub(); } catch (e) {}
+      try { if ((typeof tab === 'undefined' || tab === 'home') && typeof window.__driveMount === 'function') window.__driveMount(); } catch (e) {}
+      return out;
+    };
+  }
+  /* seq131: السحب بيحفظ ترتيب الشريط الحالي، بس بعد فلترته على التابات اللي
+     هو مختارها. يعني الترتيب اللي وصله بالسحب بيتحفظ، والتابات اللي شالها
+     ما ترجعش تظهر تاني. */
+  window.navSave = function () {
+    try {
+      var dom = [], nb = document.querySelectorAll('#nav button'), i;
+      for (i = 0; i < nb.length; i++) dom.push(nb[i].getAttribute('data-t'));
+      var sel = get(), out = [];
+      for (i = 0; i < dom.length; i++) if (sel.indexOf(dom[i]) >= 0 && out.indexOf(dom[i]) < 0) out.push(dom[i]);
+      /* أي تاب مختار ومش لاقيه في الشريط (حالة نادرة) يتحط في الآخر بدل ما يضيع */
+      for (i = 0; i < sel.length; i++) if (out.indexOf(sel[i]) < 0) out.push(sel[i]);
+      put(out); apply();
+    } catch (e) {}
+  };
+  apply();
+  setTimeout(function () { try { apply(); panel(); } catch (e) {} }, 800);
+})();
+</script>
+
 <script>
 /* ===== seq129: مساحة تنفّس تحت في كل التابات =====
    شريط التابات ثابت فوق الشاشة، فآخر عنصر في أي تاب لازم يبقى فوقه مساحة
