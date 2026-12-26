@@ -14362,5 +14362,389 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
   window.__phImg120 = { open: open, close: close, save: savePng, html: html };
 })();
 </script>
+<style id="sum132css">
+#sum132{position:fixed;inset:0;z-index:1450;background:#F3F0FA;display:none;flex-direction:column}
+#sum132.on{display:flex}
+#sum132 .s132top{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;box-shadow:0 1px 8px #0002;flex:0 0 auto}
+#sum132 .s132back{border:0;background:#EFEBFC;color:#4B3F9E;font:inherit;font-weight:800;font-size:15px;padding:9px 13px;border-radius:12px}
+#sum132 .s132ttl{flex:1;min-width:0;font-weight:800;font-size:17px;color:#2B2A3A;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sum132 .s132body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 96px}
+#sum132 .s132m{display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 10px}
+#sum132 .s132m b{font-size:17px;color:#2B2A3A}
+#sum132 .s132m button{border:0;background:#fff;color:#2B2A3A;font:inherit;font-weight:800;font-size:19px;line-height:1;width:44px;height:38px;border-radius:12px;box-shadow:0 1px 4px #0001}
+#sum132 .s132m button[disabled]{opacity:.35}
+#sum132 .s132card{background:#fff;border-radius:18px;padding:13px 14px;margin:0 0 10px;box-shadow:0 1px 6px #0001}
+#sum132 .s132h{font-size:17px;font-weight:800;color:#2B2A3A;margin:0 0 2px}
+#sum132 .s132sub{font-size:12.5px;color:#8C88A3;line-height:1.6;margin:0 0 4px}
+#sum132 .s132row{padding:9px 0 7px;border-top:1px solid #F3F0F8}
+#sum132 .s132row:first-of-type{border-top:0}
+#sum132 .s132rl{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#sum132 .s132rl span{font-size:15.5px;color:#2B2A3A;font-weight:600;min-width:0;flex:1 1 auto;line-height:1.5}
+#sum132 .s132rl b{font-size:16px;color:#2B2A3A;white-space:nowrap;flex:0 0 auto}
+#sum132 .s132tr{height:9px;background:#E9EFEA;border-radius:6px;margin-top:6px;overflow:hidden}
+#sum132 .s132fl{height:100%;border-radius:6px}
+#sum132 .s132li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #F3F0F8}
+#sum132 .s132li:first-of-type{border-top:0}
+#sum132 .s132li span{font-size:15px;color:#2B2A3A;min-width:0;flex:1 1 auto;line-height:1.5}
+#sum132 .s132li b{font-size:16px;color:#2B2A3A;white-space:nowrap;flex:0 0 auto}
+#sum132 .s132sm{display:block;font-size:12px;color:#8C88A3;margin-top:2px;font-weight:600}
+#sum132 .s132tot{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:6px;padding-top:10px;border-top:2px solid #1F5E3C}
+#sum132 .s132tot span{font-size:16px;font-weight:800}
+#sum132 .s132tot b{font-size:19px;font-weight:900}
+</style>
+<script>
+/* ===== seq132: شاشة «ملخص الشهر» في المصروفات — شكل صورة الملخص اللي إبراهيم بعتها
+   قراءة بس: مابيلمسش بنود ولا تابات ولا أسعار ولا تصدير.
+   كل رقم هنا محسوب من بيانات رايق نفسها (wExp / wCats / wRec / wJob / wIncome / cfg|wk|debt). */
+(function () {
+  if (window.__RYQ_132) return; window.__RYQ_132 = 1;
+
+  var SM = null;                       /* شهر الملخص — مستقل عن شهر باقي التطبيق */
+  var MONL = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var DAYN = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var KINDLBL = { gov: 'يوم الحكومة', cc: 'شغل الكول سنتر', ccph: 'شغل الكول سنتر + صيدلية', free: 'بدون تصنيف' };
+  var GREEN = '#1F5E3C', GOLD = '#C08A1E', MUTE = '#8C88A3';
+
+  function curYm() { try { return wMon(); } catch (e) { return '2026-01'; } }
+  function ym() { return SM || curYm(); }
+  function F(n) { try { return wF(n); } catch (e) { return String(n); } }
+  function A(n) { try { return ar(n); } catch (e) { return String(n); } }
+  function E(s) { try { return esc(s == null ? '' : s); } catch (e) { return String(s == null ? '' : s); } }
+  function MN(ymv) { try { return wMName(ymv); } catch (e) { return ymv; } }
+  function DL(ds) { try { return dLabel(ds); } catch (e) { return ds; } }
+  function shift(ymv, d) { try { return wMShift(ymv, d); } catch (e) { return ymv; } }
+  function dnum(ds) { return parseInt(String(ds).slice(8, 10), 10) || 0; }
+  function monOf(ds) { return parseInt(String(ds).slice(5, 7), 10) - 1; }
+  function wday(ds) {
+    try {
+      var p = String(ds).split('-');
+      return DAYN[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] || '';
+    } catch (e) { return ''; }
+  }
+
+  /* ---------- البيانات ---------- */
+  function rowsOf(ymv) {
+    var src = [], out = [], i, e;
+    try { src = wExp(ymv) || []; } catch (x) { src = []; }
+    for (i = 0; i < src.length; i++) {
+      e = src[i];
+      if (!e) continue;
+      if (String(e.d || '').slice(0, 7) !== ymv) continue;
+      out.push(e);
+    }
+    return out;
+  }
+  function num(v) { var n = Number(v); return (isFinite(n) && n > 0) ? n : 0; }
+  function hasAmt(e) { var n = Number(e.a); return isFinite(n) && n >= 0 && e.a !== null && e.a !== ''; }
+
+  function catMap() {
+    var m = {}, cs = [], i;
+    try { cs = wCats() || []; } catch (e) { cs = []; }
+    for (i = 0; i < cs.length; i++) m[cs[i][0]] = { e: cs[i][1], n: cs[i][2] };
+    return m;
+  }
+  function dType(ds) {
+    var t = null;
+    try { if (typeof DTM !== 'undefined' && DTM && DTM[ds]) t = DTM[ds]; } catch (e) {}
+    if (!t) {
+      try {
+        var p = String(ds).split('-');
+        var wd = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+        t = (typeof DTW !== 'undefined' && DTW[wd]) ? DTW[wd] : 'free';
+      } catch (e) { t = 'free'; }
+    }
+    return t;
+  }
+  function phDay(ymv, ds) {
+    try {
+      var r = wRec(ymv), sh = (r && r.ph && r.ph.sh) || [], i;
+      for (i = 0; i < sh.length; i++) if (String(sh[i].d) === ds) return true;
+    } catch (e) {}
+    return false;
+  }
+  function kindOf(ymv, ds) {
+    if (phDay(ymv, ds)) return 'ccph';
+    var t = dType(ds);
+    return (t === 'gov' || t === 'cc') ? t : 'free';
+  }
+
+  function calc(ymv) {
+    var rs = rowsOf(ymv), cm = catMap(), i, e, d;
+    var total = 0, days = {}, dayOrder = [], byKind = {}, byCat = {}, known = 0, missing = [];
+    for (i = 0; i < rs.length; i++) {
+      e = rs[i]; d = String(e.d || '');
+      var amt = hasAmt(e) ? num(e.a) : 0;
+      if (!hasAmt(e)) missing.push(e); else known++;
+      total += amt;
+      if (!days[d]) { days[d] = { d: d, t: 0, n: 0, miss: 0 }; dayOrder.push(d); }
+      days[d].t += amt; days[d].n++;
+      if (!hasAmt(e)) days[d].miss++;
+      var k = kindOf(ymv, d);
+      if (!byKind[k]) byKind[k] = { k: k, t: 0, n: 0 };
+      byKind[k].t += amt; byKind[k].n++;
+      var c = e.c || '';
+      if (!byCat[c]) byCat[c] = { c: c, t: 0, n: 0 };
+      byCat[c].t += amt; byCat[c].n++;
+    }
+    dayOrder.sort(function (x, y) { return x < y ? -1 : (x > y ? 1 : 0); });
+    var dayList = dayOrder.map(function (x) { return days[x]; });
+    var lastDay = dayOrder.length ? dayOrder[dayOrder.length - 1] : '';
+    var kindList = Object.keys(byKind).map(function (k) { return byKind[k]; })
+      .sort(function (a, b) { return b.t - a.t; });
+    var catList = Object.keys(byCat).map(function (c) {
+      var m = cm[c] || { e: '🧾', n: c ? 'تصنيف محذوف' : 'أخرى' };
+      return { c: c, t: byCat[c].t, n: byCat[c].n, ic: m.e, nm: m.n };
+    }).sort(function (a, b) { return b.t - a.t; });
+    var top = rs.filter(function (x) { return hasAmt(x) && num(x.a) > 0; })
+      .sort(function (a, b) { return num(b.a) - num(a.a); }).slice(0, 5);
+    return {
+      ym: ymv, rows: rs, total: r2(total), days: dayList, lastDay: lastDay,
+      nDays: dayOrder.length, nItems: rs.length, nKnown: known, missing: missing,
+      kinds: kindList, cats: catList, top: top, cm: cm
+    };
+  }
+
+  function debtSum() {
+    var o = {}, i;
+    try { o = wGet('cfg|wk|debt', null) || {}; } catch (e) { o = {}; }
+    o.borrow = o.borrow || []; o.pay = o.pay || []; o.lend = o.lend || []; o.lendPay = o.lendPay || [];
+    function paidTo(id) { var s = 0; for (i = 0; i < o.pay.length; i++) if (o.pay[i] && o.pay[i].to === id) s += num(o.pay[i].a); return r2(s); }
+    function gotFrom(id) { var s = 0; for (i = 0; i < o.lendPay.length; i++) if (o.lendPay[i] && o.lendPay[i].to === id) s += num(o.lendPay[i].a); return r2(s); }
+    var mine = 0, theirs = 0, i2;
+    for (i2 = 0; i2 < o.borrow.length; i2++) { var b = o.borrow[i2]; if (!b) continue; var lf = r2(num(b.a) - paidTo(b.id)); if (lf > 0) mine += lf; }
+    for (i2 = 0; i2 < o.lend.length; i2++) { var l = o.lend[i2]; if (!l) continue; var lf2 = r2(num(l.a) - gotFrom(l.id)); if (lf2 > 0) theirs += lf2; }
+    return { mine: r2(mine), theirs: r2(theirs), net: r2(mine - theirs) };
+  }
+
+  function incomeExp() {
+    var ymv = ym(), out = [], i;
+    var gotPh = 0, gotCc = 0, pay = null;
+    try { gotPh = lgSumM(ymv, ['ph']) || 0; } catch (e) { gotPh = 0; }
+    try { pay = (wRec(ymv).cc || {}).pay || null; gotCc = pay && pay.a != null ? num(pay.a) : 0; } catch (e) {}
+    var Jp = null, Jc = null, I = null;
+    try { Jp = wJob('ph', ymv); } catch (e) {}
+    try { Jc = wJob('cc', ymv); } catch (e) {}
+    try { I = wIncome(ymv); } catch (e) {}
+    if (Jp && Jp.sh && Jp.sh.length) {
+      var rest = r2(num(Jp.total) - gotPh);
+      if (rest > 0) out.push({ ic: '🏪', n: 'الصيدلية — لسه ما اتقبضش', a: rest, s: 'محسوب ' + F(Jp.total) + ' ج − استلمت ' + F(gotPh) + ' ج' });
+    }
+    if (Jc && Jc.sh && Jc.sh.length) {
+      var rest2 = r2(num(Jc.total) - gotCc);
+      if (rest2 > 0) out.push({ ic: '🎧', n: 'شغل الكول سنتر — لسه ما نزلش', a: rest2, s: 'محسوب ' + F(Jc.total) + ' ج − نزل ' + F(gotCc) + ' ج' });
+    }
+    try {
+      var g = wRec(ymv).gov || {};
+      if (!num(g.r)) {
+        var mx = num((wSet().gov || {}).max);
+        if (mx > 0) out.push({ ic: '🏛️', n: 'شغل الحكومة — لسه ما اتسلمش', a: mx, s: 'الحد الأقصى المسجل ' + F(mx) + ' ج' });
+      }
+    } catch (e) {}
+    var tot = 0;
+    for (i = 0; i < out.length; i++) tot += out[i].a;
+    return { lines: out, total: r2(tot) };
+  }
+
+  /* ---------- الرسم ---------- */
+  function barRow(label, val, max, color, sub) {
+    var w = max > 0 ? Math.max(3, Math.round(val / max * 100)) : 0;
+    return '<div class="s132row"><div class="s132rl"><span>' + label + (sub ? '<span class="s132sm">' + sub + '</span>' : '') + '</span>'
+      + '<b>' + F(val) + ' ج</b></div>'
+      + '<div class="s132tr"><div class="s132fl" style="width:' + w + '%;background:' + color + '"></div></div></div>';
+  }
+  function maxOf(a, k) { var m = 0, i; for (i = 0; i < a.length; i++) if (a[i][k] > m) m = a[i][k]; return m; }
+
+  function hero(c) {
+    var sub = 'مصاريف ' + MN(c.ym);
+    if (c.nDays) sub += ' · ' + A(c.nDays) + ' يوم مسجّل';
+    if (c.lastDay) sub += ' · لحد ' + DL(c.lastDay).replace(' ' + A(c.ym.slice(0, 4)), '');
+    return '<div style="background:' + GREEN + ';border-radius:20px;padding:18px 16px 16px;margin:0 0 10px;text-align:center;box-shadow:0 2px 10px #1F5E3C33">'
+      + '<div style="font-size:15px;font-weight:700;color:#DCEBE2">إجمالي الشهر</div>'
+      + '<div style="font-size:38px;font-weight:900;color:#fff;line-height:1.25;margin:2px 0 6px">' + F(c.total) + ' <span style="font-size:22px;font-weight:800">ج</span></div>'
+      + '<div style="font-size:12.5px;color:#DCEBE2;line-height:1.7">' + sub + '</div>'
+      + '<div style="font-size:11.5px;color:#B9D5C4;line-height:1.7;margin-top:4px">مجموع البنود المسجّلة في تاب المصروفات — مفيش رقم من برّه التطبيق، والسلف والدخل مش داخلين فيه</div>'
+      + '</div>';
+  }
+
+  function cardKind(c) {
+    if (!c.kinds.length) return '';
+    var mx = maxOf(c.kinds, 't'), h = '<div class="s132card"><div class="s132h">حسب نوع اليوم</div>'
+      + '<div class="s132sub">كل يوم بيتحسب بنوعه من متابعة رايق (وحضور الصيدلية)</div>';
+    c.kinds.forEach(function (k) {
+      h += barRow(E(KINDLBL[k.k] || 'بدون تصنيف'), k.t, mx, GREEN, '');
+    });
+    return h + '</div>';
+  }
+
+  function cardCat(c) {
+    if (!c.cats.length) return '';
+    var mx = maxOf(c.cats, 't'), h = '<div class="s132card"><div class="s132h">حسب التصنيف</div>'
+      + '<div class="s132sub">بنفس تصنيفات تاب المصروفات</div>';
+    c.cats.forEach(function (k) {
+      if (k.t > 0) h += barRow(E(k.ic + ' ' + k.nm), k.t, mx, GOLD, '');
+    });
+    return h + '</div>';
+  }
+
+  function cardDays(c) {
+    if (!c.days.length) return '';
+    var h = '<div class="s132card"><div class="s132h">إجمالي كل يوم</div>'
+      + '<div class="s132sub">' + A(c.nDays) + ' يوم فيه مصاريف مسجلة</div>';
+    c.days.forEach(function (d) {
+      var k = kindOf(c.ym, d.d);
+      h += '<div class="s132li"><span>' + DL(d.d) + ' · ' + E(wday(d.d))
+        + '<span class="s132sm">(' + E(KINDLBL[k]) + ')' + (d.miss ? ' · ' + A(d.miss) + ' بند من غير مبلغ' : '') + '</span></span>'
+        + '<b>' + F(d.t) + ' ج</b></div>';
+    });
+    return h + '</div>';
+  }
+
+  function cardTop(c) {
+    if (!c.top.length) return '';
+    var h = '<div class="s132card"><div class="s132h">أكبر البنود</div>'
+      + '<div class="s132sub">أعلى ' + A(c.top.length) + ' بند في الشهر</div>';
+    c.top.forEach(function (e) {
+      var m = c.cm[e.c] || { e: '🧾', n: 'أخرى' };
+      h += '<div class="s132li"><span>' + E(e.n || m.n)
+        + '<span class="s132sm">' + E(m.e + ' ' + m.n) + ' · ' + DL(e.d) + '</span></span>'
+        + '<b>' + F(num(e.a)) + ' ج</b></div>';
+    });
+    return h + '</div>';
+  }
+
+  function cardIncome() {
+    var x = incomeExp(), h = '';
+    h += '<div class="s132card"><div class="s132h" style="color:' + GOLD + '">الدخل المتوقع</div>'
+      + '<div class="s132sub">اللي ليك عند الشغل ولسه ما اتقبضش — بره إجمالي المصاريف فوق</div>';
+    if (!x.lines.length) {
+      h += '<div style="font-size:14px;color:' + MUTE + ';padding:6px 0">مفيش دخل متوقع لسه ما اتقبضش الشهر ده.</div>';
+    } else {
+      x.lines.forEach(function (l) {
+        h += '<div class="s132li"><span>' + l.ic + ' ' + E(l.n) + '<span class="s132sm">' + E(l.s) + '</span></span><b>' + F(l.a) + ' ج</b></div>';
+      });
+      h += '<div class="s132tot" style="border-top-color:' + GOLD + '"><span>إجمالي المتوقع (لسه ما اتقبضش)</span><b style="color:' + GOLD + '">' + F(x.total) + ' ج</b></div>';
+    }
+    return h + '</div>';
+  }
+
+  function cardDebt() {
+    var d = debtSum(), h = '';
+    h += '<div class="s132card"><div class="s132h" style="color:' + GOLD + '">السلف</div>'
+      + '<div class="s132sub">بره مصاريف الشهر — مش داخلة في الإجمالي فوق</div>';
+    if (!d.mine && !d.theirs) {
+      h += '<div style="font-size:14px;color:' + MUTE + ';padding:6px 0">مفيش سلف مسجلة.</div></div>';
+      return h;
+    }
+    if (d.mine) h += '<div class="s132li"><span>عليّا<span class="s132sm">سلف أخدتها ولسه ما اتسددتش</span></span><b style="color:#9B2C2C">' + F(d.mine) + ' ج</b></div>';
+    if (d.theirs) h += '<div class="s132li"><span>ليّا عند الناس<span class="s132sm">فلوس إديتها ولسه ما رجعتش</span></span><b style="color:' + GREEN + '">' + F(d.theirs) + ' ج</b></div>';
+    var lab = d.net > 0 ? 'الصافي — عليّا' : (d.net < 0 ? 'الصافي — ليّا' : 'الصافي');
+    var col = d.net > 0 ? '#9B2C2C' : (d.net < 0 ? GREEN : '#2B2A3A');
+    h += '<div class="s132tot"><span>' + lab + '</span><b style="color:' + col + '">' + F(Math.abs(d.net)) + ' ج</b></div>';
+    return h + '</div>';
+  }
+
+  function cardMissing(c) {
+    if (!c.missing.length) return '';
+    var h = '<div class="s132card" style="border:1px solid #F0D9A8"><div class="s132h" style="color:#9A6A0B">ناقص / محتاج تأكيد</div>'
+      + '<div class="s132sub">بنود مسجلة من غير مبلغ — مش محسوبة في الإجمالي</div>';
+    c.missing.forEach(function (e) {
+      var m = c.cm[e.c] || { e: '🧾', n: 'أخرى' };
+      h += '<div class="s132li"><span>⚠️ ' + E(e.n || m.n) + '<span class="s132sm">' + DL(e.d) + ' · ' + E(m.n) + '</span></span><b style="color:#9A6A0B">المبلغ لسه</b></div>';
+    });
+    return h + '</div>';
+  }
+
+  function build() {
+    var ymv = ym(), c = calc(ymv), h = '';
+    h += '<div class="s132m"><button type="button" data-s132m="-1" aria-label="الشهر اللي قبله">›</button><b>' + MN(ymv) + '</b>'
+      + '<button type="button" data-s132m="1" aria-label="الشهر اللي بعده"' + (ymv >= curYm() ? ' disabled' : '') + '>‹</button></div>';
+    h += hero(c);
+    if (!c.rows.length) {
+      h += '<div class="s132card" style="text-align:center;font-size:15px;color:#6B6880;padding:18px">مفيش مصروفات مسجلة في ' + MN(ymv) + '. سجّل أي مصروف من تاب المصروفات وهتلاقيه هنا على طول.</div>';
+    } else {
+      h += cardKind(c) + cardCat(c) + cardDays(c) + cardTop(c);
+    }
+    h += cardIncome(c);
+    h += cardDebt();
+    h += cardMissing(c);
+    h += '<button type="button" data-s132old="1" style="display:block;width:100%;box-sizing:border-box;border:0;border-radius:16px;padding:13px;margin:4px 0 0;font:inherit;font-weight:800;font-size:15px;background:#fff;color:#4B3F9E;box-shadow:0 1px 4px #0001">📅 تفصيل يوم / أسبوع</button>';
+    h += '<div style="font-size:11.5px;color:#8C88A3;line-height:1.8;margin:10px 2px 0">الأرقام كلها من اللي مسجل في رايق على الجهاز ده. أي بند من غير مبلغ مش داخل في الإجمالي، وبيظهر تحت «ناقص».</div>';
+    return h;
+  }
+
+  function root() { return document.getElementById('sum132'); }
+
+  function paint() {
+    var r = root();
+    if (!r) return;
+    var body = r.querySelector('.s132body');
+    if (body) body.innerHTML = build();
+  }
+
+  function open(ymv) {
+    if (ymv) SM = ymv;
+    var r = root();
+    if (!r) {
+      r = document.createElement('div');
+      r.id = 'sum132';
+      r.innerHTML = '<div class="s132top">'
+        + '<button type="button" class="s132back" id="sum132-x">‹ المصروفات</button>'
+        + '<div class="s132ttl">ملخص المصروفات</div></div>'
+        + '<div class="s132body"></div>';
+      document.body.appendChild(r);
+      r.querySelector('#sum132-x').onclick = function () { close(); };
+      r.addEventListener('click', function (ev) {
+        var t = ev.target;
+        var mb = t && t.closest ? t.closest('[data-s132m]') : null;
+        if (mb) {
+          ev.preventDefault(); ev.stopPropagation();
+          SM = shift(ym(), +mb.getAttribute('data-s132m'));
+          if (SM > curYm()) SM = curYm();
+          paint();
+          try { r.querySelector('.s132body').scrollTop = 0; } catch (e) {}
+          return;
+        }
+        var ob = t && t.closest ? t.closest('[data-s132old]') : null;
+        if (ob) {
+          ev.preventDefault(); ev.stopPropagation();
+          close();
+          try { if (typeof window.__sum94 === 'function') window.__sum94(); } catch (e) {}
+        }
+      });
+    }
+    r.style.display = 'flex';
+    r.classList.add('on');
+    paint();
+    try { r.querySelector('.s132body').scrollTop = 0; } catch (e) {}
+  }
+  function close() {
+    var r = root();
+    if (r) { r.style.display = 'none'; r.classList.remove('on'); }
+  }
+  window.__sum132Open = open;
+  window.__sum132Close = close;
+
+  /* زر «ملخص المصروفات» الموجود في تاب المصروفات يفتح الشاشة الجديدة */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('#sum94btn');
+    if (!b) return;
+    try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
+    open();
+  }, true);
+
+  /* زر الرجوع في الموبايل يقفل الشاشة الأول */
+  var _tl = window.topLayer;
+  if (typeof _tl === 'function') {
+    window.topLayer = function () {
+      var r = root();
+      if (r && r.style.display && r.style.display !== 'none') return function () { close(); };
+      return _tl.apply(this, arguments);
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
