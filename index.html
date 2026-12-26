@@ -1851,7 +1851,9 @@ function vHome(){
      +'<div class="hmr"><button data-offmain="1" style="background:#F1EFF8;color:#5A5575;font-size:14px;padding:8px">📂 حدّث كمان نسخة Drive</button></div></div>';
     if(!OFFH&&!OFFB)setTimeout(offPrep,60);
   }
-  var T3=[['when','📅','تو دو ليست','#E7E1FF','#4B3F9E'],['hab','🌿','العادات اليومية','#D8F1DF','#1F5E3C'],['where','📍','أماكن','#FFF1BF','#7C4A03'],['ppl','📇','جهات','#D6F3F1','#14615C'],['rx','💊','بحث عن دواء','#FFE3E3','#9B2C2C'],['work','💼','الشغل','#E3F0D5','#2F5D1E'],['wt','⚖️','الوزن','#DCE9FB','#1E4E8C'],['exp','🧾','المصروفات','#FFE8D6','#8A3B12']];
+  /* seq129: كل تاب في التطبيق له اسم عربي وأيقونة هنا. أي تاب جديد بيتضاف هنا،
+     ومفيش أي مفتاح داخلي (زي sleep أو prio) بيظهر للمستخدم. */
+  var T3=[['when','📅','تو دو ليست','#E7E1FF','#4B3F9E'],['hab','🌿','العادات اليومية','#D8F1DF','#1F5E3C'],['goals','🎯','أهدافي','#FFF1BF','#7C4A03'],['where','📍','أماكن','#FFF1BF','#7C4A03'],['ppl','📇','جهات','#D6F3F1','#14615C'],['rx','💊','بحث عن دواء','#FFE3E3','#9B2C2C'],['work','💼','الشغل','#E3F0D5','#2F5D1E'],['wt','⚖️','الوزن','#DCE9FB','#1E4E8C'],['exp','🧾','المصروفات','#FFE8D6','#8A3B12'],['sleep','😴','النوم','#E6E1F7','#4B3F9E'],['prio','🧭','الأولويات','#DDF0D2','#1F5E3C']];
   var TL=window.TABLAB||{};TABS.forEach(function(k){var f=0;T3.forEach(function(t){if(t[0]===k)f=1});if(!f)T3.push([k,'🧩',TL[k]||k,'#E4E1F0','#3A3552'])});
   T3.sort(function(a,b){var x=TABS.indexOf(a[0]),y=TABS.indexOf(b[0]);return (x<0?99:x)-(y<0?99:y)});
   h+='<div class="hmg">';
@@ -6936,7 +6938,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-26 02:40';
+  var BUILD = '2026-12-26 02:55';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -12051,13 +12053,13 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var t = noteOf(cid);
     var d = document.createElement('div');
     d.id = 'note96';
-    d.style.cssText = 'margin:14px 0 96px;border-radius:16px;padding:12px 14px;line-height:1.65;' + (t
+    d.style.cssText = 'margin:14px 0 10px;border-radius:16px;padding:12px 14px;line-height:1.65;' + (t
       ? 'background:#FFF9E6;border:1px solid #F0E0A8'
       : 'background:#F4F2FB;border:1px dashed #CFC7E8');
-    d.innerHTML = t
-      ? '<div style="font-weight:800;font-size:13.5px;color:#7C4A03;margin-bottom:4px">📝 ملاحظة التاب</div>'
-        + '<div style="font-size:15.5px;font-weight:700;color:#3A3552;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(t) + '</div>'
-      : '<div style="font-size:14px;font-weight:700;color:#6B6880">📝 مفيش ملاحظة على التاب ده — دوس 📝 اللي فوق تضيف واحدة</div>';
+    /* seq129: لو مفيش ملاحظة، البلوك مش بيظهر خالص — القلم فوق كفاية */
+    if (!t) { d.style.display = 'none'; return d; }
+    d.innerHTML = '<div style="font-weight:800;font-size:13.5px;color:#7C4A03;margin-bottom:4px">📝 ملاحظة التاب</div>'
+      + '<div style="font-size:15.5px;font-weight:700;color:#3A3552;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(t) + '</div>';
     return d;
   }
 
@@ -13775,6 +13777,95 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   window.__ryqPull118 = run;
   setTimeout(function () { try { run(); } catch (e) {} }, 4000);
   setTimeout(function () { try { run(); } catch (e) {} }, 13000);
+})();
+</script>
+
+<style id="fit129">
+/* seq129: الشاشة كلها متاحة للسكرول — مفيش حاجة مقطوعة تحت شريط التابات */
+html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
+/* الأدوات اللي فوق أصغر، والمحتوى الأساسي هو اللي كبير */
+#main [data-qbar]{margin:0 0 10px !important}
+#main [data-qbar]{align-items:center !important}
+#main [data-qbar] button{height:46px !important;min-height:46px !important;max-height:46px !important;flex:1 1 0 !important;align-self:center !important;font-size:15px !important;padding:4px 8px !important;border-radius:14px !important;line-height:1.1 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+#main [data-wk="go:exp"]{padding:7px 10px !important;font-size:14px !important;border-radius:12px !important}
+#main [data-wk96]{padding:7px 9px !important;font-size:14px !important;border-radius:12px !important;min-height:0 !important}
+#main .exphdr{margin:0 0 6px !important;padding:0 !important}
+/* مفيش تراكب: زرار التسجيل بيبعد عن الكارت اللي فوقه وبيرسم فوقه */
+#main [data-wk^="addx:"]{margin-top:16px !important;position:relative;z-index:1}
+</style>
+<script>
+/* ===== seq129: مساحة تنفّس تحت في كل التابات =====
+   شريط التابات ثابت فوق الشاشة، فآخر عنصر في أي تاب لازم يبقى فوقه مساحة
+   تسمح إنه يتسكرول لحد ما يبان كامل. بنحطها inline important عشان مفيش
+   ستايل تاني يلغيها. */
+(function () {
+  if (window.__RYQ_PAD129) return; window.__RYQ_PAD129 = 1;
+  function pad() {
+    try {
+      var m = document.getElementById('main');
+      if (!m) return;
+      m.style.setProperty('padding-bottom', 'calc(var(--navh103,64px) + 34px)', 'important');
+      m.style.setProperty('scroll-padding-bottom', 'calc(var(--navh103,64px) + 34px)', 'important');
+    } catch (e) {}
+  }
+  pad();
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); pad(); return out; };
+  }
+  window.addEventListener('resize', function () { setTimeout(pad, 80); });
+  setTimeout(pad, 600); setTimeout(pad, 1800);
+})();
+</script>
+
+<script>
+/* ===== seq129: فحص أسماء وأيقونات كل التابات =====
+   بيلف على كل تاب في الشريط وعلى كل تايل في الرئيسية، وبيطبع أي تاب ناقصه
+   اسم عربي أو أيقونته الحقيقية (يعني كان بيطلع مفتاح داخلي أو 🧩).
+   بيتنادى لوحده مرة عند الفتح، وبيتاح كـ window.__ryqTabAudit() للاختبار. */
+(function () {
+  if (window.__RYQ_TABAUDIT) return; window.__RYQ_TABAUDIT = 1;
+
+  function keys() {
+    var out = [], i;
+    try { for (i = 0; i < TABS.length; i++) if (out.indexOf(TABS[i]) < 0) out.push(TABS[i]); } catch (e) {}
+    try { var nb = document.querySelectorAll('#nav button'); for (i = 0; i < nb.length; i++) { var k = nb[i].getAttribute('data-t'); if (k && out.indexOf(k) < 0) out.push(k); } } catch (e) {}
+    return out;
+  }
+
+  function hasArabic(t) { return /[\u0621-\u064A]/.test(String(t || '')); }
+
+  window.__ryqTabAudit = function () {
+    var ks = keys(), bad = [], dupNav = [], seen = {}, i, k;
+    var nb = document.querySelectorAll('#nav button');
+    for (i = 0; i < nb.length; i++) {
+      k = nb[i].getAttribute('data-t');
+      if (seen[k]) dupNav.push(k); else seen[k] = 1;
+    }
+    for (i = 0; i < ks.length; i++) {
+      k = ks[i];
+      var nb1 = document.querySelector('#nav button[data-t="' + k + '"]');
+      var tl1 = document.querySelector('.hmg button[data-hgo="' + k + '"]');
+      var navTxt = nb1 ? String(nb1.textContent || '') : '';
+      var tileTxt = tl1 ? String(tl1.textContent || '') : '';
+      /* الاسم: من تايل الرئيسية لو موجود، وإلا من زرار الشريط */
+      var nameTxt = (tileTxt || navTxt).replace(/[^\u0621-\u064A\u0640\s]/g, '').trim();
+      if (!nameTxt || nameTxt === k) bad.push(k + ': مفيش اسم عربي');
+      if (tileTxt && tileTxt.indexOf('🧩') >= 0) bad.push(k + ': تايل الرئيسية أيقونته افتراضية');
+      if (navTxt && navTxt.indexOf('🧩') >= 0) bad.push(k + ': أيقونة الشريط افتراضية');
+      if (tileTxt && tileTxt.indexOf(k) >= 0 && !hasArabic(tileTxt.replace(k, ''))) bad.push(k + ': المفتاح الداخلي ظاهر');
+    }
+    return { tabs: ks, bad: bad, navDuplicates: dupNav };
+  };
+
+  setTimeout(function () {
+    try {
+      var r = window.__ryqTabAudit();
+      if (r.bad.length || r.navDuplicates.length) {
+        try { console.warn('فحص التابات:', JSON.stringify(r)); } catch (e) {}
+      }
+    } catch (e) {}
+  }, 2200);
 })();
 </script>
 
