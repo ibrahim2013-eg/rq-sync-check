@@ -439,7 +439,7 @@ body:has(#main.habmode) #hd b{font-size:13px}
     <button data-t="rx"><span>💊</span>دواء</button>
     <button data-t="exp"><span>🧾</span>المصروفات</button>
     <button data-t="work"><span>💼</span>الشغل</button>
-    <button data-t="wt"><span>⚖️</span>الوزن</button><button data-t="sleep"><span>😴</span>النوم</button>
+    <button data-t="wt"><span>⚖️</span>الوزن</button><button data-t="sleep"><span>😴</span>النوم</button><button data-t="prio"><span>🧭</span>الأولويات</button>
   </div>
 </div>
 <div id="toast"><div id="tmsg"></div><button id="tund">تراجع</button></div>
@@ -2533,7 +2533,7 @@ function vTrackOld(){
   return h;
 }
 /* ---------- تنقل بالسحب وزرار الرجوع ---------- */
-var TABS=['when','hab','goals','where','ppl','rx','exp','work','wt','sleep'];
+var TABS=['when','hab','goals','where','ppl','rx','exp','work','wt','sleep','prio'];
 function pushTab(){}
 function goTabStep(d){var i=TABS.indexOf(/^(track|bad|chart)$/.test(tab)?'hab':tab),j=i+d;if(j<0||j>=TABS.length)return;tab=TABS[j];sub=null;render();pushTab()}
 var BK={last:0},BKD=0;
@@ -5662,9 +5662,15 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     document.getElementById('lb-b1').onclick = function () { window.lbExport(); };
     document.getElementById('lb-b2').onclick = function () { window.lbImport(); };
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 1200); });
-  else setTimeout(mount, 1200);
-  setInterval(mount, 2500);
+  /* seq128: الكارت بيتحط في نفس لحظة الرسم (مفيش تأخير ١٢٠٠ مللي ولا ظهور مفاجئ بعد ثانية)،
+     وبيتشاف تاني بعد أي تنقّل عشان ما يختفيش. */
+  function mountSoon() { try { mount(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSoon);
+  else mountSoon();
+  var _rM = window.render;
+  if (typeof _rM === 'function') {
+    window.render = function () { var out = _rM.apply(this, arguments); try { mount(); } catch (e) {} return out; };
+  }
 })();
 
 </script>
@@ -6930,7 +6936,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-26 00:55';
+  var BUILD = '2026-12-26 02:40';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7296,7 +7302,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       return out;
     };
   }
-  setTimeout(function () { try { if (tab === 'home') render(); } catch (e) {} }, 900);
 })();
 </script>
 
@@ -13300,7 +13305,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <style>
 /* التاب العاشر: خلي أزرار الشريط تتقسم بالتساوي بدل ما واحد يتزنق لصفر */
 #nav button{min-width:0 !important}
-@media (max-width:345px){
+@media (max-width:430px){
   #nav{overflow-x:auto !important;overflow-y:hidden !important;justify-content:flex-start !important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #nav::-webkit-scrollbar{display:none}
   #nav button{flex:0 0 auto !important;min-width:58px !important;white-space:nowrap;font-size:10.5px !important}
@@ -13725,8 +13730,19 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return n;
   }
 
+  /* seq128: لو مفيش توكن جاهز، بنحاول نجيبه بصمت (prompt=none) من غير أي شاشة.
+     لو جوجل مش سامح، بنرجع من غير أي حاجة — مفيش إزعاج ومفيش فتح شاشة. */
+  function ensureTok() {
+    if (hasTok()) return Promise.resolve(true);
+    var g = gd();
+    if (!g || typeof g.silent !== 'function') return Promise.resolve(false);
+    return g.silent().then(function (ok) { return !!ok; }, function () { return false; });
+  }
+
   function run() {
-    if (!hasTok()) return Promise.resolve('no-token');
+    return ensureTok().then(function (ok) { if (!ok) return 'no-token'; return go(); }).catch(function () { return 'skip'; });
+  }
+  function go() {
     return find().then(function (f) {
       if (!f) { return create().then(function () { return 'created'; }); }
       return read(f.id).then(function (t) {
@@ -13763,6 +13779,170 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </script>
 
 <script>
+/* ===== seq128: تاب «الأولويات» — مصفوفة أيزنهاور جوه رايق =====
+   أربع خانات: عاجل ومهم / مهم مش عاجل / عاجل مش مهم / مش عاجل ومش مهم.
+   اللي جاي من بياناته هو (الدين، صافي الشغل، هدف الاستغفار، ثابت الشهر)
+   بيتحسب من بيانات رايق نفسها ومش بيتخزن ولا بيتعدل. وأولوياته هو بيضيفها
+   بإيده وبتتحفظ في بياناته (cfg|wk|set.prio). مفيش أي نص شخصي في الكود. */
+(function () {
+  if (window.__RYQ_PRIO) return; window.__RYQ_PRIO = 1;
+
+  var QS = [
+    { k: 'u', t: 'عاجل ومهم', ic: '🔥', bg: '#FFE3E3', fg: '#9B2C2C', d: 'ده اللي بيوقف حياتك لو ما اتعملش' },
+    { k: 'i', t: 'مهم مش عاجل', ic: '🌱', bg: '#DDF0D2', fg: '#1F5E3C', d: 'ده اللي بيبني اللي جاي' },
+    { k: 'n', t: 'عاجل مش مهم', ic: '⏱️', bg: '#FFF1BF', fg: '#7C4A03', d: 'مستعجل بس مش بيغيّر حاجة' },
+    { k: 'nn', t: 'مش عاجل ومش مهم', ic: '🗂️', bg: '#EFEBFC', fg: '#4B3F9E', d: 'لو اتشال مش هيحصّل حاجة' }
+  ];
+
+  var EDIT = null;
+  function ar2(n) { try { return ar(n); } catch (e) { return String(n); } }
+  function jl(n) { try { return wF(n); } catch (e) { return String(n); } }
+  function ymNow() { try { return wMon(); } catch (e) { return new Date().toISOString().slice(0, 7); } }
+
+  function store() {
+    var st = wSet(), p = st.prio;
+    if (!p || typeof p !== 'object') p = {};
+    ['u', 'i', 'n', 'nn'].forEach(function (k) { if (!Array.isArray(p[k])) p[k] = []; });
+    return { st: st, p: p };
+  }
+  function save(p) { var x = store(); x.st.prio = p; wSetPut(x.st); }
+
+  /* البنود اللي بتيجي من بياناته — للعرض بس، مش بتتحفظ */
+  function autoItems() {
+    var out = { u: [], i: [], n: [], nn: [] }, ym = ymNow();
+    try {
+      var d = dTot();
+      if (d > 0) out.u.push({ t: 'عليك دين ' + jl(d) + ' ج', go: 'debt' });
+    } catch (e) {}
+    try {
+      [['ph', 'الصيدلية'], ['cc', 'شغل الكول سنتر']].forEach(function (j) {
+        var w = null;
+        try { w = wJob(j[0], ym); } catch (e) { w = null; }
+        if (w && w.total != null && w.total > 0) out.i.push({ t: j[1] + ': صافي ' + jl(w.total) + ' ج', go: 'work' });
+      });
+    } catch (e) {}
+    try {
+      var tot = istSum(IST.days), tg = TG();
+      if (tg > 0) out.i.push({ t: 'هدف الاستغفار: ' + ar2(tot) + ' من ' + ar2(tg), go: 'goals' });
+    } catch (e) {}
+    try {
+      var rows = wGet('cfg|wk|e|' + ym, []) || [], fx = 0, i;
+      for (i = 0; i < rows.length; i++) if (rows[i] && rows[i].c === 'fix') fx += Number(rows[i].a) || 0;
+      if (fx > 0) out.i.push({ t: 'ثابت الشهر: ' + jl(fx) + ' ج', go: 'exp' });
+    } catch (e) {}
+    return out;
+  }
+
+  function card(q, autos, mine) {
+    var h = '<div style="background:' + q.bg + ';color:' + q.fg + ';border-radius:20px;padding:12px 13px;box-shadow:0 1px 6px #0001">';
+    h += '<div style="font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:6px">'
+      + '<span>' + q.ic + ' ' + q.t + '</span>'
+      + '<span style="font-size:13px;opacity:.75">' + ar2(autos.length + mine.length) + '</span></div>';
+    h += '<div style="font-size:11.5px;opacity:.72;margin:2px 0 8px;line-height:1.5">' + q.d + '</div>';
+    if (!autos.length && !mine.length) h += '<div style="font-size:13px;opacity:.6;padding:6px 0">فاضي</div>';
+    autos.forEach(function (a) {
+      h += '<div style="background:#ffffffb8;border-radius:12px;padding:8px 10px;margin:0 0 6px;font-size:13.5px;font-weight:700;line-height:1.5">'
+        + esc(a.t) + '</div>';
+    });
+    mine.forEach(function (m, idx) {
+      h += '<div style="background:#fff;border-radius:12px;padding:8px 10px;margin:0 0 6px;display:flex;align-items:flex-start;gap:8px">'
+        + '<span style="flex:1;font-size:13.5px;font-weight:700;line-height:1.5">' + esc(m.t) + '</span>'
+        + '<button type="button" data-pdel="' + q.k + ':' + idx + '" aria-label="مسح" style="flex:0 0 28px;height:28px;border:0;border-radius:9px;background:#00000010;color:inherit;font:inherit;font-weight:800">✕</button></div>';
+    });
+    if (EDIT === q.k) {
+      h += '<div style="margin-top:6px;background:#fff;border-radius:12px;padding:8px">'
+        + '<input id="pin-' + q.k + '" type="text" inputmode="text" placeholder="اكتب الأولوية" style="width:100%;box-sizing:border-box;border:1px solid #D9D4EC;border-radius:10px;padding:10px;font:inherit;font-size:15px;color:#2B2A3A" />'
+        + '<div style="display:flex;gap:8px;margin-top:8px">'
+        + '<button type="button" data-psave="' + q.k + '" style="flex:1;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:800;font-size:14px;background:#2E9C6A;color:#fff">حفظ</button>'
+        + '<button type="button" data-pcancel="1" style="flex:0 0 84px;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:800;font-size:14px;background:#E4E1F0;color:#3A3552">إلغاء</button></div></div>';
+    } else {
+      h += '<button type="button" data-padd="' + q.k + '" style="width:100%;margin-top:2px;border:0;border-radius:12px;padding:10px;font:inherit;font-weight:800;font-size:14px;background:#ffffffcc;color:inherit">➕ ضيف</button>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  window.vPrio = function () {
+    var ym = ymNow(), A = autoItems(), S2 = store().p;
+    var h = '';
+    h += '<div style="font-weight:800;font-size:24px;margin:2px 0 4px">🧭 الأولويات</div>';
+    h += '<div style="font-size:13px;color:#6B6880;line-height:1.6;margin:0 0 12px">اللي مستحق قريب فوق، واللي بيبني اللي جاي جنبه. البنود اللي من بياناتك بتتحدث لوحدها، واللي بتضيفه إنت بيتحفظ.</div>';
+    h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
+    QS.forEach(function (q) { h += card(q, A[q.k] || [], (S2[q.k] || [])); });
+    h += '</div>';
+    var MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var lbl = ym;
+    try { var pp = String(ym).split('-'); lbl = MN[(parseInt(pp[1], 10) || 1) - 1] + ' ' + ar2(parseInt(pp[0], 10)); } catch (e) {}
+    h += '<div style="font-size:12px;color:#8C88A3;line-height:1.7;margin:12px 0 4px">الشهر: ' + esc(lbl) + ' · البنود اللي بتيجي من بياناتك بتتحدث لوحدها ومش بتتعدل من هنا.</div>';
+    return h;
+  };
+
+  function addTo(k) { EDIT = k; render(); setTimeout(function () { try { var i = document.getElementById('pin-' + k); if (i) i.focus(); } catch (e) {} }, 60); }
+  function saveTo(k) {
+    var i = document.getElementById('pin-' + k);
+    var t = String((i && i.value) || '').replace(/^\s+|\s+$/g, '');
+    if (!t) { try { toast('اكتب حاجة الأول'); } catch (e) {} return; }
+    var x = store(), p = x.p;
+    p[k] = p[k] || [];
+    p[k].push({ id: 'p' + Date.now(), t: t.slice(0, 80) });
+    save(p); EDIT = null; render();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target, el = null;
+    while (t && t !== document) {
+      if (t.getAttribute && (t.getAttribute('data-padd') !== null || t.getAttribute('data-pdel') !== null || t.getAttribute('data-psave') !== null || t.getAttribute('data-pcancel') !== null)) { el = t; break; }
+      t = t.parentNode;
+    }
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    var a = el.getAttribute('data-padd');
+    if (a) { addTo(a); return; }
+    var sv = el.getAttribute('data-psave');
+    if (sv) { saveTo(sv); return; }
+    if (el.getAttribute('data-pcancel') !== null) { EDIT = null; render(); return; }
+    var d = String(el.getAttribute('data-pdel') || ''), k = d.split(':')[0], i = parseInt(d.split(':')[1], 10) || 0;
+    var x = store(), p = x.p;
+    if (p[k] && p[k][i]) { p[k].splice(i, 1); save(p); render(); toast('اتشالت'); }
+  }, true);
+
+  /* التاب في الشريط + الرسم */
+  function ensureNav() {
+    try {
+      var nv = document.getElementById('nav');
+      if (nv && !nv.querySelector('[data-t="prio"]')) {
+        var b = document.createElement('button');
+        b.setAttribute('data-t', 'prio');
+        b.innerHTML = '<span>🧭</span>الأولويات';
+        nv.appendChild(b);
+      }
+      if (window.TABS && TABS.indexOf('prio') < 0) TABS.push('prio');
+      if (window.NAVDEF && NAVDEF.indexOf('prio') < 0) NAVDEF.push('prio');
+      var o = null;
+      try { o = wGet('cfg|nav', null); } catch (e) { o = null; }
+      if (o && o.length && o.indexOf('prio') < 0) { o = o.slice(); o.push('prio'); wPut('cfg|nav', o); }
+    } catch (e) {}
+  }
+  ensureNav();
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () {
+      var out = _r.apply(this, arguments);
+      try {
+        if (typeof tab !== 'undefined' && tab === 'prio') {
+          ensureNav();
+          var m = document.getElementById('main');
+          if (m) m.innerHTML = window.vPrio();
+        }
+      } catch (e) {}
+      return out;
+    };
+  }
+})();
+</script>
+
+<script>
 /* ===== seq127: رايق يسحب «rayeq-dua.json» من درايفه لوحده =====
    الدعاء الشخصي مش في الكود: بيتكتب في ملف خاص في درايفه، والتطبيق بيسحبه
    ويحفظه في بياناته (cfg|wk|set.dua)، وبعدها بيفضّي الملف. الإصدارات القديمة
@@ -13777,8 +13957,19 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function hasTok() { try { var g = gd(); return !!(g && g.tokenNow && g.tokenNow()); } catch (e) { return false; } }
   function call(u, o) { var g = gd(); if (!g || !g.api) return Promise.reject(new Error('no-gd')); return g.api(u, o); }
 
+  /* seq128: لو مفيش توكن جاهز، بنحاول نجيبه بصمت (prompt=none) من غير أي شاشة.
+     لو جوجل مش سامح، بنرجع من غير أي حاجة — مفيش إزعاج ومفيش فتح شاشة. */
+  function ensureTok() {
+    if (hasTok()) return Promise.resolve(true);
+    var g = gd();
+    if (!g || typeof g.silent !== 'function') return Promise.resolve(false);
+    return g.silent().then(function (ok) { return !!ok; }, function () { return false; });
+  }
+
   function run() {
-    if (!hasTok()) return Promise.resolve('no-token');
+    return ensureTok().then(function (ok) { if (!ok) return 'no-token'; return go(); }).catch(function () { return 'skip'; });
+  }
+  function go() {
     var q = encodeURIComponent("name = '" + NAME + "' and trashed = false");
     return call(API + '?spaces=drive&q=' + q + '&fields=' + encodeURIComponent('files(id,name,size)') + '&pageSize=5')
       .then(function (r) { return r.json(); })
