@@ -6940,7 +6940,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-26 03:25';
+  var BUILD = '2026-12-27 13:30';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -13778,9 +13778,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       });
     }).catch(function () { return 'skip'; });
   }
-  window.__ryqPull118 = run;
-  setTimeout(function () { try { run(); } catch (e) {} }, 4000);
-  setTimeout(function () { try { run(); } catch (e) {} }, 13000);
+  /* seq133: كل محاولة بتتسجل (وقت + نتيجة) عشان تبان في شاشة النسخة الاحتياطية */
+  var _run118 = run;
+  window.__ryqPull118 = function () {
+    return _run118().then(function (r) { try { window.__pullStat('addrows', r); } catch (e) {} return r; },
+      function () { try { window.__pullStat('addrows', 'skip'); } catch (e) {} return 'skip'; });
+  };
+  setTimeout(function () { try { window.__ryqPull118(); } catch (e) {} }, 4000);
+  setTimeout(function () { try { window.__ryqPull118(); } catch (e) {} }, 13000);
 })();
 </script>
 
@@ -14205,9 +14210,13 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
           });
       }).catch(function () { return 'skip'; });
   }
-  window.__ryqPullDua = run;
-  setTimeout(function () { try { run(); } catch (e) {} }, 6000);
-  setTimeout(function () { try { run(); } catch (e) {} }, 15000);
+  var _runDua = run;
+  window.__ryqPullDua = function () {
+    return _runDua().then(function (r) { try { window.__pullStat('dua', r); } catch (e) {} return r; },
+      function () { try { window.__pullStat('dua', 'skip'); } catch (e) {} return 'skip'; });
+  };
+  setTimeout(function () { try { window.__ryqPullDua(); } catch (e) {} }, 6000);
+  setTimeout(function () { try { window.__ryqPullDua(); } catch (e) {} }, 15000);
 })();
 </script>
 
@@ -14362,6 +14371,81 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
   window.__phImg120 = { open: open, close: close, save: savePng, html: html };
 })();
 </script>
+<style id="pullstat133">
+#pullstat133{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#F4F2FB;border:1px dashed #CFC7E8}
+#pullstat133,#pullstat133 *{font-size:13px !important;font-weight:700 !important;line-height:1.75 !important;color:#3A3552 !important;letter-spacing:0 !important}
+#pullstat133 div{margin:0 0 4px}
+#pullstat133 div:last-child{margin:0}
+#pullstat133 b{font-weight:800 !important}
+</style>
+<script>
+/* ===== seq133: سطر «آخر محاولة سحب من درايف» =====
+   السحب بيسجّل كل محاولة (وقت + نتيجة) في بياناته، والسطر ده بيظهر جوه كارت
+   جوجل درايف في شاشة النسخة الاحتياطية. قراءة بس — مابيعدّلش أي حاجة. */
+(function () {
+  if (window.__RYQ_PS133) return; window.__RYQ_PS133 = 1;
+  var K = 'rayeq.pullstat';
+  var TXT = {
+    applied: 'تم السحب ✓', same: 'مفيش جديد', empty: 'الملف فاضي',
+    none: 'مفيش ملف في درايف', 'no-token': 'مفيش جلسة جوجل في التطبيق — محتاج ربط جوجل مرة واحدة',
+    created: 'جهّزت ملف جديد', 'not-addrows': 'الملف مش ملف رايق', 'bad-json': 'الملف مش مقروء',
+    rejected: 'الملف مرفوض', skip: 'مش قادر أوصل لجوجل', error: 'خطأ'
+  };
+  var NAME = { addrows: 'ملف الإضافات', dua: 'ملف الدعاء' };
+
+  window.__pullStat = function (src, res) {
+    try {
+      var o = null;
+      try { o = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { o = null; }
+      if (!o || typeof o !== 'object' || !o.addrows) o = {};
+      if (o.at) o = {};                      /* صيغة قديمة: سطر واحد */
+      o[src || 'addrows'] = { at: Date.now(), res: String(res || '') };
+      localStorage.setItem(K, JSON.stringify(o));
+    } catch (e) {}
+    try { draw(); } catch (e) {}
+  };
+
+  function when(ms) {
+    try {
+      var d = new Date(ms);
+      var t = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' }) + ' · ' + t;
+    } catch (e) { return ''; }
+  }
+
+  function draw() {
+    var box = document.getElementById('rayeq-drive-box');
+    if (!box) return;
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { o = null; }
+    var d = document.getElementById('pullstat133');
+    if (!d || !box.contains(d)) {
+      d = document.createElement('div');
+      d.id = 'pullstat133';
+      box.appendChild(d);
+    }
+    var rows = [], k;
+    if (o) for (k in o) if (o.hasOwnProperty(k) && o[k] && o[k].at) rows.push([k, o[k]]);
+    if (!rows.length) { d.textContent = 'آخر محاولة سحب من درايف: لسه مفيش محاولة'; return; }
+    rows.sort(function (a, b) { return b[1].at - a[1].at; });
+    var h = '';
+    rows.forEach(function (r) {
+      h += '<div>' + (NAME[r[0]] || r[0]) + ': <b>' + (TXT[r[1].res] || r[1].res) + '</b>'
+        + ' <span style="opacity:.65;font-weight:600">(' + when(r[1].at) + ')</span></div>';
+    });
+    d.innerHTML = h;
+  }
+
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); try { draw(); } catch (e) {} return out; };
+  }
+  setTimeout(function () { try { draw(); } catch (e) {} }, 1600);
+  setTimeout(function () { try { draw(); } catch (e) {} }, 5000);
+  setInterval(function () { try { draw(); } catch (e) {} }, 4000);
+})();
+</script>
+
 <style id="sum132css">
 #sum132{position:fixed;inset:0;z-index:1450;background:#F3F0FA;display:none;flex-direction:column}
 #sum132.on{display:flex}
