@@ -1899,7 +1899,6 @@ function exportTab(t){if(t==='hab'||t==='chart'||t==='work')t='track';
 var OFFH=null,OFFB=0;
 function offPrep(){
   if(window.__OFFAPP||OFFB||!hasGS())return;OFFB=1;OFFH=null;try{sync();tsync()}catch(e){}
-  if(tab==='home')render();
   setTimeout(function(){google.script.run.withSuccessHandler(function(r){OFFB=0;OFFH=(r&&r.html)?r:-1;if(OFFH!==-1)OFFH.t=Date.now();if(tab==='home')render()}).withFailureHandler(function(){OFFB=0;OFFH=-1;if(tab==='home')render()}).getOfflineHtml()},2200)}
 function offSave(){
   if(OFFB){toast('ثانية، بجهّز آخر نسخة...');return}
@@ -3297,8 +3296,25 @@ function wkAct(a){
   if(k==='mm'){wM=wMShift(ym,+p[1]);render();return}
   if(k==='yy'){wM=(+ym.slice(0,4)+ +p[1])+'-'+ym.slice(5);render();return}
   if(k==='in'||k==='out'){var job=p[1],n=wToday(),t=wNowT();
-    if(k==='in'){r=wRec(n.slice(0,7));r[job].sh.push({id:wid(),d:n,i:t,o:0});wRecPut(n.slice(0,7),r);toast('اتسجل دخولك الساعة '+t12(t));return}
-    var done=false;[n.slice(0,7),wMShift(n.slice(0,7),-1)].forEach(function(mm){if(done)return;var rr=wRec(mm);rr[job].sh.forEach(function(s){if(!s.o&&!done){s.o=1;s.od=n;s.to=t;done=true;if(!wMin(s)){s.o=0;s.od='';s.to='';toast('الخروج لازم يبقى بعد الدخول');done=true;return}wRecPut(mm,rr);toast('اتسجل خروجك الساعة '+t12(t))}})});return}
+    /* seq135: «دخلت» مش بتضيف شفت تاني لو فيه شفت مفتوح بالفعل.
+       ده كان بيخلي الشفت الأصلي (١:٣٠ م) يتعوّر بشفت جديد، والعدّاد يبدأ من صفر. */
+    if(k==='in'){var op0=null;try{op0=wOpenShift(job)}catch(e){op0=null}
+      if(op0){toast('إنت داخل أصلاً من '+t12(op0[1].i)+' ('+dLabel(op0[1].d)+')');return}
+      r=wRec(n.slice(0,7));r[job].sh.push({id:wid(),d:n,i:t,o:0});wRecPut(n.slice(0,7),r);toast('اتسجل دخولك الساعة '+t12(t));return}
+    /* seq135: «خرجت» بتقفل الشفت المفتوح دايمًا — ومش بترفض لو الوقت لسه في نفس الدقيقة.
+       ولو وقت الخروج طلع قبل الدخول (شفت عدّى نص الليل) بنحسب الخروج تاني يوم. */
+    var done=false;[n.slice(0,7),wMShift(n.slice(0,7),-1)].forEach(function(mm){if(done)return;var rr=wRec(mm);rr[job].sh.forEach(function(s){if(!s.o&&!done){
+      s.o=1;s.od=n;s.to=t;done=true;
+      /* لو وقت الخروج أقل من وقت الدخول على نفس اليوم، يبقى الشفت عدّى نص الليل → الخروج تاني يوم.
+         غير كده (نفس الدقيقة مثلًا) بنقفل الشفت زي ما هو وبنقبل ٠ دقيقة، ومش بنرفض. */
+      if(String(t)<String(s.i||'')){
+        try{var d2=new Date(s.d+'T'+s.i+':00');d2.setDate(d2.getDate()+1);s.od=dkey(d2)}catch(e){}
+      }
+      wRecPut(mm,rr);
+      var mm2=wMin(s);
+      toast(mm2?('اتسجل خروجك الساعة '+t12(s.to)+' — الشفت '+wHM(mm2)):'اتقفل الشفت');
+      return;}})});
+    return}
   if(k==='addsh'){wShiftForm(p[1],ym,null);return}
   if(k==='sh'){wShiftForm(p[1],ym,p[2]);return}
   if(k==='rate'){var job2=p[1];st=wSet();wkOpen('الأساس الشهري',[{l:'الأساس (جنيه) — بيتقسم على '+ar(st[job2].d),t:'number',v:wBase(job2,ym)},{l:'المقسوم عليه',t:'number',v:st[job2].d}],function(v){var b=wNum(v[0]),d=wNum(v[1])||26;if(b<=0){toast('اكتب رقم صح');return false}
@@ -6956,7 +6972,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-27 21:55';
+  var BUILD = '2026-12-27 22:40';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -9377,7 +9393,16 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
 <script>
 /* RYQ_POKE */
-(function(){var n=0;function poke(){try{if(typeof render==='function'&&document.getElementById('main'))render()}catch(e){}if(++n<4)setTimeout(poke,400)}setTimeout(poke,200)})();
+/* seq135: كان هنا «poke» بيعمل render أربع مرات (٢٠٠/٦٠٠/١٠٠٠/١٤٠٠ مللي) بعد كل فتح،
+   وده اللي كان بيهدّ الرئيسية ويعيد بناءها وهي واقفة. بقى رندر واحد بس،
+   وبس لو الشاشة لسه فاضية أو على رسالة «بفتح رايق» — يعني مفيش أي هدم للرسمة الأولى. */
+(function(){var done=0;function poke(){try{
+  if(done)return;
+  var m=document.getElementById('main');
+  if(!m)return;
+  var t=(m.textContent||'');
+  if(m.children.length<=1&&/بفتح رايق/.test(t)){done=1;if(typeof render==='function')render();}
+}catch(e){}}setTimeout(poke,300);setTimeout(poke,900)})();
 </script>
 <!-- ===== drive card + native event bridge (appended) ===== -->
 <script>
@@ -14451,6 +14476,35 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
   if (typeof _r === 'function') {
     window.render = function () { var out = _r.apply(this, arguments); setTimeout(function () { place(); tick(); }, 40); return out; };
   }
+})();
+</script>
+
+<script>
+/* ===== seq135: تاب «الشغل» يفتح على أول صفحته دايمًا =====
+   العيب: لو كان آخر حاجة فتحتها جوه الشغل كانت «أكل ثابت» (أو أي فئة مصاريف)،
+   الحالة دي بتفضل محفوظة، فأول ما تدوس تايل «الشغل» من الرئيسية كانت بتفتح
+   على نفس الفئة بدل صفحة الشغل. الحل: أول ما تدخل تاب الشغل من أي تاب تاني،
+   بنرجّع حالته الداخلية لأول صفحة. التنقّل جوه الشغل نفسه مش بيتأثر. */
+(function () {
+  if (window.__RYQ_WFRESH135) return; window.__RYQ_WFRESH135 = 1;
+  var last = null;
+  var _r = window.render;
+  if (typeof _r !== 'function') return;
+  window.render = function () {
+    try {
+      var t = (typeof tab !== 'undefined') ? tab : null;
+      if (t === 'work' && last !== 'work') {
+        try { if (typeof wsub !== 'undefined') wsub = null; } catch (e) {}
+        try { if (typeof wFromA !== 'undefined') wFromA = 0; } catch (e) {}
+        try { if (typeof wM !== 'undefined') wM = null; } catch (e) {}
+        try { if (typeof wItem !== 'undefined') wItem = ''; } catch (e) {}
+        try { if (typeof wForm !== 'undefined') wForm = null; } catch (e) {}
+      }
+      if (t && t !== 'work') { try { if (typeof wsub !== 'undefined') wsub = null; } catch (e) {} }
+      last = t;
+    } catch (e) {}
+    return _r.apply(this, arguments);
+  };
 })();
 </script>
 
