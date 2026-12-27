@@ -6964,7 +6964,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-27 23:03';
+  var BUILD = '2026-12-27 23:26';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7141,7 +7141,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     { t: 'لا يَتَمَنَّيَنَّ أحدٌ منكم الموتَ لضُرٍّ نزل به، فإن كان لا بدَّ فاعلًا فليقل: اللهم أحيني ما كانت الحياةُ خيرًا لي، وتوفّني إذا كانت الوفاةُ خيرًا لي', s: 'البخاري ومسلم' },
     { t: 'لا إله إلا الله العظيم الحليم، لا إله إلا الله رب العرش العظيم، لا إله إلا الله رب السماوات ورب الأرض ورب العرش الكريم', s: 'البخاري ومسلم' },
     { t: 'اللهم رحمتك أرجو، فلا تكلني إلى نفسي طرفة عين، وأصلح لي شأني كله، لا إله إلا أنت', s: 'أبو داود' },
-    { t: 'اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضَلَع الدين وغلبة الرجال', s: 'البخاري' }
+    { t: 'اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضَلَع الدين وغلبة الرجال', s: 'البخاري' },
+    { t: 'أعوذ بكلمات الله التامات التي لا يجاوزهن بر ولا فاجر، من شر ما خلق وذرأ وبرأ، ومن شر ما ينزل من السماء، ومن شر ما يعرج فيها، ومن شر ما ذرأ في الأرض، ومن شر ما يخرج منها، ومن شر فتن الليل والنهار، ومن شر كل طارق إلا طارقًا يطرق بخير يا رحمن.',
+      s: 'رواه أحمد (١٥٤٩٩)، وابن أبي شيبة (٢٤٠٦٨)، والنسائي في الكبرى، والطبراني في الدعاء — عن عبد الرحمن بن خنبش. صححه الألباني، وقال ابن باز: إسناده صحيح.',
+      n: 'سبب الدعاء — جاءت الشياطين إلى النبي ﷺ وفيهم شيطان بشعلة نار، فقال جبريل: قل هذا.' }
   ];
 
   function copyTxt(txt) {
@@ -7169,12 +7172,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
   /* seq127: كروت الشاشة بترتيبها — نص النسخ بيتاخد من الليستة دي بنفس ترتيب الكروت */
   var COPIES = [];
-  function addCard(txt, src, big) { COPIES.push(txt); return dcard(txt, src, COPIES.length - 1, big); }
+  function addCard(txt, src, big, note) { COPIES.push(txt); return dcard(txt, src, COPIES.length - 1, big, note); }
 
-  function dcard(txt, src, idx, big) {
+  function dcard(txt, src, idx, big, note) {
     var h = '<div style="background:#fff;border-radius:20px;padding:15px 16px 12px;margin:0 0 12px;box-shadow:0 1px 6px #0001">'
       + '<div style="font-size:' + (big ? '17.5px' : '17px') + ';line-height:2.05;color:#2B2A3A;white-space:pre-line">' + esc(txt) + '</div>';
-    if (src) h += '<div style="font-size:12.5px;color:#8C88A3;margin:8px 0 0">' + esc(src) + '</div>';
+    if (src) h += '<div style="font-size:13px;color:#6B6880;margin:8px 0 0;line-height:1.9">' + esc(src) + '</div>';
+    /* seq138: سطر سبب الدعاء — صغير ومقروء تحت المصدر */
+    if (note) h += '<div style="font-size:13px;color:#8C88A3;margin:6px 0 0;line-height:1.9">' + esc(note) + '</div>';
     h += '<button type="button" data-bscopy="' + idx + '" style="margin-top:10px;border:0;border-radius:14px;padding:11px 18px;font:inherit;font-weight:800;font-size:15px;background:#EFEBFC;color:#4B3F9E">📋 نسخ</button>';
     h += '</div>';
     return h;
@@ -7237,7 +7242,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if (pd) h += '<div style="margin:14px 0 10px">' + addCard(pd, '', false) + '</div>';
     h += addCard(SUFI, '', false);
     h += '<div style="margin:18px 0 10px;font-weight:800;font-size:19px">أدعية الكرب</div>';
-    for (var ki = 0; ki < KARB.length; ki++) h += addCard(KARB[ki].t, KARB[ki].s, true);
+    for (var ki = 0; ki < KARB.length; ki++) h += addCard(KARB[ki].t, KARB[ki].s, true, KARB[ki].n);
     h += '<div style="margin:14px 0 6px;font-weight:800;font-size:17px">هات عمل حاجة دلوقتي</div>';
     h += '<button type="button" id="bs-walk" style="width:100%;box-sizing:border-box;border:0;border-radius:18px;background:#DDF0D2;color:#1F5E3C;font:inherit;font-weight:800;font-size:19px;padding:18px 14px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px">'
       + '<span>🚶 امشي ١٠ دقايق</span><span id="bs-walk-t" style="font-size:17px;opacity:.9">١٠:٠٠</span></button>';
