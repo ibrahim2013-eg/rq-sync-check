@@ -6964,7 +6964,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-27 23:26';
+  var BUILD = '2026-12-27 23:38';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7200,6 +7200,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     try { if (typeof window.render === 'function') window.render(); } catch (e) {}
   }
   try { window.__bsClose = close; } catch (e) {}
+  try { window.__bsOpen = open; } catch (e) {}
 
   function mmss(s) {
     var m = Math.floor(s / 60), r = s % 60;
@@ -14978,6 +14979,49 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
   if(typeof _r==='function'){window.render=function(){var o=_r.apply(this,arguments);try{move()}catch(e){}return o;};}
   try{new MutationObserver(function(){if(window.__t137)return;window.__t137=setTimeout(function(){window.__t137=0;move()},60);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
   setInterval(move,1500);
+})();
+</script>
+
+<script>
+/* ===== seq139: تايلات «طاقة زيادة» و«زلة» تظهر من أول رسمة =====
+   كانوا بيتضافوا بعد الرسم عن طريق wrapper على render، وأول رسمة في البرنامج
+   بتحصل قبل ما الـwrapper يتركّب، فكانوا بيغيبوا لحد أول رندر تاني.
+   هنا بنتأكد إنهم موجودين في شبكة الرئيسية من أول لحظة — من غير أي رندر زيادة. */
+(function(){
+  if(window.__RYQ_TILES139)return; window.__RYQ_TILES139=1;
+  function mkBoost(g){
+    var b=document.createElement('button');
+    b.setAttribute('data-boost','1');
+    b.style.cssText='background:#FDE7F3;color:#8A1B5A';
+    b.innerHTML='<span>⚡</span>طاقة زيادة';
+    b.onclick=function(){try{if(typeof window.__bsOpen==='function')window.__bsOpen()}catch(e){}};
+    g.appendChild(b);
+    return b;
+  }
+  function mkZla(g){
+    var b=document.createElement('button');
+    b.setAttribute('data-zla','1');
+    b.style.cssText='background:#E8F1EE;color:#1F4A3F';
+    b.innerHTML='<span>🕊️</span>زلة';
+    g.appendChild(b);
+    return b;
+  }
+  function ensure(){
+    try{
+      if(typeof tab==='undefined'||tab!=='home')return;
+      var g=document.querySelector('#main .hmg'); if(!g)return;
+      var b=g.querySelector('[data-boost]'), z=g.querySelector('[data-zla]');
+      if(!b)b=mkBoost(g);
+      if(!z)z=mkZla(g);
+      if(b&&b.parentNode===g&&g.lastElementChild!==b&&g.lastElementChild!==z)g.appendChild(b);
+      if(z&&z.parentNode===g&&g.lastElementChild!==z)g.appendChild(z);
+    }catch(e){}
+  }
+  window.__tiles139=ensure;
+  try{new MutationObserver(function(){if(window.__t139)return;window.__t139=setTimeout(function(){window.__t139=0;ensure()},60);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  setInterval(ensure,1500);
+  document.addEventListener('DOMContentLoaded',function(){setTimeout(ensure,150);setTimeout(ensure,700);});
+  setTimeout(ensure,150);
 })();
 </script>
 </body>
