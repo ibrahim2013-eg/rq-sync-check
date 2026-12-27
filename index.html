@@ -6964,7 +6964,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-27 22:57';
+  var BUILD = '2026-12-27 23:03';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -14949,5 +14949,31 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
 </script>
 
 
+
+<script>
+/* ===== seq137: تابات الأقسام أول حاجة في صفحة المصروفات =====
+   المواصلات وأكل ثابت وأي قسم تاني فوق خالص، وتحتها الزراير العريضة والبيانات.
+   الترتيب اللي هو عمله بالسحب بيتحفظ زي ما هو، والسحب شغال عادي. */
+(function(){
+  if(window.__RYQ_EXPTOP137)return; window.__RYQ_EXPTOP137=1;
+  function move(){
+    try{
+      if(typeof tab==='undefined'||tab!=='exp')return;
+      if(String(wsub||'')!=='exp')return;
+      var m=document.getElementById('main'); if(!m)return;
+      var el=m.querySelector('[data-wk^="go:x:"]'); if(!el)return;
+      var box=el;
+      while(box&&box.parentNode&&box.parentNode!==m)box=box.parentNode;
+      if(!box||box.parentNode!==m)return;
+      if(m.firstElementChild!==box)m.insertBefore(box,m.firstElementChild);
+    }catch(e){}
+  }
+  window.__expTop137=move;
+  var _r=window.render;
+  if(typeof _r==='function'){window.render=function(){var o=_r.apply(this,arguments);try{move()}catch(e){}return o;};}
+  try{new MutationObserver(function(){if(window.__t137)return;window.__t137=setTimeout(function(){window.__t137=0;move()},60);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  setInterval(move,1500);
+})();
+</script>
 </body>
 </html>
