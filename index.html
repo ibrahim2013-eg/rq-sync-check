@@ -2984,15 +2984,28 @@ function wBack(to,label){return '<button class="hback" data-wk="go:'+to+'">‹ '
 function wFaint(t){return '<div class="wfm">'+t+'</div>'}
 function wOpenShift(job){var ym=dkey(new Date()).slice(0,7),o=null;[ym,wMShift(ym,-1)].forEach(function(mm){wRec(mm)[job].sh.forEach(function(x){if(!x.o)o=[mm,x]})});return o}
 function wDoneToday(job){var n=wToday(),r=wRec(n.slice(0,7))[job],x=null,i;for(i=0;i<r.sh.length;i++){var q=r.sh[i];if(q.o&&q.to&&q.d===n&&wMin(q))x=q}if(!x)for(i=0;i<r.sh.length;i++){var q2=r.sh[i];if(q2.o&&q2.to&&q2.od===n&&wMin(q2))x=q2}return x?'خلصت النهاردة · '+t12(x.i)+' ← '+t12(x.to)+' ('+wHM(wMin(x))+')':'لسه ما دخلتش النهاردة'}
+/* seq134: عدّاد الوقت اللي عدّى من «دخلت» — بيتحدث كل دقيقة من غير أي ريفريش.
+   بيرجع نص جاهز بالعربي، والفاصل بيحدّث العناصر اللي عليها data-elp بس. */
+function wElapsedText(ts){
+  if(ts==null)return '';
+  var m=Math.max(0,Math.floor((Date.now()-ts)/60000)),hh=Math.floor(m/60),mm=m%60,s='عدى ';
+  function hrs(n){return ar(n)+(n===1?' ساعة':(n===2?' ساعتين':(n>=3&&n<=10?' ساعات':' ساعة')))}
+  function mins(n){return ar(n)+(n===1?' دقيقة':(n===2?' دقيقتين':(n>=3&&n<=10?' دقايق':' دقيقة')))}
+  if(hh&&mm)s+=hrs(hh)+' و'+mins(mm);
+  else if(hh)s+=hrs(hh);
+  else s+=mins(mm);
+  return s;
+}
 function wAttCard(){
   var h='<div class="wcard" style="background:#EAF4FF">'
    +'<div style="font-weight:800;font-size:16px;margin-bottom:2px">⏱️ الحضور والانصراف</div>';
   [['ph','🏪 الصيدلية'],['cc','🎧 شغل']].forEach(function(j){
-    var o=wOpenShift(j[0]);
+    var o=wOpenShift(j[0]),st=o?wTs(o[1].d,o[1].i):null;
     h+='<div class="wkln"><div data-wk="goa:'+j[0]+'" style="flex:1;cursor:pointer"><b>'+j[1]+' ‹</b><small>'+(o?'داخل من '+t12(o[1].i)+' · '+dLabel(o[1].d):wDoneToday(j[0]))+'</small></div>'
       +(o?'<button style="background:#E8A93B;color:#2B2A3A" data-wk="out:'+j[0]+'">🏁 خرجت</button>'
          :'<button style="background:#3FA796;color:#fff" data-wk="in:'+j[0]+'">⏱️ دخلت</button>')
-      +'</div>';
+      +'</div>'
+      +(o&&st!=null?'<div data-elp="'+st+'" style="font-size:13.5px;font-weight:800;color:#8A5A00;background:#FFF6DA;border-radius:12px;padding:7px 10px;margin:0 0 6px;text-align:center">'+wElapsedText(st)+'</div>':'');
   });
   h+='<button class="wrow" data-wk="go:att" style="margin-top:6px"><span>📋 سجل الحضور (كل الأيام)</span><b>‹</b></button>';
   h+='<button class="wrow" data-wk="go:pay" style="margin-top:5px"><span>💵 المرتب — هاخد كام وهخصم كام</span><b>‹</b></button>';
@@ -3035,7 +3048,9 @@ function vAtt(){
   [['ph','🏪 الصيدلية'],['cc','🎧 شغل']].forEach(function(j){
     var job=j[0],J=wJob(job,ym),o=wOpenShift(job),sh=J.sh.slice().sort(function(a,b){return (wTs(b.d,b.i)||0)-(wTs(a.d,a.i)||0)});
     h+='<div class="wcard"><div style="font-weight:800;font-size:16px">'+j[1]+'</div>';
-    if(o)h+='<div class="wkop">داخل من '+t12(o[1].i)+' ('+dLabel(o[1].d)+')</div><button class="prim" style="background:#E8A93B;color:#2B2A3A" data-wk="out:'+job+'">🏁 خرجت دلوقتي</button>';
+    if(o){var _st=wTs(o[1].d,o[1].i);h+='<div class="wkop">داخل من '+t12(o[1].i)+' ('+dLabel(o[1].d)+')</div>'
+      +(_st!=null?'<div data-elp="'+_st+'" style="font-size:14px;font-weight:800;color:#8A5A00;background:#FFF6DA;border-radius:12px;padding:8px 10px;margin:6px 0 0;text-align:center">'+wElapsedText(_st)+'</div>':'')
+      +'<button class="prim" style="background:#E8A93B;color:#2B2A3A" data-wk="out:'+job+'">🏁 خرجت دلوقتي</button>';}
     else h+='<button class="prim" style="background:#3FA796;margin-top:8px" data-wk="in:'+job+'">⏱️ دخلت دلوقتي</button>';
     h+='<div class="h2" style="margin:10px 0 4px">أيام '+wMName(ym)+' ('+ar(sh.length)+')</div>';
     if(!sh.length)h+='<div class="empty"><b>🕐</b>لسه مفيش أيام مسجلة الشهر ده</div>';
@@ -3048,8 +3063,9 @@ function vAtt(){
 function vWork(){
   var ym=wMon(),I=wIncome(ym),h='';
   if(!wsub){
-    h+=wMBar();
+    /* seq134: الحضور والانصراف أول حاجة فوق خالص قبل شريط الشهر وأي حاجة تانية */
     h+=wAttCard();
+    h+=wMBar();
     h+='<div class="wtot"><div>إجمالي دخل '+wMName(ym)+'</div><b>'+wF(I.total)+' ج'+(I.part?' <small>(جزئي)</small>':'')+'</b>'+wFaint((I.part?'جزئي: فيه مبلغ غير محدد مش محسوب. ':'')+'شغل '+wF(I.cc)+' + الصيدلية '+wF(I.ph)+' + أدوية '+wF(I.med)+' + شغل تاني '+wF(I.gov)+' + استثمار '+wF(I.inv))+'</div>';
     h+='<div class="hbg"><button class="hbig" style="background:#D8F1DF;color:#1F5E3C" data-wk="go:inc"><span>💰</span>الدخل<small>الشهر ده: '+wF(I.total)+' ج</small></button>'
      +'<button class="hbig" style="background:#FFE8D6;color:#8A3B12" data-wk="go:exp"><span>🧾</span>المصروفات<small>الشهر ده: '+wF(wExpTotal(ym))+' ج</small></button></div>';
@@ -6940,7 +6956,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-27 13:30';
+  var BUILD = '2026-12-27 21:55';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -14371,6 +14387,73 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
   window.__phImg120 = { open: open, close: close, save: savePng, html: html };
 })();
 </script>
+<script>
+/* ===== seq134: العدّاد الحي بتاع «عدى …» =====
+   بيدوّر على أي عنصر عليه data-elp (وقت البداية بالمللي) ويحدّث نصه كل دقيقة.
+   مابيعملش رندر ولا بيلمس أي حاجة تانية، فالصفحة ثابتة. */
+(function () {
+  if (window.__RYQ_ELP134) return; window.__RYQ_ELP134 = 1;
+  function tick() {
+    try {
+      var els = document.querySelectorAll('[data-elp]'), i, ts;
+      for (i = 0; i < els.length; i++) {
+        ts = Number(els[i].getAttribute('data-elp'));
+        if (!isFinite(ts)) continue;
+        var txt = (typeof window.wElapsedText === 'function') ? window.wElapsedText(ts) : '';
+        if (txt && els[i].textContent !== txt) els[i].textContent = txt;
+      }
+    } catch (e) {}
+  }
+  try { window.wElapsedText = wElapsedText; } catch (e) {}
+
+  /* الحضور والانصراف أول حاجة في صفحة الشغل، والعدّاد تحت الصف المفتوح */
+  function place() {
+    try {
+      if (typeof tab === 'undefined' || tab !== 'work') return;
+      if (typeof wsub !== 'undefined' && wsub) return;
+      var m = document.getElementById('main');
+      if (!m) return;
+      var card = null, kids = m.children, i;
+      for (i = 0; i < kids.length; i++) {
+        if ((kids[i].textContent || '').indexOf('الحضور والانصراف') >= 0) { card = kids[i]; break; }
+      }
+      if (!card) return;
+      if (m.firstElementChild !== card) m.insertBefore(card, m.firstElementChild);
+      ['cc', 'ph'].forEach(function (job) {
+        var o = null;
+        try { o = (typeof wOpenShift === 'function') ? wOpenShift(job) : null; } catch (e) { o = null; }
+        if (!o || !o[1]) return;
+        var st = null;
+        try { st = wTs(o[1].d, o[1].i); } catch (e) { st = null; }
+        if (st == null) return;
+        var btn = card.querySelector('[data-wk="out:' + job + '"]');
+        if (!btn) return;
+        var row = btn.parentNode;
+        if (!row) return;
+        var nx = row.nextElementSibling;
+        if (nx && nx.getAttribute && nx.getAttribute('data-elp') !== null) {
+          nx.setAttribute('data-elp', String(st));
+          var t = (typeof window.wElapsedText === 'function') ? window.wElapsedText(st) : '';
+          if (t && nx.textContent !== t) nx.textContent = t;
+          return;
+        }
+        var d = document.createElement('div');
+        d.setAttribute('data-elp', String(st));
+        d.style.cssText = 'font-size:13.5px;font-weight:800;color:#8A5A00;background:#FFF6DA;border-radius:12px;padding:7px 10px;margin:0 0 6px;text-align:center';
+        d.textContent = (typeof window.wElapsedText === 'function') ? window.wElapsedText(st) : '';
+        row.parentNode.insertBefore(d, row.nextSibling);
+      });
+    } catch (e) {}
+  }
+  setInterval(function () { tick(); place(); }, 20000);
+  setTimeout(function () { place(); tick(); }, 800);
+  var _r = window.render;
+  if (typeof _r === 'function') {
+    window.render = function () { var out = _r.apply(this, arguments); setTimeout(function () { place(); tick(); }, 40); return out; };
+  }
+})();
+</script>
+
 <style id="pullstat133">
 #pullstat133{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#F4F2FB;border:1px dashed #CFC7E8}
 #pullstat133,#pullstat133 *{font-size:13px !important;font-weight:700 !important;line-height:1.75 !important;color:#3A3552 !important;letter-spacing:0 !important}
