@@ -6964,7 +6964,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-27 23:38';
+  var BUILD = '2026-12-28 12:00';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -14487,7 +14487,10 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
         try { if (typeof wItem !== 'undefined') wItem = ''; } catch (e) {}
         try { if (typeof wForm !== 'undefined') wForm = null; } catch (e) {}
       }
-      if (t && t !== 'work') { try { if (typeof wsub !== 'undefined') wsub = null; } catch (e) {} }
+      /* seq141: كان بيفضّي wsub مع أي رندر خارج تاب الشغل — وده كان بيكسر
+         تابات المصروفات (الفئة بتتفتح وبعدين ترجع للشبكة على طول).
+         التفضية بتحصل بس لما نسيب تاب الشغل. */
+      if (last === 'work' && t !== 'work') { try { if (typeof wsub !== 'undefined') wsub = null; } catch (e) {} }
       last = t;
     } catch (e) {}
     return _r.apply(this, arguments);
@@ -15022,6 +15025,80 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
   setInterval(ensure,1500);
   document.addEventListener('DOMContentLoaded',function(){setTimeout(ensure,150);setTimeout(ensure,700);});
   setTimeout(ensure,150);
+})();
+</script>
+
+<script>
+/* ===== seq140: المصروفات — بنود سريعة ظاهرة + مفيش قفزة لفوق مع أي ضغطة =====
+   (١) البند اللي بيتضيف من «+ بند جديد» كان بيتحفظ ومش بيظهر في صفحة المصروفات،
+       رغم إن الرسالة بتقول «هتلاقيه فوق». هنا بنعرض «بنود سريعة» تحت شبكة التابات
+       وفيها كل البنود — دوسة واحدة تسجّل المصروف.
+   (٢) أي إعادة رسم جوه شاشة الفئة كانت بترجّع السكرول لأول الشاشة. بنحفظ الموضع
+       قبل الرسم ونرجّعه بعده، إلا لو إنت اللي غيّرت الشاشة. */
+(function(){
+  if(window.__RYQ_EXP140)return; window.__RYQ_EXP140=1;
+
+  /* --- (١) بنود سريعة في صفحة المصروفات --- */
+  function quick(){
+    try{
+      if(typeof tab==='undefined'||tab!=='exp')return;
+      if(String(wsub||'')!=='exp')return;
+      var m=document.getElementById('main'); if(!m)return;
+      if(m.querySelector('.qgrid'))return;
+      if(typeof window.__qTop!=='function')return;
+      var html=''; try{html=window.__qTop()||''}catch(e){html=''}
+      if(!html)return;
+      var box=document.createElement('div');
+      box.id='qtop140';
+      box.style.cssText='margin:12px 0 0';
+      box.innerHTML=html;
+      var el=m.querySelector('[data-wk^="go:x:"]'), cats=null;
+      if(el){var b=el;while(b&&b.parentNode&&b.parentNode!==m)b=b.parentNode;if(b&&b.parentNode===m)cats=b}
+      if(cats&&cats.nextSibling)m.insertBefore(box,cats.nextSibling);
+      else if(cats)m.appendChild(box);
+      else m.insertBefore(box,m.firstElementChild);
+    }catch(e){}
+  }
+
+  /* --- (٢) حفظ موضع السكرول --- */
+  var paneSC=0, pageSC=0;
+  document.addEventListener('scroll',function(e){
+    try{
+      var t=e.target;
+      if(!t||!t.id&&t!==document)return;
+      if(t.id==='exppane')paneSC=t.scrollTop;
+      else if(t.id==='main')pageSC=t.scrollTop;
+    }catch(x){}
+  },true);
+
+  var _r=window.render;
+  if(typeof _r==='function'){
+    window.render=function(){
+      var sub0=String((typeof wsub==='undefined'?'':wsub)||'');
+      try{var p0=document.getElementById('exppane');if(p0)paneSC=p0.scrollTop;
+        var m0=document.getElementById('main');if(m0)pageSC=m0.scrollTop;}catch(e){}
+      var y0=pageSC;
+      var out=_r.apply(this,arguments);
+      try{
+        var sub1=String((typeof wsub==='undefined'?'':wsub)||'');
+        var same=(sub0===sub1);
+        var p=document.getElementById('exppane');
+        var m2=document.getElementById('main');
+        if(p){
+          if(same&&paneSC>0)p.scrollTop=paneSC;
+          else if(!same){p.scrollTop=0;paneSC=0}
+        }else if(same&&y0>0&&m2){
+          /* شاشة المصروفات نفسها: السكرول على #main مش على الصفحة */
+          m2.scrollTop=y0;
+        }
+        quick();
+      }catch(e){}
+      return out;
+    };
+  }
+  try{new MutationObserver(function(){if(window.__q140)return;window.__q140=setTimeout(function(){window.__q140=0;quick()},60);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  setInterval(quick,1200);
+  setTimeout(quick,200);
 })();
 </script>
 </body>
