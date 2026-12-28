@@ -2971,7 +2971,7 @@ function wMed(ym){var L=lgGet(),t=0;L.forEach(function(x){if(x.c==='med'&&String
 function wIncome(ym){var c=wJob('cc',ym),p=wJob('ph',ym),g=wGov(ym),v=wInv(ym);var iv=wRec(ym).inv;var md=wMed(ym);return {cc:c.total,ph:p.total,gov:g,inv:v,med:md,part:!!((p.tu&&p.sh.length)||p.dedu||(iv.paid&&!iv.a)),total:r2(c.total+p.total+g+v+md)}}
 /* seq136: ترتيب تابات المصروفات الافتراضي — المواصلات الأول، وبعدها الأكل، وبعدهم الباقي.
    ولو هو رتّبهم بنفسه بالسحب، ترتيبه هو اللي يتحفظ ويتقدّم على الافتراضي. */
-var WCATS=[['tr','🚌','مواصلات','#DDEBFF'],['fd','🍲','أكل ثابت','#DDF0D2'],['elc','⚡','كهرباء','#FFF3B0'],['fix','🏠','ثابتة (إيجار وغيره)','#FFE8D6'],['sp','🧴','مكملات','#E6DDF8'],['md','💊','أدوية','#FFE0EC'],['pc','🛒','مشتريات (حاجة حاجة)','#FFF0C4']];
+var WCATS=[['tr','🚌','مواصلات','#DDEBFF'],['fd','🍲','أكل ثابت','#DDF0D2'],['elc','⚡','كهرباء','#FFF3B0'],['sad','🤲','الصدقة والزكاة','#E6F4F1'],['fix','🏠','ثابتة (إيجار وغيره)','#FFE8D6'],['sp','🧴','مكملات','#E6DDF8'],['md','💊','أدوية','#FFE0EC'],['pc','🛒','مشتريات (حاجة حاجة)','#FFF0C4']];
 function expIcon(n,e){var ic=String(e==null?'':e).trim();if(ic&&ic!=='🧾')return ic;var s=String(n||'').replace(/[\u0640\u064B-\u0652\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim();var M=[['فطار','🍳'],['غدا','🍲'],['عشاء','🍽️'],['سحور','🥣'],['قهوة','☕'],['شاي','🍵'],['حلويات','🍰'],['فاكهة','🍎'],['ساندوتش','🥪'],['عصير','🥤'],['مياه','💧'],['بنزين','⛽'],['هدية','🎁'],['صيانة','🔧']];var w=s.split(' '),i,j,t;for(i=0;i<w.length;i++){t=w[i];if(t.length>3&&t.slice(0,2)==='ال')t=t.slice(2);for(j=0;j<M.length;j++)if(t===M[j][0])return M[j][1]}return '🧾'}
 function wCats(){var c=WCATS.map(function(x){return x.slice()}),st=wSet(),i,cols=['#FFF0C4','#D9F2EE','#FCE3C9','#D4EAF9'];(st.cats||[]).forEach(function(x,i2){c.push([x.id,expIcon(x.n,x.e),x.n,cols[i2%4]])});
   var ov=(st.catov||{});c.forEach(function(x){if(ov[x[0]]){if(ov[x[0]].n)x[2]=ov[x[0]].n}});
@@ -6964,7 +6964,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-28 12:45';
+  var BUILD = '2026-12-28 17:42';
   window.__BUILD = BUILD;
 
   function hard() {
