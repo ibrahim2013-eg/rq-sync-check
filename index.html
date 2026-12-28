@@ -6964,7 +6964,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-28 17:50';
+  var BUILD = '2026-12-28 19:05';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -15525,6 +15525,290 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
   if(typeof _r==='function'){window.render=function(){var out=_r.apply(this,arguments);try{place()}catch(e){}return out}}
   try{new MutationObserver(function(){if(window.__s147)return;window.__s147=setTimeout(function(){window.__s147=0;place()},60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setInterval(place,1500);
+})();
+</script>
+
+<script>
+/* ===== seq148: سحب الإضافات من درايف بشكل موثوق + حالة ظاهرة =====
+   كان بيحاول مرتين بس بعد الفتح ولو الجلسة مش جاهزة بيسكت خالص، فالملف يفضل مستني ساعات.
+   هنا: محاولة عند الفتح، وعند الرجوع للتطبيق (visibilitychange/focus/pageshow)،
+   وإعادة محاولة عند الفشل، وسطر صغير في المصروفات يقول آخر سحب إيه ومحتاج إيه. */
+(function(){
+  if(window.__RYQ_PULL148)return; window.__RYQ_PULL148=1;
+  var KEY='cfg|pull148', tries=0, lastRun=0, busy=false;
+
+  function rec(o){try{var st=wSet();st.pull148=o;wSetPut(st)}catch(e){}}
+  function got(){try{return (wSet()||{}).pull148||null}catch(e){return null}}
+  function clock(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+  function hasGd(){try{return !!(window.__gd&&window.__gd.api)}catch(e){return false}}
+  function hasTok(){try{return !!(window.__gd&&window.__gd.tokenNow&&window.__gd.tokenNow())}catch(e){return false}}
+
+  function run(why){
+    if(busy)return Promise.resolve('busy');
+    if(!hasGd()){
+      rec({at:Date.now(),res:'no-gd',why:why||''});
+      return Promise.resolve('no-gd');
+    }
+    busy=true; tries++; lastRun=Date.now();
+    var p=(typeof window.__ryqPull144==='function')?window.__ryqPull144():(typeof window.__ryqPull118==='function'?window.__ryqPull118():Promise.resolve('none'));
+    return Promise.resolve(p).then(function(r){
+      busy=false;
+      var prev=got()||{}, lastN=Number(prev.last)||0;
+      var rr=String(r||'skip');
+      if(rr.indexOf('applied:')===0)lastN=Number(rr.split(':')[1])||0;
+      rec({at:Date.now(),res:rr,why:why||'',last:lastN});
+      try{paint()}catch(e){}
+      /* إعادة محاولة عند الفشل — ٣ مرات كحد أقصى في الجلسة */
+      if((r==='no-token'||r==='skip')&&tries<3){
+        setTimeout(function(){run('retry')},tries===1?20000:60000);
+      }
+      return r;
+    },function(){busy=false;rec({at:Date.now(),res:'skip'});return 'skip'});
+  }
+  window.__ryqPull148=run;
+
+  function label(){
+    var g=got();
+    if(!hasGd())return 'السحب من درايف مش متاح في النسخة دي — نزّل آخر نسخة.';
+    if(!g)return 'لسه ما اتعملش أي محاولة سحب.';
+    var at=g.at?clock():'';
+    var r=String(g.res||'');
+    if(r.indexOf('applied:')===0)return 'آخر سحب '+at+' · اتضاف '+ar(Number(r.split(':')[1])||0)+' بند';
+    if(r==='same')return 'آخر سحب '+at+' · مفيش جديد'+(Number(g.last)>0?(' · آخر إضافة '+ar(Number(g.last))+' بند'):'');
+    if(r==='empty')return 'آخر سحب '+at+' · الملف فاضي';
+    if(r==='none')return 'آخر سحب '+at+' · مفيش ملف في درايف';
+    if(r==='no-token')return 'محتاج تسجيل دخول جوجل عشان السحب يشتغل.';
+    if(r==='created')return 'آخر سحب '+at+' · اتجهّز ملف الاستيراد';
+    if(r==='skip')return 'آخر سحب '+at+' · ماقدرتش أوصل لجوجل — جرّب تاني.';
+    return 'آخر سحب '+at+' · '+r;
+  }
+  function needsLogin(){var g=got();return !!(g&&String(g.res)==='no-token')}
+
+  function paint(){
+    try{
+      if(typeof tab==='undefined'||tab!=='exp')return;
+      if(String(wsub||'')!=='exp')return;
+      var m=document.getElementById('main'); if(!m)return;
+      var box=document.getElementById('pull148');
+      var h='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between">'
+        +'<div style="flex:1 1 180px;font-size:12.5px;color:#6B6880;line-height:1.7">🔄 '+label()+'</div>'
+        +'<button type="button" data-pull148="now" style="border:0;border-radius:12px;padding:9px 12px;font:inherit;font-weight:800;font-size:13px;background:#EFEBFC;color:#4B3F9E">جرّب دلوقتي</button>'
+        +(needsLogin()?'<button type="button" data-pull148="login" style="border:0;border-radius:12px;padding:9px 12px;font:inherit;font-weight:800;font-size:13px;background:#1E7A45;color:#fff">سجّل دخول جوجل</button>':'')
+        +'</div>';
+      if(!box){
+        box=document.createElement('div');
+        box.id='pull148';
+        box.style.cssText='background:#F4F2FB;border:1px dashed #CFC7E8;border-radius:14px;padding:10px 12px;margin:12px 0 0';
+        m.appendChild(box);
+      }
+      if(box.innerHTML!==h)box.innerHTML=h;
+    }catch(e){}
+  }
+
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-pull148')))t=t.parentNode;
+    if(!t||t===document)return;
+    var k=t.getAttribute('data-pull148');
+    e.preventDefault(); e.stopPropagation();
+    if(k==='now'){tries=0;try{toast('بجرّب السحب…')}catch(x){};run('manual').then(function(r){try{toast('نتيجة السحب: '+r)}catch(x){}});return}
+    if(k==='login'){
+      try{
+        if(window.__gd&&typeof window.__gd.login==='function'){
+          toast('بفتح تسجيل دخول جوجل…');
+          Promise.resolve(window.__gd.login()).then(function(){tries=0;return run('after-login')},function(){});
+        }else{toast('تسجيل الدخول مش متاح هنا')}
+      }catch(x){}
+    }
+  },true);
+
+  /* المحاولات: عند الفتح + كل رجوع للتطبيق */
+  function kick(why){tries=0;run(why)}
+  setTimeout(function(){kick('open')},5000);
+  setTimeout(function(){run('open2')},15000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){run('visible')},1200)});
+  window.addEventListener('focus',function(){setTimeout(function(){run('focus')},1200)});
+  window.addEventListener('pageshow',function(){setTimeout(function(){run('pageshow')},1200)});
+
+  var _r=window.render;
+  if(typeof _r==='function'){window.render=function(){var out=_r.apply(this,arguments);try{paint()}catch(e){}return out}}
+  try{new MutationObserver(function(){if(window.__p148)return;window.__p148=setTimeout(function(){window.__p148=0;paint()},80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setInterval(paint,2000);
+})();
+</script>
+
+<script>
+/* ===== seq149: «🍗 بيت العز» — منيو المطعم كامل بالكود (مفيش صور) =====
+   البيانات من ملف المنيو اللي اتبعت (١٤ قسم، ١٢٠ صنف). للتبديل: غيّر MENU149 بس. */
+var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ورستوران بيت العز","address":"زهراء مدينة نصر","phones":["02/20483456","01142772473","01006219344","01025414444","01222468444","01115743644","01222588482","01278887406"],"facebook":"كباب ورستوران بيت العز - زهراء مدينة نصر","currency":"EGP","source":"صور منيو مطعم بيت العز (٢ صورة) - مستخرج بالكامل، من غير أي إضافات"},"sections":[{"n":"ركن الوجبات","items":[{"n":"وجبة الباشا","v":"فرخة ورق","a":150,"d":"١/٨ كفتة + ١/٨ فرخة ورق + خلطة"},{"n":"وجبة الباشا","v":"فرخة صدر","a":170,"d":"١/٨ كفتة + ١/٨ فرخة صدر + خلطة"},{"n":"وجبة بيت العز","v":"فرخة ورق","a":120,"d":"١/٨ كفتة + ١/٨ فرخة ورق + خلطة"},{"n":"وجبة بيت العز","v":"فرخة صدر","a":140,"d":"١/٨ كفتة + ١/٨ فرخة صدر + خلطة"},{"n":"وجبة بيت العز العائلية","a":750,"d":"٤ كفتة + فرخة تكا + ٢ خضار سادة + ٤ أرز سادة + ١ لتر بيبسي + طبق بطاطس يوم فريت"},{"n":"١/٤ فراخ ورق + أرز سادة","a":80},{"n":"١/٤ فراخ صدر + أرز سادة","a":110},{"n":"١/٤ كفتة","a":100},{"n":"١/٤ كفتة + أرز سادة","a":110},{"n":"وجبة ميكس جريل","a":200,"d":"١/٨ كباب + ١/٨ كفتة + ١/٨ شيش طاووق"},{"n":"وجبة بروست","a":120,"d":"٢ قطع + يوم فريت + أرز"},{"n":"١/٤ صدر","a":100},{"n":"١/٤ ورق","a":70},{"n":"وجبة التوفير","a":130,"d":"٢ قطع فراخ + ٢ قطع كفتة + ١ أرز + ١ يوم فريت"},{"n":"وجبة شيش طاووق","a":120,"d":"١/٤ شيش طاووق + أرز + يوم فريت"},{"n":"وجبة فيليه","a":120,"d":"١/٤ فيليه + أرز"},{"n":"وجبة بانيه","a":120,"d":"١/٤ بانيه + مكرونة + يوم فريت"},{"n":"صدر على بسطي","a":120},{"n":"ورق على بسطي","a":90}]},{"n":"ركن الصواني","items":[{"n":"صينية المزومات","a":1400,"d":"١/٣ كباب + ١/٣ كفتة + ١/٣ نيفة + نص فرخة شيش + ١/٣ سجق + نص مبار + ٢ أرز"},{"n":"صينية الأفراح","a":1500,"d":"٤ حمام + ٣ حواوشي + نص فرخة شيش + نص كفتة + نص مبار + نص مداشي + ٢ أرز"},{"n":"صينية المائلة","a":1000,"d":"١/٣ كباب + ١/٣ نيفة + ربع سجق + نص فرخة شيش + ربع مبار + اسبوسة + ٢ أرز"},{"n":"صينية الوليمة","a":950,"d":"نص كفتة + ٤ حواوشي + نص طرب + نص فرخة شيش + نص مبار + ربع سجق ضاني + ١ سمبوسة + ٢ أرز"},{"n":"صينية بيت العز","a":600,"d":"ربع نيفة + ربع كفتة + ربع سجق + ربع مبار + ٢ حواوشي + ٢ أرز"},{"n":"صينية بروست","a":400,"d":"١٢ قطعة فراخ + يوم فريت + ٢ أرز","u":1},{"n":"عرض يوم الجمعة","a":700,"d":"فرخة + كيلو كفتة + لتر بيبسي"}]},{"n":"ركن المكرونة","items":[{"n":"مكرونة فاهيتا","a":50},{"n":"مكرونة كبدة","a":50},{"n":"مكرونة سجق","a":50},{"n":"مكرونة اسياخي سادة","a":30},{"n":"مكرونة اسياخي مشروم","a":50},{"n":"مكرونة فرن","a":30,"u":1}]},{"n":"ركن اللحم الكنوز البلدي","items":[{"n":"لحم كندوز"},{"n":"لحم أحمر وعروق"},{"n":"لحم ضاني"}],"note":"الأسعار مش مطبوعة في المنيو تحت القسم ده (مكتوب جنبه «يطلب يوم فريت»)."},{"n":"ركن الخضار","items":[{"n":"طبق تورلي سادة","a":20},{"n":"طبق ملوخية","a":20},{"n":"طبق بسلة","a":20},{"n":"طبق فاصوليا","a":20},{"n":"طبق بطاطس","a":20},{"n":"طبق بامية","a":20},{"n":"طبق خضار سوتيه","a":25}]},{"n":"ركن المشويات","items":[{"n":"كيلو ريش","a":1000},{"n":"كيلو كباب","a":1000},{"n":"كيلو كفتة ضاني","a":600},{"n":"كيلو كفتة كندوز","a":400},{"n":"كيلو مشكل","a":900},{"n":"كيلو نيفة","a":900},{"n":"كيلو استيك","a":900},{"n":"كيلو سجق","a":400},{"n":"كيلو طرب كندوز","a":440},{"n":"كيلو طرب ضاني","a":640},{"n":"موزة سادة","a":300},{"n":"موزة بالفتة","a":350},{"n":"موزة بالمكسرات","a":350},{"n":"فراخ بلدي","a":300},{"n":"فراخ مشوية تكا على الفحم","a":300},{"n":"فراخ شيش","a":300},{"n":"كيلو شيش طاووق","a":440},{"n":"كيلو فيليه مشوي على الفحم","a":440},{"n":"كيلو بانيه","a":440},{"n":"كيلو كبدة شرائح جريل","a":300},{"n":"كيلو كبدة بانيه","a":300},{"n":"كيلو كبدة اسكندراني","a":300},{"n":"كيلو عكشة ضاني","a":600}],"note":"آخر سطر في العمود مكتوب: (كبدة - قلب - مخاسي - كلاوي)."},{"n":"ركن الطواجن","items":[{"n":"طاجن عكاوي","a":300},{"n":"طاجن لسان عصفور باللحمة","a":160},{"n":"طاجن فريك باللحمة","a":160},{"n":"طاجن تورلي باللحمة","a":160},{"n":"طاجن بصل باللحمة","a":160},{"n":"طاجن ملوخية باللحمة","a":160},{"n":"طاجن مسقعة باللحمة المفرومة","a":140},{"n":"طاجن بطاطس باللحمة","a":160},{"n":"طاجن بسلة باللحمة","a":160},{"n":"طاجن فاصوليا باللحمة","a":160},{"n":"طاجن بامية باللحمة","a":160},{"n":"ورقة لحمة بالبطاطس","a":160},{"n":"طاجن فته لحمة","a":180},{"n":"ربع لحم مدمر","a":160},{"n":"طاجن فته كوارع","a":180},{"n":"طاجن كوارع","a":170},{"n":"طاجن ورق عنب كوارع","a":180}]},{"n":"ركن المحاشي","items":[{"n":"كيلو مبار","a":240},{"n":"كيلو ورق عنب","a":220},{"n":"كيلو مدشي مشكل","a":200},{"n":"ربع مبار","a":60},{"n":"ربع ورق عنب","a":55},{"n":"ربع مدشي مشكل","a":50}]},{"n":"ركن الشوربة","items":[{"n":"شوربة كوارع مخلية","a":100},{"n":"شوربة كوارع سادة","a":30},{"n":"شوربة عدس","a":40},{"n":"شوربة لسان عصفور","a":15},{"n":"شوربة خضار","a":25}]},{"n":"ركن الأرز","items":[{"n":"أرز ابيض","a":20},{"n":"أرز شعيرية","a":20},{"n":"أرز مكرونة بسمنة","a":45,"u":1},{"n":"أرز فاهيتا","a":50},{"n":"أرز بسطي","a":30},{"n":"أرز كبدة","a":30},{"n":"أرز سجق","a":50},{"n":"فته سادة","a":40}]},{"n":"ركن الحمام والاسماك","items":[{"n":"فرد حمام مدشي أرز","a":200},{"n":"فرد حمام مدشي فريك","a":200}]},{"n":"ركن السندوتشات","items":[{"n":"سندوتش كبدة","a":20},{"n":"سندوتش سجق","a":20},{"n":"سندوتش كفتة","a":30},{"n":"سندوتش طرب","a":50},{"n":"سندوتش كباب","a":130},{"n":"سندوتش شيش طاووق","a":50},{"n":"سندوتش فيليه","a":50},{"n":"سندوتش بانيه","a":50},{"n":"سندوتش نيفة","a":100}],"note":"مكتوب عليها «بلدي»."},{"n":"ركن الحواوشي","items":[{"n":"حواوشي سادة","a":30},{"n":"حواوشي جبنة","a":50},{"n":"حواوشي سجق","a":50},{"n":"حواوشي سجق جبنة","a":60},{"n":"حواوشي ضاني","a":65}]},{"n":"ركن الإضافات","items":[{"n":"بطاطس يوم فريت","a":20},{"n":"شورية لسان عصفور","a":15},{"n":"٨ قطع سمبوسة جبنة","a":60}]}]};
+</script>
+<script>
+(function(){
+  if(window.__RYQ_BZ149)return; window.__RYQ_BZ149=1;
+  var SEC=0, Q='', CART={}, BOX=null, CARTON=false;
+  var R=(MENU149&&MENU149.restaurant)||{};
+  function ar2(n){try{return ar(n)}catch(e){return String(n)}}
+  function wf(n){try{return wF(n)}catch(e){return String(n)}}
+  function esc2(t){try{return esc(t)}catch(e){return String(t==null?'':t)}}
+  var SECTIONS=(MENU149.sections||[]);
+  (function tag(){ SECTIONS.forEach(function(s,i){ s.items.forEach(function(it,j){ it.id='b'+i+'-'+j; }) }) })();
+  function items(i){return (SECTIONS[i]||{items:[]}).items||[]}
+  function find(id){for(var i=0;i<SECTIONS.length;i++)for(var j=0;j<SECTIONS[i].items.length;j++){var it=SECTIONS[i].items[j];if(it.id===id)return it}return null}
+  function price(it){return Number(it&&it.a)||0}
+  function hasPrice(it){return it&&it.a!=null&&it.a!==''}
+  function label(it){return esc2(it.n)+(it.v?(' <small style="color:#6B6880;font-weight:700">('+esc2(it.v)+')</small>'):'')}
+  function cartCount(){var n=0;for(var k in CART)if(CART.hasOwnProperty(k))n+=CART[k];return n}
+  function cartTotal(){var t=0;for(var k in CART){if(!CART.hasOwnProperty(k))continue;var it=find(k);if(it)t+=price(it)*CART[k]}return Math.round(t*100)/100}
+  function saveCart(){try{localStorage.setItem('cfg|bz149',JSON.stringify(CART))}catch(e){}}
+  function loadCart(){try{var o=JSON.parse(localStorage.getItem('cfg|bz149')||'{}');if(o&&typeof o==='object')CART=o}catch(e){}}
+  loadCart();
+
+  function itemHTML(it){
+    var c=CART[it.id]||0;
+    return '<div style="background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 8px;box-shadow:0 1px 5px #0001">'
+      +'<div style="display:flex;align-items:flex-start;gap:10px">'
+      +'<div style="flex:1;min-width:0">'
+      +'<div style="font-weight:800;font-size:17px;line-height:1.5">'+label(it)+(it.u?' <span style="font-size:12px;color:#8A5A00;background:#FFF6DA;border-radius:8px;padding:1px 6px;font-weight:800">؟</span>':'')+'</div>'
+      +(it.d?'<div style="font-size:13px;color:#6B6880;line-height:1.7;margin-top:3px">'+esc2(it.d)+'</div>':'')
+      +'<div style="font-size:15px;color:#1F5B3C;font-weight:800;margin-top:4px">'+(hasPrice(it)?(wf(it.a)+' ج'):'السعر يوم بيوم')+'</div>'
+      +'</div>'
+      +'<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">'
+      +(c?'<button type="button" data-bz="minus" data-id="'+it.id+'" style="border:0;border-radius:12px;width:38px;height:38px;font-size:20px;font-weight:800;background:#F1EFF8;color:#4B3F9E">−</button><b style="min-width:16px;text-align:center">'+ar2(c)+'</b>':'')
+      +'<button type="button" data-bz="plus" data-id="'+it.id+'" style="border:0;border-radius:12px;width:38px;height:38px;font-size:20px;font-weight:800;background:#1E7A45;color:#fff">+</button>'
+      +'</div></div></div>';
+  }
+
+  function listHTML(){
+    var q=Q.trim(), out='';
+    if(q){
+      var hits=[];
+      SECTIONS.forEach(function(s,si){ (s.items||[]).forEach(function(it){ if((String(it.n)+' '+(it.v||'')).indexOf(q)>=0)hits.push(it) }) });
+      if(!hits.length)return '<div style="text-align:center;color:#8C88A3;padding:26px;font-size:15px">مفيش صنف بالاسم ده.</div>';
+      return hits.map(itemHTML).join('');
+    }
+    var sec=SECTIONS[SEC]||{items:[]};
+    out=sec.note?('<div style="background:#FFF6DA;border-radius:12px;padding:8px 10px;font-size:12.5px;color:#8A5A00;margin:0 0 10px">'+esc2(sec.note)+'</div>'):'';
+    return out+(sec.items||[]).map(itemHTML).join('');
+  }
+
+  function tabsHTML(){
+    var h='';
+    SECTIONS.forEach(function(s,i){
+      h+='<button type="button" data-bz="sec" data-id="'+i+'" style="flex:0 0 auto;border:0;border-radius:14px;padding:10px 13px;font:inherit;font-weight:800;font-size:14px;'
+        +(i===SEC?'background:#1E7A45;color:#fff':'background:#EFEBFC;color:#4B3F9E')+'">'+esc2(s.n)+'</button>';
+    });
+    return h;
+  }
+
+  function cartHTML(){
+    var rows='';
+    for(var k in CART){if(!CART.hasOwnProperty(k))continue;var it=find(k);if(!it)continue;
+      rows+='<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #F0EDF7">'
+        +'<div style="flex:1;min-width:0"><b style="font-size:15px">'+label(it)+'</b><br><small style="color:#6B6880">'+ar2(CART[k])+' × '+(hasPrice(it)?wf(it.a)+' ج':'السعر يوم بيوم')+'</small></div>'
+        +'<b>'+(hasPrice(it)?wf(Math.round(price(it)*CART[k]*100)/100)+' ج':'—')+'</b>'
+        +'<button type="button" data-bz="minus" data-id="'+k+'" style="border:0;border-radius:10px;width:36px;height:36px;font-weight:800;background:#F1EFF8;color:#4B3F9E">−</button>'
+        +'<button type="button" data-bz="plus" data-id="'+k+'" style="border:0;border-radius:10px;width:36px;height:36px;font-weight:800;background:#1E7A45;color:#fff">+</button></div>';
+    }
+    if(!rows)rows='<div style="text-align:center;color:#8C88A3;padding:20px">السلة فاضية.</div>';
+    var t=cartTotal();
+    return rows
+      +'<div style="display:flex;justify-content:space-between;font-weight:800;font-size:19px;margin:14px 0">'
+      +'<span>الإجمالي</span><span style="color:#1E7A45">'+wf(t)+' ج</span></div>'
+      +'<div style="font-size:12px;color:#8C88A3;margin:0 0 10px">الأصناف اللي سعرها «يوم بيوم» مش داخلة في الإجمالي.</div>'
+      +'<button type="button" data-bz="save" style="width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:#3FA796;color:#fff;margin:0 0 8px">✅ سجّل الطلب في أكل ثابت'+(t>0?(' ('+wf(t)+' ج)'):'')+'</button>'
+      +'<button type="button" data-bz="clear" style="width:100%;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:700;background:#F1EFF8;color:#8B2B2B">تفريغ السلة</button>';
+  }
+
+  function screen(){
+    var n=cartCount(), t=cartTotal();
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px">'
+      +'<div><div style="font-weight:800;font-size:20px">🍗 بيت العز</div>'
+      +'<div style="font-size:12.5px;color:#6B6880">'+esc2(R.address||'')+(R.phones&&R.phones.length?(' · '+esc2(R.phones[0])):'')+'</div></div>'
+      +'<button type="button" data-bz="close" style="border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:800;background:#EFEBFC;color:#4B3F9E">إغلاق</button></div>'
+      +'<input id="bzq" type="text" placeholder="🔎 دوّر على صنف…" value="'+esc2(Q)+'" style="width:100%;box-sizing:border-box;border:2px solid #D8D2F0;border-radius:14px;padding:12px;font:inherit;font-size:16px;margin:0 0 10px">'
+      +'<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin:0 0 10px">'+tabsHTML()+'</div>'
+      +'<div id="bzlist">'+listHTML()+'</div>'
+      +'<div style="position:sticky;bottom:0;background:#F3F0FA;padding:10px 0 0">'
+      +'<button type="button" data-bz="cart" style="width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:'+(n?'#1E7A45':'#CFC7E8')+';color:#fff">🧺 السلة ('+ar2(n)+') · '+wf(t)+' ج</button></div>';
+  }
+  function cartScreen(){
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px">'
+      +'<div style="font-weight:800;font-size:20px">🧺 السلة</div>'
+      +'<button type="button" data-bz="back" style="border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:800;background:#EFEBFC;color:#4B3F9E">‹ رجوع للمنيو</button></div>'
+      +cartHTML();
+  }
+
+  function bind(){
+    var all=BOX.querySelectorAll('[data-bz]');
+    for(var i=0;i<all.length;i++)all[i].onclick=act;
+    var q=document.getElementById('bzq');
+    if(q)q.oninput=function(){Q=q.value;var l=document.getElementById('bzlist');if(l){l.innerHTML=listHTML();bind()}};
+  }
+  function render(){ if(!BOX)return; BOX.innerHTML=(CARTON?cartScreen():screen()); bind(); BOX.scrollTop=CARTON?0:BOX.scrollTop; }
+
+  function act(e){
+    var t=e.currentTarget, k=t.getAttribute('data-bz'), id=t.getAttribute('data-id');
+    if(k==='sec'){SEC=parseInt(id,10)||0;Q='';render();return}
+    if(k==='close'){close();return}
+    if(k==='cart'){CARTON=true;render();return}
+    if(k==='back'){CARTON=false;render();return}
+    if(k==='plus'){CART[id]=(CART[id]||0)+1;saveCart();render();return}
+    if(k==='minus'){if(CART[id]){CART[id]--;if(!CART[id])delete CART[id]}saveCart();render();return}
+    if(k==='clear'){CART={};saveCart();render();return}
+    if(k==='save'){saveOrder();return}
+  }
+
+  function saveOrder(){
+    var n=cartCount(), t=cartTotal();
+    if(!n){try{toast('السلة فاضية')}catch(e){};return}
+    if(!(t>0)){try{toast('الأصناف اللي سعرها يوم بيوم مش بتتسجل — حدد السعر الأول')}catch(e){};return}
+    var parts=[];
+    for(var k in CART){if(!CART.hasOwnProperty(k))continue;var it=find(k);if(!it)continue;
+      parts.push(it.n+(it.v?(' '+it.v):'')+' ×'+CART[k]);}
+    try{
+      var ym=(typeof wMon==='function')?wMon():null, arr=wExp(ym);
+      arr.push({id:'bz150-'+Date.now().toString(36),c:'fd',n:'بيت العز — الزهراء مدينة نصر',a:r2(t),d:wToday(),k:0,note:parts.join(' · ').slice(0,300)});
+      wExpPut(ym,arr);
+    }catch(e){try{toast('ماحصلش الحفظ — جرّب تاني')}catch(x){};return}
+    CART={}; saveCart();
+    try{toast('اتسجل الطلب '+wf(t)+' ج في أكل ثابت')}catch(e){}
+    close();
+    try{render()}catch(e){}
+  }
+
+  function open(){
+    if(BOX)return;
+    BOX=document.createElement('div');
+    BOX.id='bzov';
+    BOX.style.cssText='position:fixed;inset:0;z-index:120;background:#F3F0FA;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(var(--navh,84px) + 24px)';
+    document.body.appendChild(BOX);
+    CARTON=false; render();
+  }
+  function close(){ if(BOX&&BOX.parentNode)BOX.parentNode.removeChild(BOX); BOX=null; }
+  try{window.__bzClose149=close}catch(e){}
+  window.__bzOpen149=open;
+
+  /* seq150: المدخل جوه «أكل ثابت» مش تايل في الرئيسية */
+  function entry(){
+    try{
+      if(typeof tab==='undefined'||tab!=='exp')return;
+      if(String(wsub||'')!=='x:fd')return;
+      var pane=document.getElementById('exppane'); if(!pane)return;
+      if(pane.querySelector('#bzentry'))return;
+      var d=document.createElement('div');
+      d.id='bzentry';
+      d.innerHTML='<button type="button" data-bz149="open" style="width:100%;box-sizing:border-box;border:0;border-radius:18px;padding:14px;font:inherit;font-weight:800;font-size:17px;background:#FFF0D6;color:#7A4B12;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px">'
+        +'<span>🍗 بيت العز — الزهراء مدينة نصر</span><span style="font-size:15px;opacity:.85">المنيو ‹</span></button>'
+        +'<div style="font-size:12px;color:#6B6880;margin:-4px 0 10px">اطلب من المنيو، ولما تخلص الطلب بيتسجل هنا في أكل ثابت.</div>';
+      pane.insertBefore(d,pane.firstChild);
+      var b=d.querySelector('[data-bz149]'); if(b)b.onclick=open;
+    }catch(e){}
+  }
+  var _r=window.render;
+  if(typeof _r==='function'){window.render=function(){var out=_r.apply(this,arguments);try{entry()}catch(e){}return out}}
+  try{new MutationObserver(function(){if(window.__t149)return;window.__t149=setTimeout(function(){window.__t149=0;entry()},60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setInterval(entry,1500);
+  setTimeout(entry,200);
 })();
 </script>
 </body>
