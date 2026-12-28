@@ -6964,7 +6964,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-28 19:05';
+  var BUILD = '2026-12-28 19:42';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -15653,7 +15653,29 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
   var SECTIONS=(MENU149.sections||[]);
   (function tag(){ SECTIONS.forEach(function(s,i){ s.items.forEach(function(it,j){ it.id='b'+i+'-'+j; }) }) })();
   function items(i){return (SECTIONS[i]||{items:[]}).items||[]}
-  function find(id){for(var i=0;i<SECTIONS.length;i++)for(var j=0;j<SECTIONS[i].items.length;j++){var it=SECTIONS[i].items[j];if(it.id===id)return it}return null}
+  var FAVDEF=[
+    {id:'f1',n:'١/٤ فراخ ورق + أرز سادة',a:80},
+    {id:'f2',n:'طاجن ملوخية باللحمة',a:160},
+    {id:'f3',n:'طاجن بطاطس باللحمة',a:160},
+    {id:'f4',n:'فرد حمام مدشي أرز',a:200}
+  ];
+  function favs(){
+    try{
+      var st=wSet(), f=st.bzFav;
+      if(!f||!f.length){ st.bzFav=JSON.parse(JSON.stringify(FAVDEF)); wSetPut(st); return st.bzFav; }
+      return f;
+    }catch(e){ return FAVDEF.slice(); }
+  }
+  function favsPut(arr){ try{ var st=wSet(); st.bzFav=arr; wSetPut(st); }catch(e){} }
+  function find(id){
+    if(String(id).indexOf('fav-')===0){
+      var fs=favs(), fid=String(id).slice(4);
+      for(var k=0;k<fs.length;k++)if(fs[k].id===fid)return {id:id,n:fs[k].n,a:fs[k].a,fav:1};
+      return null;
+    }
+    for(var i=0;i<SECTIONS.length;i++)for(var j=0;j<SECTIONS[i].items.length;j++){var it=SECTIONS[i].items[j];if(it.id===id)return it}
+    return null;
+  }
   function price(it){return Number(it&&it.a)||0}
   function hasPrice(it){return it&&it.a!=null&&it.a!==''}
   function label(it){return esc2(it.n)+(it.v?(' <small style="color:#6B6880;font-weight:700">('+esc2(it.v)+')</small>'):'')}
@@ -15665,37 +15687,68 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
 
   function itemHTML(it){
     var c=CART[it.id]||0;
-    return '<div style="background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 8px;box-shadow:0 1px 5px #0001">'
-      +'<div style="display:flex;align-items:flex-start;gap:10px">'
-      +'<div style="flex:1;min-width:0">'
-      +'<div style="font-weight:800;font-size:17px;line-height:1.5">'+label(it)+(it.u?' <span style="font-size:12px;color:#8A5A00;background:#FFF6DA;border-radius:8px;padding:1px 6px;font-weight:800">؟</span>':'')+'</div>'
-      +(it.d?'<div style="font-size:13px;color:#6B6880;line-height:1.7;margin-top:3px">'+esc2(it.d)+'</div>':'')
-      +'<div style="font-size:15px;color:#1F5B3C;font-weight:800;margin-top:4px">'+(hasPrice(it)?(wf(it.a)+' ج'):'السعر يوم بيوم')+'</div>'
+    return '<div style="display:flex;align-items:center;gap:8px;padding:11px 4px;border-bottom:1px dotted #CDBF9F">'
+      +'<div style="flex:0 0 auto;display:flex;align-items:center;gap:4px">'
+      +'<button type="button" data-bz="plus" data-id="'+it.id+'" style="border:0;border-radius:10px;width:34px;height:34px;font-size:19px;font-weight:800;background:#B01E1E;color:#fff">+</button>'
+      +(c?'<button type="button" data-bz="minus" data-id="'+it.id+'" style="border:0;border-radius:10px;width:34px;height:34px;font-size:19px;font-weight:800;background:#F3E9D2;color:#8A3B12">−</button><b style="min-width:14px;text-align:center;font-size:14px;color:#1E7A45">'+ar2(c)+'</b>':'')
       +'</div>'
-      +'<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">'
-      +(c?'<button type="button" data-bz="minus" data-id="'+it.id+'" style="border:0;border-radius:12px;width:38px;height:38px;font-size:20px;font-weight:800;background:#F1EFF8;color:#4B3F9E">−</button><b style="min-width:16px;text-align:center">'+ar2(c)+'</b>':'')
-      +'<button type="button" data-bz="plus" data-id="'+it.id+'" style="border:0;border-radius:12px;width:38px;height:38px;font-size:20px;font-weight:800;background:#1E7A45;color:#fff">+</button>'
+      +'<div style="flex:1;min-width:0;text-align:right">'
+      +'<div style="font-weight:800;font-size:17px;line-height:1.45;color:#1B1B1B">'+label(it)+(it.u?' <span style="font-size:11.5px;color:#8A5A00;background:#FFF1C9;border-radius:7px;padding:1px 5px;font-weight:800">؟</span>':'')+'</div>'
+      +(it.d?'<div style="font-size:12.5px;color:#7A6F5A;line-height:1.6;margin-top:2px">'+esc2(it.d)+'</div>':'')
+      +'</div>'
+      +'<div style="flex:0 0 auto;font-weight:900;font-size:19px;color:'+(hasPrice(it)?'#B01E1E':'#8A6B3A')+';white-space:nowrap">'+(hasPrice(it)?(wf(it.a)+' ج'):'يوم بيوم')+'</div>'
+      +'</div>';
+  }
+
+  function secCard(sec,i){
+    var h='<div id="bzsec'+i+'" style="background:#FFFDF5;border:1px solid #E4D8BC;border-radius:14px;overflow:hidden;margin:0 0 12px">'
+      +'<div style="display:flex;align-items:stretch">'
+      +'<div style="flex:0 0 10px;background:#B01E1E"></div>'
+      +'<div style="flex:1;min-width:0">'
+      +'<div style="background:#B01E1E;color:#fff;font-weight:900;font-size:17px;padding:9px 12px">'+esc2(sec.n)+'</div>'
+      +(sec.note?'<div style="background:#FFF1C9;color:#7A4B12;font-size:12.5px;padding:7px 12px">'+esc2(sec.note)+'</div>':'')
+      +'<div style="padding:2px 12px 6px">'+(sec.items||[]).map(itemHTML).join('')+'</div>'
       +'</div></div></div>';
+    return h;
   }
 
   function listHTML(){
-    var q=Q.trim(), out='';
+    var q=Q.trim();
     if(q){
       var hits=[];
-      SECTIONS.forEach(function(s,si){ (s.items||[]).forEach(function(it){ if((String(it.n)+' '+(it.v||'')).indexOf(q)>=0)hits.push(it) }) });
+      SECTIONS.forEach(function(s){ (s.items||[]).forEach(function(it){ if((String(it.n)+' '+(it.v||'')).indexOf(q)>=0)hits.push(it) }) });
       if(!hits.length)return '<div style="text-align:center;color:#8C88A3;padding:26px;font-size:15px">مفيش صنف بالاسم ده.</div>';
-      return hits.map(itemHTML).join('');
+      return '<div style="background:#FFFDF5;border:1px solid #E4D8BC;border-radius:14px;overflow:hidden;margin:0 0 12px">'
+        +'<div style="background:#B01E1E;color:#fff;font-weight:900;font-size:17px;padding:9px 12px">نتيجة البحث ('+ar2(hits.length)+')</div>'
+        +'<div style="padding:2px 12px 6px">'+hits.map(itemHTML).join('')+'</div></div>';
     }
-    var sec=SECTIONS[SEC]||{items:[]};
-    out=sec.note?('<div style="background:#FFF6DA;border-radius:12px;padding:8px 10px;font-size:12.5px;color:#8A5A00;margin:0 0 10px">'+esc2(sec.note)+'</div>'):'';
-    return out+(sec.items||[]).map(itemHTML).join('');
+    var out='';
+    SECTIONS.forEach(function(sec,i){ out+=secCard(sec,i) });
+    return out;
+  }
+
+  function favsHTML(){
+    var fs=favs(), h='<div style="margin:0 0 12px">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px">'
+      +'<div style="font-weight:900;font-size:17px;color:#8A1B1B">⭐ طلباتي</div>'
+      +'<button type="button" data-bz="favadd" style="border:0;border-radius:12px;padding:9px 12px;font:inherit;font-weight:800;font-size:13.5px;background:#EFEBFC;color:#4B3F9E">➕ أضف صنف</button></div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+    fs.forEach(function(f){
+      var c=CART['fav-'+f.id]||0;
+      h+='<div style="background:#FFFDF5;border:1.5px solid #B01E1E;border-radius:14px;padding:10px 12px;position:relative">'
+        +'<button type="button" data-bz="fav" data-id="'+f.id+'" style="width:100%;border:0;background:transparent;text-align:right;font:inherit;padding:0 0 22px">'
+        +'<div style="font-weight:800;font-size:15px;line-height:1.45;color:#1B1B1B">'+esc2(f.n)+(c?(' <b style="color:#1E7A45">×'+ar2(c)+'</b>'):'')+'</div>'
+        +'<div style="font-size:16px;font-weight:900;color:#B01E1E;margin-top:4px">'+wf(f.a)+' ج</div></button>'
+        +'<button type="button" data-bz="favedit" data-id="'+f.id+'" style="position:absolute;left:8px;bottom:8px;border:0;border-radius:10px;padding:6px 9px;font:inherit;font-size:12px;font-weight:800;background:#fff;color:#7A4B12">✎ السعر</button>'
+        +'</div>';
+    });
+    return h+'</div></div>';
   }
 
   function tabsHTML(){
     var h='';
     SECTIONS.forEach(function(s,i){
-      h+='<button type="button" data-bz="sec" data-id="'+i+'" style="flex:0 0 auto;border:0;border-radius:14px;padding:10px 13px;font:inherit;font-weight:800;font-size:14px;'
-        +(i===SEC?'background:#1E7A45;color:#fff':'background:#EFEBFC;color:#4B3F9E')+'">'+esc2(s.n)+'</button>';
+      h+='<button type="button" data-bz="sec" data-id="'+i+'" style="flex:0 0 auto;border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:13.5px;background:#F3E9D2;color:#8A1B1B">'+esc2(s.n)+'</button>';
     });
     return h;
   }
@@ -15721,12 +15774,16 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
 
   function screen(){
     var n=cartCount(), t=cartTotal();
-    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px">'
-      +'<div><div style="font-weight:800;font-size:20px">🍗 بيت العز</div>'
-      +'<div style="font-size:12.5px;color:#6B6880">'+esc2(R.address||'')+(R.phones&&R.phones.length?(' · '+esc2(R.phones[0])):'')+'</div></div>'
-      +'<button type="button" data-bz="close" style="border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:800;background:#EFEBFC;color:#4B3F9E">إغلاق</button></div>'
-      +'<input id="bzq" type="text" placeholder="🔎 دوّر على صنف…" value="'+esc2(Q)+'" style="width:100%;box-sizing:border-box;border:2px solid #D8D2F0;border-radius:14px;padding:12px;font:inherit;font-size:16px;margin:0 0 10px">'
-      +'<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin:0 0 10px">'+tabsHTML()+'</div>'
+    return '<div style="background:#B01E1E;border-radius:0 0 18px 18px;padding:14px 14px 12px;margin:-12px -14px 12px;color:#fff;position:relative">'
+      +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">'
+      +'<div><div style="font-weight:900;font-size:30px;line-height:1.1;letter-spacing:.5px">بيت العز</div>'
+      +'<div style="font-size:13.5px;margin-top:4px;opacity:.95">زهراء مدينة نصر</div>'
+      +'<div style="font-size:13px;margin-top:2px;opacity:.9">02/20483456</div></div>'
+      +'<button type="button" data-bz="close" style="border:0;border-radius:12px;padding:9px 13px;font:inherit;font-weight:800;background:#fff;color:#B01E1E">إغلاق</button>'
+      +'</div></div>'
+      +favsHTML()
+      +'<input id="bzq" type="text" placeholder="🔎 دوّر على صنف…" value="'+esc2(Q)+'" style="width:100%;box-sizing:border-box;border:2px solid #E4D8BC;border-radius:12px;padding:12px;font:inherit;font-size:16px;margin:0 0 10px;background:#FFFDF5">'
+      +'<div style="position:sticky;top:0;z-index:3;background:#F3F0FA;display:flex;gap:7px;overflow-x:auto;padding:6px 0 8px;margin:0 0 10px">'+tabsHTML()+'</div>'
       +'<div id="bzlist">'+listHTML()+'</div>'
       +'<div style="position:sticky;bottom:0;background:#F3F0FA;padding:10px 0 0">'
       +'<button type="button" data-bz="cart" style="width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:'+(n?'#1E7A45':'#CFC7E8')+';color:#fff">🧺 السلة ('+ar2(n)+') · '+wf(t)+' ج</button></div>';
@@ -15748,7 +15805,15 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
 
   function act(e){
     var t=e.currentTarget, k=t.getAttribute('data-bz'), id=t.getAttribute('data-id');
-    if(k==='sec'){SEC=parseInt(id,10)||0;Q='';render();return}
+    if(k==='sec'){
+      var idx=parseInt(id,10)||0; SEC=idx; Q='';
+      var q=document.getElementById('bzq'); if(q)q.value='';
+      var l=document.getElementById('bzlist'); if(l)l.innerHTML=listHTML();
+      bind();
+      var el=document.getElementById('bzsec'+idx);
+      if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'});
+      return;
+    }
     if(k==='close'){close();return}
     if(k==='cart'){CARTON=true;render();return}
     if(k==='back'){CARTON=false;render();return}
@@ -15756,6 +15821,29 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
     if(k==='minus'){if(CART[id]){CART[id]--;if(!CART[id])delete CART[id]}saveCart();render();return}
     if(k==='clear'){CART={};saveCart();render();return}
     if(k==='save'){saveOrder();return}
+    if(k==='fav'){CART['fav-'+id]=(CART['fav-'+id]||0)+1;saveCart();render();return}
+    if(k==='favedit'){
+      var fs=favs(), cur=null; fs.forEach(function(f){if(f.id===id)cur=f});
+      if(!cur)return;
+      wkOpen('✎ سعر «'+cur.n+'»',[{l:'السعر (جنيه)',t:'number',v:cur.a}],function(v){
+        var a=null; try{a=wNum(v[0])}catch(e){a=null}
+        if(a==null||!(a>0)){try{toast('اكتب سعر صح')}catch(e){};return false}
+        var arr=favs(); arr.forEach(function(f){if(f.id===id)f.a=r2(a)}); favsPut(arr);
+        try{toast('اتحفظ السعر')}catch(e){}; render();
+      },null,'السعر الجديد هيتحفظ ويكمّل في الطلبات الجاية.');
+      return;
+    }
+    if(k==='favadd'){
+      wkOpen('➕ أضف صنف',[{l:'اسم الصنف',t:'text',v:''},{l:'السعر (جنيه)',t:'number',v:''}],function(v){
+        var nm=String(v[0]==null?'':v[0]).replace(/^\s+|\s+$/g,'');
+        var a=null; try{a=wNum(v[1])}catch(e){a=null}
+        if(!nm){try{toast('اكتب اسم الصنف')}catch(e){};return false}
+        if(a==null||!(a>0)){try{toast('اكتب سعر صح')}catch(e){};return false}
+        var arr=favs(); arr.push({id:'u'+Date.now().toString(36),n:nm,a:r2(a)}); favsPut(arr);
+        try{toast('اتضاف في طلباتي')}catch(e){}; render();
+      },null,'بيتحفظ في طلباتي جوه بيانات رايق — بيفضل بعد الإغلاق وبعد السحب من درايف.');
+      return;
+    }
   }
 
   function saveOrder(){
