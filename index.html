@@ -2724,10 +2724,25 @@ function curSlot(){
 }
 var SLOT=null;
 var CTGT={};try{CTGT=JSON.parse(localStorage.getItem('brain.ctgt')||'{}')||{}}catch(e){CTGT={}}
+/* seq152: أهداف كانت محفوظة في المتصفح بس — بننقلها لبيانات رايق مرة واحدة عشان تتزامن */
+setTimeout(function(){try{
+  var st=wSet(),cur=st.ctgt||{},k,add=0;
+  for(k in CTGT){if(!CTGT.hasOwnProperty(k))continue;if(!(Number(CTGT[k])>0))continue;if(cur[k]==null){cur[k]=Math.round(Number(CTGT[k]));add++}}
+  if(add){st.ctgt=cur;wSetPut(st)}
+}catch(e){}},1500);
 var UMAX={qiyam:12,duha_pr:12,german:10};var UUNIT={qiyam:'ركعة',duha_pr:'ركعة',german:'دقيقة'};var USTEP={qiyam:2};var UTGT={istighfar:100};
 var CTGT_DEF={"ruq_asar":7,"ruq2_asar":7};
-function ctgt(id){var x=Number(CTGT[id]);if(UTGT[id])return UTGT[id];if(!(x>0)&&CTGT_DEF[id])return CTGT_DEF[id];if(UMAX[id]&&!(x>0&&x<=UMAX[id]))return UMAX[id];return x>0?x:100}
-function ctQ(id,v){UTGT[id]=0;if(UMAX[id]&&v>UMAX[id])v=UMAX[id];CTGT[id]=v;try{localStorage.setItem('brain.ctgt',JSON.stringify(CTGT))}catch(e){}}
+function ctgt(id){
+  /* seq152: هدف البند بيتقرا من بيانات رايق الأول — بيتحفظ ويتزامن ويتسحب من درايف */
+  try{var st=wSet(),w=(st.ctgt||{})[id];if(w!=null&&Number(w)>0)return Math.round(Number(w))}catch(e){}
+  var x=Number(CTGT[id]);if(UTGT[id])return UTGT[id];if(!(x>0)&&CTGT_DEF[id])return CTGT_DEF[id];if(UMAX[id]&&!(x>0&&x<=UMAX[id]))return UMAX[id];return x>0?x:100}
+function ctQ(id,v){
+  UTGT[id]=0;if(UMAX[id]&&v>UMAX[id])v=UMAX[id];
+  v=Math.max(1,Math.round(Number(v)||1));
+  CTGT[id]=v;try{localStorage.setItem('brain.ctgt',JSON.stringify(CTGT))}catch(e){}
+  /* seq152: نفس الهدف بيتحفظ في بيانات رايق (wSet) — بيتزامن وبيرجع مع السحب من درايف */
+  try{var st=wSet();st.ctgt=st.ctgt||{};st.ctgt[id]=v;wSetPut(st)}catch(e){}
+}
 function cntEdit(id){
   var v=tget(id),t=ctgt(id),l=LAB[id]||['•',id];
   var h='<div class="cl" style="font-size:14px;color:#5E5A78;font-weight:700">عدد النهاردة</div>'
@@ -6964,7 +6979,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-28 19:42';
+  var BUILD = '2026-12-28 20:36';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -15768,7 +15783,7 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
       +'<div style="display:flex;justify-content:space-between;font-weight:800;font-size:19px;margin:14px 0">'
       +'<span>الإجمالي</span><span style="color:#1E7A45">'+wf(t)+' ج</span></div>'
       +'<div style="font-size:12px;color:#8C88A3;margin:0 0 10px">الأصناف اللي سعرها «يوم بيوم» مش داخلة في الإجمالي.</div>'
-      +'<button type="button" data-bz="save" style="width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:#3FA796;color:#fff;margin:0 0 8px">✅ سجّل الطلب في أكل ثابت'+(t>0?(' ('+wf(t)+' ج)'):'')+'</button>'
+      +'<button type="button" data-bz="save" style="width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:#3FA796;color:#fff;margin:0 0 8px">✅ سجّل الطلب في '+bzCatLabel()+''+(t>0?(' ('+wf(t)+' ج)'):'')+'</button>'
       +'<button type="button" data-bz="clear" style="width:100%;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:700;background:#F1EFF8;color:#8B2B2B">تفريغ السلة</button>';
   }
 
@@ -15855,11 +15870,11 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
       parts.push(it.n+(it.v?(' '+it.v):'')+' ×'+CART[k]);}
     try{
       var ym=(typeof wMon==='function')?wMon():null, arr=wExp(ym);
-      arr.push({id:'bz150-'+Date.now().toString(36),c:'fd',n:'بيت العز — الزهراء مدينة نصر',a:r2(t),d:wToday(),k:0,note:parts.join(' · ').slice(0,300)});
+      arr.push({id:'bz150-'+Date.now().toString(36),c:bzCat(),n:'بيت العز — الزهراء مدينة نصر',a:r2(t),d:wToday(),k:0,note:parts.join(' · ').slice(0,300)});
       wExpPut(ym,arr);
     }catch(e){try{toast('ماحصلش الحفظ — جرّب تاني')}catch(x){};return}
     CART={}; saveCart();
-    try{toast('اتسجل الطلب '+wf(t)+' ج في أكل ثابت')}catch(e){}
+    try{toast('اتسجل الطلب '+wf(t)+' ج في '+bzCatLabel())}catch(e){}
     close();
     try{render()}catch(e){}
   }
@@ -15876,6 +15891,58 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
   try{window.__bzClose149=close}catch(e){}
   window.__bzOpen149=open;
 
+  /* seq152: تصنيف «بيت العز» في المصروفات — بنستخدمه وبنعمله لو مش موجود */
+  function bzCat(){
+    try{
+      var cs=wCats(), i;
+      for(i=0;i<cs.length;i++){ if(String(cs[i][2]||'').indexOf('بيت العز')>=0) return cs[i][0]; }
+      var st=wSet(), cats=(st.cats||[]).slice(), used={};
+      cs.forEach(function(c){used[c[0]]=1});
+      var id='bz', n=1; while(used[id]){id='bz'+n++}
+      cats.push({id:id,n:'بيت العز',e:'🍗'});
+      st.cats=cats; wSetPut(st);
+      return id;
+    }catch(e){return 'fd'}
+  }
+  window.__bzCat152=bzCat;
+  /* seq153: اسم التصنيف اللي الطلب بيتسجل فيه فعلًا — عشان التوست يقول الصح في الحالتين */
+  function bzCatLabel(){
+    try{
+      var c=(typeof wCat==='function')?wCat(bzCat()):null;
+      if(c&&c[2]){ var nm=String(c[2]), ic=String(c[1]||'').replace(/^\s+|\s+$/g,''); return (ic?ic+' ':'')+nm; }
+    }catch(e){}
+    return '🍗 بيت العز';
+  }
+  window.__bzCatLabel153=bzCatLabel;
+  /* seq152: التصنيف لازم يكون موجود عشان يدوس عليه — بنعمله مرة واحدة لو مش موجود */
+  var bzReady=false;
+  function ensureBzCat(){
+    if(bzReady)return;
+    try{
+      var cs=wCats(),i;
+      for(i=0;i<cs.length;i++){ if(String(cs[i][2]||'').indexOf('بيت العز')>=0){bzReady=true;return} }
+      bzCat(); bzReady=true;
+    }catch(e){}
+  }
+  setTimeout(ensureBzCat,2500);
+  setTimeout(ensureBzCat,6000);
+  /* أي تصنيف اسمه فيه «بيت العز» بيفتح المنيو بدل شاشة الفئة */
+  try{
+    var _wa=window.wkAct;
+    if(typeof _wa==='function'){
+      window.wkAct=function(a){
+        try{
+          if(a&&String(a).indexOf('go:x:')===0){
+            var cid=String(a).slice(5);
+            var c=(typeof wCat==='function')?wCat(cid):null;
+            if(c&&String(c[2]||'').indexOf('بيت العز')>=0){ open(); return; }
+          }
+        }catch(e){}
+        return _wa.apply(this,arguments);
+      };
+    }
+  }catch(e){}
+
   /* seq150: المدخل جوه «أكل ثابت» مش تايل في الرئيسية */
   function entry(){
     try{
@@ -15887,7 +15954,7 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
       d.id='bzentry';
       d.innerHTML='<button type="button" data-bz149="open" style="width:100%;box-sizing:border-box;border:0;border-radius:18px;padding:14px;font:inherit;font-weight:800;font-size:17px;background:#FFF0D6;color:#7A4B12;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px">'
         +'<span>🍗 بيت العز — الزهراء مدينة نصر</span><span style="font-size:15px;opacity:.85">المنيو ‹</span></button>'
-        +'<div style="font-size:12px;color:#6B6880;margin:-4px 0 10px">اطلب من المنيو، ولما تخلص الطلب بيتسجل هنا في أكل ثابت.</div>';
+        +'<div style="font-size:12px;color:#6B6880;margin:-4px 0 10px">اطلب من المنيو، ولما تخلص الطلب بيتسجل في تصنيف '+bzCatLabel()+'.</div>';
       pane.insertBefore(d,pane.firstChild);
       var b=d.querySelector('[data-bz149]'); if(b)b.onclick=open;
     }catch(e){}
@@ -15897,6 +15964,35 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
   try{new MutationObserver(function(){if(window.__t149)return;window.__t149=setTimeout(function(){window.__t149=0;entry()},60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setInterval(entry,1500);
   setTimeout(entry,200);
+})();
+</script>
+
+<script>
+/* ===== seq152: زر «الهدف» جنب كل عداد في العادات اليومية =====
+   دوسة على الرقم تفتح خانة تعديل الهدف (موجودة أصلًا: cntEdit) — والهدف بيتحفظ في بيانات رايق. */
+(function(){
+  if(window.__RYQ_TGT152)return; window.__RYQ_TGT152=1;
+  function chips(){
+    try{
+      if(typeof tab==='undefined'||tab!=='hab')return;
+      var bs=document.querySelectorAll('[data-cntbig]');
+      for(var i=0;i<bs.length;i++){
+        var id=bs[i].getAttribute('data-cntbig'); if(!id)continue;
+        if(document.querySelector('[data-tgt152="'+id+'"]'))continue;
+        var b=document.createElement('button');
+        b.setAttribute('data-tgt152',id);
+        b.textContent='الهدف '+ar(ctgt(id))+' ✎';
+        b.style.cssText='border:0;border-radius:10px;padding:7px 10px;font:inherit;font-size:12.5px;font-weight:800;background:#F1EFF8;color:#4B3F9E;margin:0 6px 0 0';
+        b.onclick=function(ev){try{ev.preventDefault();ev.stopPropagation()}catch(x){};var me=this;cntEdit(me.getAttribute('data-tgt152'))};
+        if(bs[i].parentNode)bs[i].parentNode.insertBefore(b,bs[i].nextSibling);
+      }
+    }catch(e){}
+  }
+  window.__tgt152=chips;
+  var _r=window.render;
+  if(typeof _r==='function'){window.render=function(){var out=_r.apply(this,arguments);try{chips()}catch(e){}return out}}
+  try{new MutationObserver(function(){if(window.__tg152)return;window.__tg152=setTimeout(function(){window.__tg152=0;chips()},80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setInterval(chips,2000);
 })();
 </script>
 </body>
