@@ -6964,7 +6964,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-28 12:20';
+  var BUILD = '2026-12-28 12:45';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -9858,6 +9858,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     return r2(s);
   }
   function cBal(o) { return o.b == null ? null : r2(o.b + cMoved(o)); }
+  /* seq145: الكارت الجديد بياخد نفس الحساب من هنا — مصدر واحد للحقيقة */
+  try { window.__cashAPI = { get: cGet, put: cPut, bal: cBal, moved: cMoved, diff: diffLabel }; } catch (e) {}
   function cSort(o) {
     return o.rows.slice().sort(function (a, b) {
       var da = String((a && a.d) || ''), db = String((b && b.d) || '');
@@ -15230,6 +15232,195 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
   window.__ryqPull118=function(){return run()};
   setTimeout(function(){try{run()}catch(e){}},4500);
   setTimeout(function(){try{run()}catch(e){}},14000);
+})();
+</script>
+
+<script>
+/* ===== seq145: كارت «جرد الكاش» في ملخص المصروفات =====
+   تحت «إجمالي المصروفات من أول ما بدأنا»:
+   - المفروض معاك الآن (نفس حساب كارت الكاش بالظبط، مصدر واحد).
+   - «اعمل جرد»: تكتب الفلوس الفعلية، ويطلع الفرق.
+   - الفرق صفر → مطابق، مفيش أي تسجيل.
+   - فرق ناقص → تسأله: متوقع (يسجله في بند يختاره) ولا غير متوقع (يتخصم كمصروف في بند يختاره).
+   - وبعدها نقطة بداية جديدة بالرقم الفعلي وتاريخها، وكل جرد بيتسجل. */
+(function(){
+  if(window.__RYQ_RECON145)return; window.__RYQ_RECON145=1;
+  function api(){try{return window.__cashAPI||null}catch(e){return null}}
+  function money(n){try{return wF(n)}catch(e){return String(n)}}
+  function dl(d){try{return dLabel(d)}catch(e){return String(d||'')}}
+  function today(){try{return wToday()}catch(e){return ''}}
+
+  function log(o){
+    var L=(o.counts||[]).slice(-6).reverse();
+    if(!L.length)return '';
+    var h='<div style="margin-top:10px;border-top:1px solid #E7F1EA;padding-top:8px"><div style="font-weight:800;font-size:14px;margin:0 0 6px">سجل الجرد</div>';
+    L.forEach(function(c){
+      var d=Number(c.df)||0;
+      h+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px solid #F1F7F3">'
+        +'<span style="color:#4A4664">'+dl(c.at||'')+' · فعلي '+money(c.a)+' · مفروض '+money(c.exp)+'</span>'
+        +'<b style="color:'+(Math.abs(d)<0.005?'#1F5B3C':(d<0?'#9B2C2C':'#1E4E8C'))+'">'
+        +(Math.abs(d)<0.005?'مطابق':(d<0?'ناقص '+money(Math.abs(d)):'زيادة '+money(d)))
+        +'</b></div>'
+        +(c.act?'<div style="font-size:12px;color:#8C88A3;margin:0 0 4px">'+c.act+'</div>':'');
+    });
+    return h+'</div>';
+  }
+
+  function card(){
+    var A=api(); if(!A)return '';
+    var o=A.get(), bal=A.bal(o);
+    var h='<div class="wcard" style="background:#EAF7EF;margin:12px 0 0">'
+      +'<div style="font-weight:800;font-size:16px;margin:0 0 6px">💵 جرد الكاش</div>';
+    if(bal==null){
+      h+='<div style="font-size:13.5px;color:#5A5575;line-height:1.8">لسه مفيش نقطة بداية. حدّد «الكاش اللي معاك» من كارت الكاش، وبعدها الجرد يشتغل.</div></div>';
+      return h;
+    }
+    h+='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0">'
+      +'<span style="font-size:15px">المفروض معاك الآن</span><b style="font-size:22px">'+money(bal)+' ج</b></div>'
+      +'<div style="font-size:12px;color:#6B6880;margin:0 0 8px">من نقطة بداية '+money(o.b)+' ج بتاريخ '+dl(o.at||'')+'</div>'
+      +'<button type="button" data-rec145="go" style="width:100%;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:16px;background:#1E7A45;color:#fff">🧮 اعمل جرد</button>';
+    h+=log(o);
+    h+='</div>';
+    return h;
+  }
+
+  function place(){
+    try{
+      if(typeof tab==='undefined'||tab!=='exp')return;
+      if(String(wsub||'')!=='exp')return;
+      var m=document.getElementById('main'); if(!m)return;
+      if(m.querySelector('#rec145'))return;
+      var anchor=null, all=m.querySelectorAll('div');
+      for(var i=0;i<all.length;i++){ if((all[i].textContent||'').indexOf('إجمالي المصروفات من أول ما بدأنا')>=0 && all[i].children.length<3){anchor=all[i];break} }
+      if(!anchor)return;
+      var box=anchor;
+      while(box&&box.parentNode&&box.parentNode!==m)box=box.parentNode;
+      if(!box||box.parentNode!==m)return;
+      var d=document.createElement('div'); d.id='rec145'; d.innerHTML=card();
+      if(box.nextSibling)m.insertBefore(d,box.nextSibling); else m.appendChild(d);
+    }catch(e){}
+  }
+
+  function saveCount(o,c){ o.counts=(o.counts||[]).concat([c]); api().put(o); }
+
+  function pickCat(afterTitle, amount, kind, onPick){
+    var cats=[]; try{cats=wCats()}catch(e){cats=[]}
+    var ov=document.createElement('div'); ov.id='recpick145';
+    ov.style.cssText='position:fixed;inset:0;z-index:180;background:#0006;display:flex;align-items:flex-end';
+    var h='<div style="background:#fff;width:100%;max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px">'
+      +'<div style="font-weight:800;font-size:18px;margin:0 0 4px">'+afterTitle+'</div>'
+      +'<div style="font-size:14px;color:#5A5575;margin:0 0 12px">المبلغ '+money(amount)+' ج — يسجله في أنهي بند؟</div>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:8px">';
+    cats.forEach(function(c){
+      h+='<button type="button" data-pickcat="'+c[0]+'" style="border:0;border-radius:14px;padding:12px 14px;font:inherit;font-weight:800;font-size:15px;background:'+c[3]+';color:#3A3552">'+c[1]+' '+esc(c[2])+'</button>';
+    });
+    h+='</div><button type="button" data-pickcat="" style="width:100%;margin-top:14px;border:0;border-radius:16px;padding:13px;font:inherit;font-weight:700;background:#EFEBFC;color:#4B3F9E">إلغاء</button></div>';
+    ov.innerHTML=h;
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){
+      var t=e.target;
+      while(t&&t!==ov&&!(t.getAttribute&&t.getAttribute('data-pickcat')!==null))t=t.parentNode;
+      if(!t||t===ov)return;
+      var cid=t.getAttribute('data-pickcat');
+      if(ov.parentNode)ov.parentNode.removeChild(ov);
+      if(cid)onPick(cid);
+    },true);
+  }
+
+  function recordExpense(cid, amount, note){
+    try{
+      var ym=wMon(),arr=wExp(ym);
+      arr.push({id:'rec145-'+Date.now().toString(36),c:cid,n:note,a:r2(Math.abs(amount)),d:today(),k:0});
+      wExpPut(ym,arr);
+      return true;
+    }catch(e){return false}
+  }
+
+  function ask(expected, actual){
+    var A=api(), o=A.get(), df=r2(actual-expected), d=Math.abs(df);
+    if(d<0.005){
+      o.b=r2(actual); o.at=today(); o.rows=[];
+      saveCount(o,{a:r2(actual),exp:r2(expected),df:0,at:today(),act:'مطابق — مفيش أي تسجيل'});
+      try{render()}catch(e){}
+      try{toast('مطابق — نقطة بداية جديدة '+money(actual)+' ج')}catch(e){}
+      return;
+    }
+    /* seq145: زيادة (الفعلي أكبر من المفروض) مش مصروف — بتتحسب في نقطة البداية الجديدة وبتتسجل في السجل */
+    if(df>0){
+      var ovz=document.createElement('div'); ovz.id='recask145';
+      ovz.style.cssText='position:fixed;inset:0;z-index:180;background:#0006;display:flex;align-items:flex-end';
+      ovz.innerHTML='<div style="background:#fff;width:100%;border-radius:20px 20px 0 0;padding:16px">'
+        +'<div style="font-weight:800;font-size:18px;margin:0 0 6px">زيادة '+money(d)+' ج</div>'
+        +'<div style="font-size:14px;color:#5A5575;line-height:1.8;margin:0 0 12px">اللي عدّيته أكتر من المفروض. الزيادة مش مصروف، فهتتحسب في نقطة البداية الجديدة وتتسجل في السجل.</div>'
+        +'<button type="button" data-recz="1" style="width:100%;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:16px;background:#1E7A45;color:#fff;margin:0 0 8px">✅ تمام — ابدأ من '+money(actual)+' ج</button>'
+        +'<button type="button" data-recz="" style="width:100%;border:0;border-radius:16px;padding:13px;font:inherit;font-weight:700;background:#EFEBFC;color:#4B3F9E">إلغاء — من غير أي تغيير</button></div>';
+      document.body.appendChild(ovz);
+      ovz.addEventListener('click',function(e){
+        var t=e.target;
+        while(t&&t!==ovz&&!(t.getAttribute&&t.getAttribute('data-recz')!==null))t=t.parentNode;
+        if(!t||t===ovz)return;
+        var okk=t.getAttribute('data-recz');
+        if(ovz.parentNode)ovz.parentNode.removeChild(ovz);
+        if(!okk)return;
+        var oo=api().get(); oo.b=r2(actual); oo.at=today(); oo.rows=[];
+        saveCount(oo,{a:r2(actual),exp:r2(expected),df:df,at:today(),act:'زيادة اتحسبت في نقطة البداية الجديدة'});
+        try{render()}catch(e){}
+        try{toast('نقطة بداية جديدة '+money(actual)+' ج')}catch(e){}
+      },true);
+      return;
+    }
+    var ov=document.createElement('div'); ov.id='recask145';
+    ov.style.cssText='position:fixed;inset:0;z-index:180;background:#0006;display:flex;align-items:flex-end';
+    var h='<div style="background:#fff;width:100%;border-radius:20px 20px 0 0;padding:16px">'
+      +'<div style="font-weight:800;font-size:18px;margin:0 0 6px">الفرق '+(df<0?'ناقص ':'زيادة ')+money(d)+' ج</div>'
+      +'<div style="font-size:14px;color:#5A5575;line-height:1.8;margin:0 0 12px">المفروض '+money(expected)+' ج واللي عدّيته '+money(actual)+' ج.<br>الفرق ده متوقع؟</div>'
+      +'<button type="button" data-rec="exp" style="width:100%;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:16px;background:#3FA796;color:#fff;margin:0 0 8px">✅ متوقع — سجّله في بند أختاره</button>';
+    if(df<0)h+='<button type="button" data-rec="unexp" style="width:100%;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:16px;background:#9B2C2C;color:#fff;margin:0 0 8px">⚠️ غير متوقع — اخصمه كمصروف</button>';
+    h+='<button type="button" data-rec="" style="width:100%;border:0;border-radius:16px;padding:13px;font:inherit;font-weight:700;background:#EFEBFC;color:#4B3F9E">إلغاء — من غير أي تغيير</button></div>';
+    ov.innerHTML=h;
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){
+      var t=e.target;
+      while(t&&t!==ov&&!(t.getAttribute&&t.getAttribute('data-rec')!==null))t=t.parentNode;
+      if(!t||t===ov)return;
+      var k=t.getAttribute('data-rec');
+      if(ov.parentNode)ov.parentNode.removeChild(ov);
+      if(!k)return;
+      var title=(k==='unexp')?'فرق جرد غير متوقع':'فرق جرد متوقع';
+      pickCat(title,d,k,function(cid){
+        var ok=recordExpense(cid,d,title);
+        var oo=api().get();
+        oo.b=r2(actual); oo.at=today(); oo.rows=[];
+        saveCount(oo,{a:r2(actual),exp:r2(expected),df:df,at:today(),act:(ok?'اتسجل في «'+(wCat(cid)?wCat(cid)[2]:cid)+'» · ':'')+'نقطة بداية جديدة '+money(actual)+' ج'});
+        try{render()}catch(e){}
+        try{toast(ok?'اتسجل '+money(d)+' ج — نقطة بداية جديدة':'اتعمل الجرد — نقطة بداية جديدة')}catch(e){}
+      });
+    },true);
+  }
+
+  function doCount(){
+    var A=api(); if(!A)return;
+    var o=A.get(), expected=A.bal(o);
+    if(expected==null){try{toast('حدّد الكاش اللي معاك الأول')}catch(e){}return}
+    wkOpen('🧮 جرد الكاش',[{l:'الفلوس اللي معاك دلوقتي (جنيه)',t:'number',v:'',p:'اكتب اللي عدّيته فعليًا'}],function(v){
+      var a=null;
+      try{a=wNum(v[0])}catch(e){a=null}
+      if(a==null||!(a>=0)){try{toast('اكتب المبلغ اللي عدّيته')}catch(e){};return false}
+      ask(expected,a);
+    },null,'المفروض معاك الآن '+money(expected)+' ج. الجرد لوحده مش بيسجّل مصروف — إنت اللي هتختار.');
+  }
+
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-rec145')))t=t.parentNode;
+    if(!t||t===document)return;
+    if(t.getAttribute('data-rec145')==='go'){e.preventDefault();e.stopPropagation();doCount()}
+  },true);
+
+  var _r=window.render;
+  if(typeof _r==='function'){window.render=function(){var out=_r.apply(this,arguments);try{place()}catch(e){}return out}}
+  try{new MutationObserver(function(){if(window.__r145)return;window.__r145=setTimeout(function(){window.__r145=0;place()},60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setInterval(place,1500);
 })();
 </script>
 </body>
