@@ -7044,7 +7044,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-29 14:50';
+  var BUILD = '2026-12-29 22:00';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -16175,6 +16175,64 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
   if(typeof _r==='function'){window.render=function(){var out=_r.apply(this,arguments);try{notes()}catch(e){}return out}}
   try{new MutationObserver(function(){ if(window.__nt155)return; window.__nt155=setTimeout(function(){window.__nt155=0;notes()},90); }).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setInterval(notes,2000);
+})();
+</script>
+<script>
+/* ===== seq156: تاب «توك توك» في المواصلات =====
+   ١) بيتأكد إن تاب «توك توك» موجود جوه المواصلات (وبيعمله لو مش موجود).
+   ٢) مرة واحدة: أي سطر مواصلات مكتوب فيه «توك توك» بيتنقل لتاب «توك توك»
+      (بيتغيّر مكانه بس — المبلغ والتاريخ زي ما هما، ومفيش أي حذف).
+   ٣) أي مشوار بيتسجل من تاب «توك توك» بيتسجل واسمه «توك توك» معاه. */
+(function(){
+  if(window.__RYQ_TT156)return; window.__RYQ_TT156=1;
+
+  function items(){ try{ var st=wSet(); return (st.qi||[]).slice(); }catch(e){ return []; } }
+  function putItems(a){ try{ var st=wSet(); st.qi=a; wSetPut(st); }catch(e){} }
+  function norm(s){ return String(s==null?'':s).replace(/\s+/g,' ').trim(); }
+
+  function ttItem(){
+    var a=items(), i;
+    for(i=0;i<a.length;i++){ if(a[i]&&a[i].c==='tr'&&norm(a[i].n).indexOf('توك توك')>=0) return a[i]; }
+    var it={ id:'qtt'+Date.now().toString(36), n:'توك توك', c:'tr', a:15, u:Date.now(), t:Date.now() };
+    a.push(it); putItems(a);
+    return it;
+  }
+
+  function months(){
+    var out=[],k;
+    try{ for(k in T){ if(k.indexOf('cfg|wk|e|')===0) out.push(k.slice(9)); } }catch(e){}
+    return out;
+  }
+
+  function migrate(){
+    var st=null;
+    try{ st=wSet(); }catch(e){ return; }
+    if(st&&st.ttmig156) return;
+    var tt=ttItem(), moved=0;
+    months().forEach(function(ym){
+      var arr=(wExp(ym)||[]).slice(), ch=0;
+      arr.forEach(function(e){
+        if(!e||e.c!=='tr') return;
+        var txt=norm(e.n)+' '+norm(e.base)+' '+norm(e.note||'');
+        if(txt.indexOf('توك توك')<0) return;
+        if(e.itid===tt.id) return;
+        e.itid=tt.id; e.base='توك توك';
+        var n=norm(e.n);
+        if(n.indexOf('توك توك')<0){ e.n='توك توك'+(n?(' — '+n):''); }
+        else if(n!=='توك توك' && n.indexOf('توك توك')>0){ e.n='توك توك — '+n.replace(/توك توك\s*[—\-–:]?\s*/,'').trim(); }
+        ch++; moved++;
+      });
+      if(ch) wExpPut(ym,arr);
+    });
+    try{ st=wSet(); st.ttmig156=1; st.ttmig156n=moved; wSetPut(st); }catch(e){}
+    try{ if(moved&&typeof render==='function') render(); }catch(e){}
+    return moved;
+  }
+
+  window.__ttMig156=migrate;
+  setTimeout(function(){ try{ ttItem(); }catch(e){} },2000);
+  setTimeout(function(){ try{ migrate(); }catch(e){} },2600);
+  setTimeout(function(){ try{ migrate(); }catch(e){} },7000);
 })();
 </script>
 </body>
