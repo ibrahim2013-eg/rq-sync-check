@@ -7044,7 +7044,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-29 22:00';
+  var BUILD = '2026-12-29 22:20';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -7477,10 +7477,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
   /* التابات: أوبر (سكوتر/عربية)، ميكروباص (خط لكل تاب)، وأي بند تاني تايل لوحده */
   function groups() {
-    var its = trList(), uber = [], mb = [], mini = [], rest = [], metro = [], train = [], plane = [], i, q;
+    var its = trList(), uber = [], mb = [], mini = [], tt = [], rest = [], metro = [], train = [], plane = [], i, q;
     for (i = 0; i < its.length; i++) {
       q = its[i];
-      if (q.g === 'uber') uber.push(q);
+      /* seq157: أي بند مكتوب فيه «توك توك» بياخد تاب رئيسي لوحده — قبل أي تصنيف تاني */
+      if (hasW(q.n, ['توك توك'])) tt.push(q);
+      else if (q.g === 'uber') uber.push(q);
       else if (q.g === 'mb') mb.push(q);
       else if (q.g === 'mini') mini.push(q);
       else if (q.g === 'metro') metro.push(q);
@@ -7495,6 +7497,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if (uber.length) G.push({ id: 'uber', e: '🚗', n: 'أوبر', subs: uber });
     if (mb.length) G.push({ id: 'mb', e: '🚐', n: 'ميكروباص', subs: mb });
     if (mini.length) G.push({ id: 'mini', e: '🚌', n: 'ميني باص', subs: mini });
+    if (tt.length) G.push({ id: 'tt', e: '🛺', n: 'توك توك', subs: tt });
     try {
       var _nm = (wSet().trmodename || {});
       G.forEach(function (gg) { if (_nm[gg.id]) gg.n = _nm[gg.id]; });
@@ -16229,6 +16232,68 @@ var MENU149 = {"restaurant":{"name":"بيت العز","full_name":"كباب ور
     return moved;
   }
 
+  /* seq157: التصنيف بالاسم — أي بند أو سطر فيه «توك توك» يروح تاب توك توك،
+     وأي واحد فيه «ميكروباص» يروح تاب ميكروباص. مرة واحدة، مفيش حذف ولا تكرار،
+     والمبالغ والتواريخ زي ما هي. */
+  function findItem(word, exact){
+    var a=items(), i, best=null;
+    for(i=0;i<a.length;i++){
+      if(!a[i]||a[i].c!=='tr') continue;
+      var n=norm(a[i].n);
+      if(exact && n===word) return a[i];
+      if(!exact && n.indexOf(word)>=0){ if(!best) best=a[i]; }
+    }
+    return best;
+  }
+  function ensureItem(word, price){
+    var it=findItem(word,true);
+    if(it) return it;
+    it=findItem(word,false);
+    if(it) return it;
+    var a=items();
+    it={ id:'q'+word.replace(/\s+/g,'')+Date.now().toString(36), n:word, c:'tr', a:price||null, u:Date.now(), t:Date.now() };
+    a.push(it); putItems(a);
+    return it;
+  }
+  function migrateAll(){
+    var moved=0, ch=0, tt=null, mb=null;
+    try{
+      var st=wSet(); if(st.ttmig157) return 0;
+      /* ١) البنود */
+      var a=(st.qi||[]).slice();
+      a.forEach(function(q){
+        if(!q||q.c!=='tr') return;
+        var n=norm(q.n);
+        if(n.indexOf('توك توك')>=0){ if(q.g!=='tt'){ q.g='tt'; moved++; } }
+        else if(n.indexOf('ميكروباص')>=0){ if(q.g!=='mb'){ q.g='mb'; moved++; } }
+      });
+      st.qi=a; wSetPut(st);
+      tt=findItem('توك توك',true)||findItem('توك توك',false);
+      mb=findItem('ميكروباص',true)||findItem('ميكروباص',false);
+      /* ٢) السطور */
+      months().forEach(function(ym){
+        var arr=(wExp(ym)||[]).slice(), c2=0;
+        arr.forEach(function(e){
+          if(!e||e.c!=='tr') return;
+          var nm=norm(e.n), txt=norm(e.base)+' '+norm(e.note||'');
+          if(nm.indexOf('توك توك')<0 && nm.indexOf('ميكروباص')<0){ txt=nm+' '+txt; nm=''; }
+          else { txt=''; }
+          if(nm.indexOf('توك توك')>=0 || (nm==='' && txt.indexOf('توك توك')>=0)){
+            if(tt && (e.itid!==tt.id || norm(e.base)!=='توك توك')){ e.itid=tt.id; e.base='توك توك'; c2++; }
+          } else if(nm.indexOf('ميكروباص')>=0 || (nm==='' && txt.indexOf('ميكروباص')>=0)){
+            if(mb && (e.itid!==mb.id || norm(e.base)!=='ميكروباص')){ e.itid=mb.id; e.base='ميكروباص'; c2++; }
+          }
+        });
+        if(c2){ wExpPut(ym,arr); moved+=c2; }
+      });
+      st=wSet(); st.ttmig157=1; st.ttmig157n=moved; wSetPut(st);
+      try{ if(typeof render==='function') render(); }catch(e){}
+    }catch(e){}
+    return moved;
+  }
+  window.__ttItems157=migrateAll;
+  setTimeout(function(){ try{ migrateAll(); }catch(e){} },3000);
+  setTimeout(function(){ try{ migrateAll(); }catch(e){} },8000);
   window.__ttMig156=migrate;
   setTimeout(function(){ try{ ttItem(); }catch(e){} },2000);
   setTimeout(function(){ try{ migrate(); }catch(e){} },2600);
