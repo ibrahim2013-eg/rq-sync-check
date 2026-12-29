@@ -5808,13 +5808,28 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
       });
     });
   }
+  /* seq154: مفيش انتظار بلا نهاية — أي توكن أو طلب بيتقفل بعد ٢٠ ثانية */
+  function withTimeout(p, ms, fallback) {
+    return new Promise(function (res) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; res(fallback); } }, ms);
+      Promise.resolve(p).then(function (v) { if (!done) { done = true; clearTimeout(t); res(v); } },
+        function () { if (!done) { done = true; clearTimeout(t); res(fallback); } });
+    });
+  }
   function fresh() {
     if (tok && exp > now() + 60000) return Promise.resolve(tok);
-    return ask('none').catch(function () { return ask(''); });
+    return withTimeout(ask('none'), 20000, null).then(function (t) {
+      if (t) return t;
+      return withTimeout(ask(''), 20000, null);
+    }).then(function (t) {
+      if (!t) throw new Error('token-timeout');
+      return t;
+    });
   }
   function silent() {
     if (tok && exp > now() + 60000) return Promise.resolve(true);
-    return new Promise(function (res) {
+    return withTimeout(new Promise(function (res) {
       try {
         gis(function () {
           try {
@@ -5827,14 +5842,19 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
           } catch (e) { res(false); }
         });
       } catch (e) { res(false); }
-    });
+    }), 20000, false);
   }
   function api(url, opt) {
     opt = opt || {};
     return fresh().then(function (t) {
       opt.headers = opt.headers || {};
       opt.headers['Authorization'] = 'Bearer ' + t;
-      return fetch(url, opt);
+      /* seq154: طلب بلا نهاية بيمنع السحب للأبد — بنقطعه بعد ٢٠ ثانية */
+      var ctl = null;
+      try { if (typeof AbortController !== 'undefined') { ctl = new AbortController(); opt.signal = ctl.signal; } } catch (e) {}
+      var tm = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 20000) : null;
+      return fetch(url, opt).then(function (r) { if (tm) clearTimeout(tm); return r; },
+        function (e) { if (tm) clearTimeout(tm); throw e; });
     }).then(function (r) {
       if (r.status === 401) { drop(); throw new Error('الجلسة خلصت — دوس «جدّد الربط».'); }
       if (!r.ok) return r.text().then(function (x) { throw new Error('جوجل رد ' + r.status + (x ? ' — ' + x.slice(0, 200) : '')); });
@@ -6979,7 +6999,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-28 20:36';
+  var BUILD = '2026-12-29 10:30';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -15550,7 +15570,8 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
    وإعادة محاولة عند الفشل، وسطر صغير في المصروفات يقول آخر سحب إيه ومحتاج إيه. */
 (function(){
   if(window.__RYQ_PULL148)return; window.__RYQ_PULL148=1;
-  var KEY='cfg|pull148', tries=0, lastRun=0, busy=false;
+  var KEY='cfg|pull148', tries=0, lastRun=0, busy=false, wd=null;
+  var WD=25000;   /* seq154: ووتش دوج — محاولة أطول من كده بتتحرر */
 
   function rec(o){try{var st=wSet();st.pull148=o;wSetPut(st)}catch(e){}}
   function got(){try{return (wSet()||{}).pull148||null}catch(e){return null}}
@@ -15559,29 +15580,58 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
   function hasTok(){try{return !!(window.__gd&&window.__gd.tokenNow&&window.__gd.tokenNow())}catch(e){return false}}
 
   function run(why){
-    if(busy)return Promise.resolve('busy');
+    if(busy){
+      var age=Date.now()-lastRun;
+      if(age<WD)return Promise.resolve('running');       /* محاولة شغالة فعلًا */
+      busy=false; if(wd){clearTimeout(wd);wd=null}        /* جارد عالق — بنحرره ونكمّل */
+    }
     if(!hasGd()){
       rec({at:Date.now(),res:'no-gd',why:why||''});
       return Promise.resolve('no-gd');
     }
     busy=true; tries++; lastRun=Date.now();
+    if(wd){clearTimeout(wd);wd=null}
+    wd=setTimeout(function(){
+      if(busy){
+        busy=false; wd=null;
+        rec({at:Date.now(),res:'timeout',why:why||''});
+        try{paint()}catch(e){}
+      }
+    },WD);
     var p=(typeof window.__ryqPull144==='function')?window.__ryqPull144():(typeof window.__ryqPull118==='function'?window.__ryqPull118():Promise.resolve('none'));
     return Promise.resolve(p).then(function(r){
-      busy=false;
+      busy=false; if(wd){clearTimeout(wd);wd=null}
       var prev=got()||{}, lastN=Number(prev.last)||0;
       var rr=String(r||'skip');
       if(rr.indexOf('applied:')===0)lastN=Number(rr.split(':')[1])||0;
       rec({at:Date.now(),res:rr,why:why||'',last:lastN});
       try{paint()}catch(e){}
       /* إعادة محاولة عند الفشل — ٣ مرات كحد أقصى في الجلسة */
-      if((r==='no-token'||r==='skip')&&tries<3){
+      if((r==='no-token'||r==='skip'||r==='timeout')&&tries<3){
         setTimeout(function(){run('retry')},tries===1?20000:60000);
       }
       return r;
-    },function(){busy=false;rec({at:Date.now(),res:'skip'});return 'skip'});
+    },function(){busy=false;if(wd){clearTimeout(wd);wd=null}rec({at:Date.now(),res:'skip'});return 'skip'});
   }
   window.__ryqPull148=run;
 
+  /* seq154: كل نتيجة بتطلع بالعربي — مفيش أكواد إنجليزي في وش المستخدم */
+  function ar148(r){
+    var s=String(r||'');
+    if(s==='running'||s==='busy')return 'فيه محاولة شغالة — استنى لحظة';
+    if(s==='no-token')return 'محتاج تسجيل دخول جوجل عشان السحب يشتغل';
+    if(s==='timeout')return 'السحب واخد وقت وما خلصش — جرّب تاني';
+    if(s==='skip')return 'ماقدرتش أوصل لجوجل — جرّب تاني';
+    if(s==='no-gd')return 'السحب من درايف مش متاح في النسخة دي';
+    if(s==='empty')return 'الملف فاضي — مفيش جديد';
+    if(s==='none')return 'مفيش ملف في درايف';
+    if(s==='created')return 'اتجهّز ملف الاستيراد';
+    if(s==='same')return 'مفيش جديد';
+    if(s==='applied:0')return 'مفيش جديد';
+    if(s.indexOf('applied:')===0)return 'اتضاف '+ar(Number(s.split(':')[1])||0)+' بند';
+    if(!s||s==='none')return 'مافيش نتيجة';
+    return s;
+  }
   function label(){
     var g=got();
     if(!hasGd())return 'السحب من درايف مش متاح في النسخة دي — نزّل آخر نسخة.';
@@ -15595,7 +15645,9 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
     if(r==='no-token')return 'محتاج تسجيل دخول جوجل عشان السحب يشتغل.';
     if(r==='created')return 'آخر سحب '+at+' · اتجهّز ملف الاستيراد';
     if(r==='skip')return 'آخر سحب '+at+' · ماقدرتش أوصل لجوجل — جرّب تاني.';
-    return 'آخر سحب '+at+' · '+r;
+    if(r==='timeout')return 'آخر سحب '+at+' · السحب واخد وقت وما خلصش — جرّب تاني.';
+    if(r==='running'||r==='busy')return 'فيه محاولة سحب شغالة دلوقتي — استنى لحظة.';
+    return 'آخر سحب '+at+' · '+ar148(r);
   }
   function needsLogin(){var g=got();return !!(g&&String(g.res)==='no-token')}
 
@@ -15626,7 +15678,7 @@ html body #main{padding-bottom:calc(var(--navh103,64px) + 34px) !important}
     if(!t||t===document)return;
     var k=t.getAttribute('data-pull148');
     e.preventDefault(); e.stopPropagation();
-    if(k==='now'){tries=0;try{toast('بجرّب السحب…')}catch(x){};run('manual').then(function(r){try{toast('نتيجة السحب: '+r)}catch(x){}});return}
+    if(k==='now'){tries=0;try{toast('بجرّب السحب…')}catch(x){};run('manual').then(function(r){try{toast('نتيجة السحب: '+ar148(r))}catch(x){}});return}
     if(k==='login'){
       try{
         if(window.__gd&&typeof window.__gd.login==='function'){
