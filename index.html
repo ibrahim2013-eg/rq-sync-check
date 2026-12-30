@@ -2321,7 +2321,7 @@ function hAllIds(hidden){var out=[],seen={},dt,s,i,src=hidden?ITEMS0:ITEMS;
   if(hidden){for(i=0;i<CFG.a.length;i++)if(!seen[CFG.a[i]]){seen[CFG.a[i]]=1;out.push([CFG.a[i],'duha'])}return out.filter(function(x){return CFG.h.indexOf(x[0])>=0})}
   return out}
 function hOpen(){
-  $('pl-t').textContent='✏️ عاداتي';$('pl-a').textContent='دوس على العادة عشان تغيّر اسمها أو وقتها أو تضيف خيارات أو تخفيها. مفيش حاجة بتتمسح، واللي بتخفيه بيرجع بدوسة.';
+  $('pl-t').textContent='✏️ عاداتي';$('pl-a').textContent='دوس على العادة عشان تغيّر اسمها أو وقتها أو هدفها أو تضيف خيارات أو تخفيها. العادات اللي ضفتها بنفسك تقدر تمسحها خالص.';
   var h='<button class="pact" style="background:#DDF0D2" data-he="new">➕ عادة جديدة</button>',all=hAllIds(false),i,j;
   for(i=0;i<SLOTS.length;i++){var ids=all.filter(function(x){return x[1]===SLOTS[i][0]});if(!ids.length)continue;
     h+='<div class="gslot" style="margin:8px 0 2px">'+SLOTS[i][2]+' '+SLOTS[i][1]+'</div>';
@@ -2343,10 +2343,16 @@ function hForm(id){
    +'<div class="cl" style="font-size:14px;color:#5E5A78;font-weight:700;margin-top:6px">الوقت</div><select id="he-s" style="width:100%;font:inherit;font-size:17px;padding:11px;border-radius:12px;border:2px solid #D8D2F0;background:#fff">';
   for(var i=0;i<SLOTS.length;i++)h+='<option value="'+SLOTS[i][0]+'"'+(SLOTS[i][0]===slot?' selected':'')+'>'+SLOTS[i][2]+' '+SLOTS[i][1]+'</option>';
   h+='</select>';
+  if(isCounter(id)){
+    var _ct=null; try{ _ct=(wSet().ctgt||{})[id]; }catch(e){}
+    h+='<div class="cl" style="font-size:14px;color:#5E5A78;font-weight:700;margin-top:6px">الهدف (العدد)</div>'
+      +'<input id="he-t" type="text" inputmode="decimal" value="'+esc(_ct==null?'':_ct)+'" placeholder="مثلًا: ١٠٠">';
+  }
   if(canOpt)h+='<div class="cl" style="font-size:14px;color:#5E5A78;font-weight:700;margin-top:6px">خيارات (اختياري)</div><input id="he-o" value="'+esc(((CFG.o&&CFG.o[id])||[]).join('، '))+'" placeholder="مثلًا: ٢، ٤، ٦ (افصل بفاصلة)"><div class="pnote" style="margin:0 0 4px">لو كتبت خيارات، لما تدوس ✓ هتختار منها.</div>';
   else h+='<div class="pnote">العادة دي ليها خيارات جاهزة في تفاصيلها.</div>';
   h+='<button class="pact" id="he-ok" style="background:#DDF0D2">💾 حفظ</button>';
   if(!isNew)h+='<button class="pact" id="he-hide" style="background:#FDE6D6">🙈 إخفاء العادة (تقدر ترجّعها)</button>';
+  if(!isNew&&id.indexOf('c_')===0)h+='<button class="pact" id="he-del" style="background:#FBDADA">🗑 امسح العادة خالص</button>';
   h+='<button class="pact" id="he-bk" style="background:#EFEFEF">‹ رجوع</button>';
   $('pl-b').innerHTML=h;
   $('he-bk').onclick=hOpen;
@@ -2357,7 +2363,15 @@ function hForm(id){
     C.r[hid]=nm;
     var bs=isNew?null:hBaseSlot(hid);if(isNew||sl!==bs)C.m[hid]=sl;else delete C.m[hid];
     if(op!==null){if(op.length)C.o[hid]=op;else delete C.o[hid]}
+    if($('he-t')){ try{ var _st=wSet(); _st.ctgt=_st.ctgt||{}; var _tg=wNum($('he-t').value); if(_tg!=null&&_tg>0)_st.ctgt[hid]=_tg; else delete _st.ctgt[hid]; wSetPut(_st); }catch(e){} }
     CFG=C;cfgSave();hOpen();toast(isNew?'اتضافت العادة':'اتحفظت')};
+  if($('he-del'))$('he-del').onclick=function(){
+    var C=cfgGet();
+    C.a=C.a.filter(function(x){return x!==id});
+    C.h=C.h.filter(function(x){return x!==id});
+    try{ delete C.r[id]; delete C.m[id]; delete C.o[id]; }catch(e){}
+    CFG=C;cfgSave();hOpen();toast('اتمسحت العادة');
+  };
   if($('he-hide'))$('he-hide').onclick=function(){var C=cfgGet(),nm=(LAB[id]||['',id])[1];if(C.h.indexOf(id)<0)C.h.push(id);CFG=C;cfgSave();hOpen();
     toast('اتخفت: '+nm,function(){var C2=cfgGet();C2.h=C2.h.filter(function(x){return x!==id});CFG=C2;cfgSave();hOpen()})};
   $('pl').style.display='flex';
@@ -2695,7 +2709,7 @@ var SLOTS=[["night", "قيام الليل", "🌌"], ["fajr", "بعد الفجر
 var WIN={"free": {"night": [0, 4], "fajr": [4, 8], "duha": [8, 11.5], "dhuhr": [11.5, 15], "asr": [15, 17.5], "maghrib": [17.5, 19.5], "isha": [19.5, 22.5], "sleep": [22.5, 24]}, "gov": {"night": [0, 4], "fajr": [4, 7], "duha": [7, 11.5], "dhuhr": [11.5, 15], "asr": [15, 17.5], "maghrib": [17.5, 19.5], "isha": [19.5, 22], "sleep": [22, 24]}, "cc": {"night": [0, 4], "fajr": [4, 8], "duha": [8, 13], "dhuhr": [13, 16], "asr": [16, 18], "maghrib": [18, 20], "isha": [20, 23], "sleep": [23, 24]}};
 var DTN={"free": "يوم فاضي", "gov": "يوم الشغل التاني", "cc": "يوم شغل"};
 var DTW=["cc", "gov", "free", "free", "cc", "cc", "cc"];
-var ITEMS={"free": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_fajr", "raw_fajr2", "qaf_fajr", "istighfar", "tahlil", "salawat", "baqarah", "ruq_fatiha", "ruq_kursi", "ruq_shifa", "ruq_asar", "ruq_jinn", "ruq_takwir", "ruq_ikhlas", "ruq_falaq", "ruq_nas"], "duha": ["duha_pr", "german"], "dhuhr": ["p_dhuhr", "kursi_dhuhr", "tasb_dhuhr", "qaf_dhuhr", "raw_dhuhr4"], "asr": ["p_asr", "kursi_asr", "tasb_asr", "qaf_asr", "hifz", "gym", "ruq2_fatiha", "ruq2_kursi", "ruq2_shifa", "ruq2_asar", "ruq2_jinn", "ruq2_takwir", "ruq2_ikhlas", "ruq2_falaq", "ruq2_nas"], "maghrib": ["p_maghrib", "kursi_maghrib", "tasb_maghrib", "qaf_maghrib", "raw_maghrib2"], "isha": ["p_isha", "kursi_isha", "tasb_isha", "qaf_isha", "raw_isha2", "witr"], "sleep": []}, "gov": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_fajr", "raw_fajr2", "qaf_fajr", "istighfar", "tahlil", "salawat", "baqarah", "ruq_fatiha", "ruq_kursi", "ruq_shifa", "ruq_asar", "ruq_jinn", "ruq_takwir", "ruq_ikhlas", "ruq_falaq", "ruq_nas"], "duha": ["duha_pr"], "dhuhr": ["p_dhuhr", "kursi_dhuhr", "tasb_dhuhr", "qaf_dhuhr"], "asr": ["p_asr", "kursi_asr", "tasb_asr", "qaf_asr", "ruq2_fatiha", "ruq2_kursi", "ruq2_shifa", "ruq2_asar", "ruq2_jinn", "ruq2_takwir", "ruq2_ikhlas", "ruq2_falaq", "ruq2_nas"], "maghrib": ["p_maghrib", "kursi_maghrib", "tasb_maghrib", "qaf_maghrib", "raw_maghrib2"], "isha": ["p_isha", "kursi_isha", "tasb_isha", "qaf_isha", "witr"], "sleep": []}, "cc": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_fajr", "qaf_fajr", "istighfar", "tahlil", "salawat", "ruq_fatiha", "ruq_kursi", "ruq_shifa", "ruq_asar", "ruq_jinn", "ruq_takwir", "ruq_ikhlas", "ruq_falaq", "ruq_nas"], "duha": ["duha_pr", "german"], "dhuhr": ["p_dhuhr", "kursi_dhuhr", "tasb_dhuhr", "qaf_dhuhr"], "asr": ["p_asr", "kursi_asr", "tasb_asr", "qaf_asr", "ruq2_fatiha", "ruq2_kursi", "ruq2_shifa", "ruq2_asar", "ruq2_jinn", "ruq2_takwir", "ruq2_ikhlas", "ruq2_falaq", "ruq2_nas"], "maghrib": ["p_maghrib", "kursi_maghrib", "tasb_maghrib", "qaf_maghrib", "raw_maghrib2"], "isha": ["p_isha", "kursi_isha", "tasb_isha", "qaf_isha", "raw_isha2", "witr"], "sleep": []}};
+var ITEMS={"free": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_fajr", "raw_fajr2", "qaf_fajr", "istighfar", "tahlil", "salawat", "baqarah", "ruq_fatiha", "ruq_kursi", "ruq_shifa", "ruq_asar", "ruq_jinn", "ruq_takwir", "ruq_ikhlas", "ruq_falaq", "ruq_nas"], "duha": ["duha_pr", "german"], "dhuhr": ["p_dhuhr", "kursi_dhuhr", "tasb_dhuhr", "qaf_dhuhr", "raw_dhuhr4"], "asr": ["p_asr", "kursi_asr", "tasb_asr", "qaf_asr", "hifz", "gym"], "maghrib": ["p_maghrib", "kursi_maghrib", "tasb_maghrib", "qaf_maghrib", "raw_maghrib2"], "isha": ["p_isha", "kursi_isha", "tasb_isha", "qaf_isha", "raw_isha2", "witr"], "sleep": []}, "gov": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_fajr", "raw_fajr2", "qaf_fajr", "istighfar", "tahlil", "salawat", "baqarah", "ruq_fatiha", "ruq_kursi", "ruq_shifa", "ruq_asar", "ruq_jinn", "ruq_takwir", "ruq_ikhlas", "ruq_falaq", "ruq_nas"], "duha": ["duha_pr"], "dhuhr": ["p_dhuhr", "kursi_dhuhr", "tasb_dhuhr", "qaf_dhuhr"], "asr": ["p_asr", "kursi_asr", "tasb_asr", "qaf_asr"], "maghrib": ["p_maghrib", "kursi_maghrib", "tasb_maghrib", "qaf_maghrib", "raw_maghrib2"], "isha": ["p_isha", "kursi_isha", "tasb_isha", "qaf_isha", "witr"], "sleep": []}, "cc": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_fajr", "qaf_fajr", "istighfar", "tahlil", "salawat", "ruq_fatiha", "ruq_kursi", "ruq_shifa", "ruq_asar", "ruq_jinn", "ruq_takwir", "ruq_ikhlas", "ruq_falaq", "ruq_nas"], "duha": ["duha_pr", "german"], "dhuhr": ["p_dhuhr", "kursi_dhuhr", "tasb_dhuhr", "qaf_dhuhr"], "asr": ["p_asr", "kursi_asr", "tasb_asr", "qaf_asr"], "maghrib": ["p_maghrib", "kursi_maghrib", "tasb_maghrib", "qaf_maghrib", "raw_maghrib2"], "isha": ["p_isha", "kursi_isha", "tasb_isha", "qaf_isha", "raw_isha2", "witr"], "sleep": []}};
 var ITEMS0=JSON.parse(JSON.stringify(ITEMS));
 var LAB={"ruq2_fatiha":["📖","الفاتحة ١٠٠ مرة (نية الشفاء)"],"ruq2_kursi":["🛡️","آية الكرسي ١٠٠ مرة"],"ruq2_shifa":["💚","آيات الشفاء"],"ruq2_asar":["🔥","فأصابها إعصار فيه نار فاحترقت ×٧"],"ruq2_jinn":["📜","سورة الجن"],"ruq2_takwir":["📜","سورة التكوير"],"ruq2_ikhlas":["📖","الإخلاص ١٠٠ مرة"],"ruq2_falaq":["📖","الفلق ١٠٠ مرة"],"ruq2_nas":["📖","الناس ١٠٠ مرة"],"ruq_fatiha":["📖","الفاتحة ١٠٠ مرة (نية الشفاء)"],"ruq_kursi":["🛡️","آية الكرسي ١٠٠ مرة"],"ruq_shifa":["💚","آيات الشفاء"],"ruq_asar":["🔥","فأصابها إعصار فيه نار فاحترقت ×٧"],"ruq_jinn":["📜","سورة الجن"],"ruq_takwir":["📜","سورة التكوير"],"ruq_ikhlas":["📖","الإخلاص ١٠٠ مرة"],"ruq_falaq":["📖","الفلق ١٠٠ مرة"],"ruq_nas":["📖","الناس ١٠٠ مرة"],"p_fajr":["🕌","الفجر في وقتها"],"p_dhuhr":["🕌","الظهر في وقتها"],"p_asr":["🕌","العصر في وقتها"],"p_maghrib":["🕌","المغرب في وقتها"],"p_isha":["🕌","العشاء في وقتها"],"raw_fajr2":["🌙","سنة الفجر"],"raw_dhuhr4":["🌙","٤ قبل الظهر"],"raw_dhuhr2":["🌙","ركعتين بعد الظهر"],"raw_maghrib2":["🌙","ركعتين بعد المغرب"],"raw_isha2":["🌙","ركعتين بعد العشاء"],"shaf":["🌙","الشفع"],"witr":["🌙","الوتر"],"qiyam":["🌙","قيام الليل"],"baqarah":["📖","سورة البقرة"],"verses":["🔢","آيات النهاردة"],"qaf":["📜","سورة ق"],"istighfar":["🌿","استغفار"],"salawat":["💛","الصلاة على النبي والصيغة الإبراهيمية"],"tahlil":["🌟","تاج الذكر"],"gym":["🏋️","الجيم"],"german":["🇩🇪","ألماني ١٠ دقايق"],"qaf_fajr":["📜","سورة ق بعد الفجر"],"qaf_dhuhr":["📜","سورة ق بعد الظهر"],"qaf_asr":["📜","سورة ق بعد العصر"],"qaf_maghrib":["📜","سورة ق بعد المغرب"],"qaf_isha":["📜","سورة ق بعد العشاء"],"duha_pr":["☀️","صلاة الضحى"],"kursi_fajr":["📖","آية الكرسي بعد الفجر"],"tasb_fajr":["🌟","التسبيح بعد الفجر"],"kursi_dhuhr":["📖","آية الكرسي بعد الظهر"],"tasb_dhuhr":["🌟","التسبيح بعد الظهر"],"kursi_asr":["📖","آية الكرسي بعد العصر"],"tasb_asr":["🌟","التسبيح بعد العصر"],"kursi_maghrib":["📖","آية الكرسي بعد المغرب"],"tasb_maghrib":["🌟","التسبيح بعد المغرب"],"kursi_isha":["📖","آية الكرسي بعد العشاء"],"tasb_isha":["🌟","التسبيح بعد العشاء"],"hifz":["🛡️","أذكار الحماية قبل الجيم"]};
 var LAB0=JSON.parse(JSON.stringify(LAB));
@@ -7044,7 +7058,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-29 22:20';
+  var BUILD = '2026-12-30 09:55';
   window.__BUILD = BUILD;
 
   function hard() {
