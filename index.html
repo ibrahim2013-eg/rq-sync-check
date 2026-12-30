@@ -2467,14 +2467,28 @@ function gset(id,v){
   else tset(id,0);
 }
 function detOf(id){if(id.indexOf('ruq2_')===0)return 'ruq_'+id.slice(5);if(id.indexOf('p_')===0)return 'prayers';if(id.indexOf('kursi_')===0)return 'kursi';if(id.indexOf('tasb_')===0)return 'tasbih';if(id==='qiyam')return 'qiyam';if(id==='duha_pr')return 'duha_pr';if(id.indexOf('qaf_')===0)return 'qaf';if(id.indexOf('raw_')===0||id==='shaf'||id==='witr')return 'rawatib';return id}
+/* seq160: كل فترة ليها لون — عنوان الفترة وخلفية بنودها */
+function slotCol(s){
+  var M={
+    night:['#EDE7FF','#4B3F9E','#6C5CE7','#F8F5FF'],
+    fajr:['#FFF1CF','#6B4B00','#E0A93B','#FFFBF2'],
+    duha:['#FFF6D4','#6B5A00','#F2C94C','#FFFDF4'],
+    dhuhr:['#E4F1FF','#14456B','#4A90D9','#F4FAFF'],
+    asr:['#FFEBD9','#6B3410','#E8843B','#FFF9F3'],
+    maghrib:['#FFE4EA','#6B1F33','#D96A86','#FFF7F9'],
+    isha:['#E5E7FA','#2A2C5A','#5A5FA8','#F6F7FE'],
+    sleep:['#EEE9F8','#3A2E5C','#7C6BB0','#FAF8FF']
+  };
+  return M[s]||['#F1EFF8','#3A3552','#B9B4D0','#FBFAFF'];
+}
 function vGrid(){
   var t=dayType(),ids=dayIds(),i,j,s,a,h='',dn0=dayDone(),tot=ids.length,pct=tot?Math.round(dn0*100/tot):0,cs=VD?'':curSlot();
   h+='<div class="gbar"><button class="dtchip" data-dtsw="1">📅 '+DTN[t]+' ▾</button><div class="gc">'+(dn0>=tot&&tot?'🌟 ':'')+'خلصت '+ar(dn0)+' من '+ar(tot)+'</div><button class="grep" data-rep="1">📋 تقرير</button></div>';
   h+='<div class="tbar"><i style="width:'+pct+'%;background:#4CC38A"></i></div>';
   h+='<div class="gtbl"><div class="ghead"><span class="gn">البند</span><span class="gi0"></span><span class="gh">خلصته</span><span class="gh">لأ</span><span class="gh">بعدين</span></div>';
   for(i=0;i<SLOTS.length;i++){
-    s=SLOTS[i][0];a=slotItems(s).slice();if(!a.length)continue;var _fd=-1,_nu=0;
-    h+='<div class="gslot" data-hab-slot="'+s+'">'+slotName(s)+(s===cs?'<b>الآن</b>':'')+'</div>';
+    s=SLOTS[i][0];a=slotItems(s).slice();if(!a.length)continue;var _fd=-1,_nu=0,_sc=slotCol(s);
+    h+='<div class="gslot" data-hab-slot="'+s+'" style="background:'+_sc[0]+';color:'+_sc[1]+';border-right:5px solid '+_sc[2]+';border-radius:10px;padding:7px 10px;margin:12px 0 4px;font-size:14px;font-weight:800;line-height:1.3">'+slotName(s)+(s===cs?'<b style="font-size:11px;background:'+_sc[2]+';color:#fff;border-radius:8px;padding:2px 7px;margin-inline-start:6px">الآن</b>':'')+'</div>';
     for(j=0;j<a.length;j++){
       var id=a[j],v=tget(id),dn=itemDone(id),lt=(v===-1),l=LAB[id]||['•',id],ex='';
       if(isCounter(id)&&v>0&&!dn)ex='<em>(عملت '+ar(v)+')</em>';
@@ -2482,7 +2496,7 @@ function vGrid(){
       if(id.indexOf('p_')===0&&v===2)ex='<em>متأخرة</em>';
       if((id==='duha_pr'||id==='german')&&v>0)ex='<em>'+ar(v)+' '+(id==='german'?'دقيقة':'ركعة')+'</em>';
       if(hopts(id)&&v===1&&T[tid(id)]&&T[tid(id)].x)ex='<em>'+esc(T[tid(id)].x)+'</em>';
-      h+='<div class="grow'+(dn?' dn':'')+(j===_fd&&_nu?' fd':'')+(id==='qiyam'?' nightly':'')+'" data-habit-row="'+id+'"><button class="gn'+(isCnt2(id)?' cm':'')+'" data-gn="'+id+'">'+l[0]+' '+esc(l[1])+ex+(isCnt2(id)?'<i class="cmk"><span data-cv="'+id+'">'+ar(Math.max(0,tget(id)))+'</span> من '+ar(ctgt(id))+'</i>':'')+'</button>'+(isCnt2(id)?'<button data-cntbig="'+id+'" aria-label="عدّ" style="border:0;background:#DDF0D2;color:#1B6B3A;border-radius:12px;padding:6px 11px;font:inherit;font-size:15px;font-weight:800;margin-inline-start:4px">➕</button><button data-cntopen="'+id+'" aria-label="عداد كبير" style="border:0;background:#E8F2FF;color:#134A7C;border-radius:12px;padding:7px 9px;font:inherit;font-size:13px;font-weight:700;margin-inline-start:4px">⛶</button>':'')+'<button class="gi" '+(id.indexOf('c_')===0?'data-hef="':'data-hab="')+(id.indexOf('c_')===0?id:detOf(id))+'" aria-label="معلومات">ℹ️</button>'
+      h+='<div class="grow'+(dn?' dn':'')+(j===_fd&&_nu?' fd':'')+(id==='qiyam'?' nightly':'')+'" data-habit-row="'+id+'" style="'+((dn||id==='qiyam')?'':'background:'+_sc[3]+';border-radius:8px;')+'"><button class="gn'+(isCnt2(id)?' cm':'')+'" data-gn="'+id+'">'+l[0]+' '+esc(l[1])+ex+(isCnt2(id)?'<i class="cmk"><span data-cv="'+id+'">'+ar(Math.max(0,tget(id)))+'</span> من '+ar(ctgt(id))+'</i>':'')+'</button>'+(isCnt2(id)?'<button data-cntbig="'+id+'" aria-label="عدّ" style="border:0;background:#DDF0D2;color:#1B6B3A;border-radius:12px;padding:6px 11px;font:inherit;font-size:15px;font-weight:800;margin-inline-start:4px">➕</button><button data-cntopen="'+id+'" aria-label="عداد كبير" style="border:0;background:#E8F2FF;color:#134A7C;border-radius:12px;padding:7px 9px;font:inherit;font-size:13px;font-weight:700;margin-inline-start:4px">⛶</button>':'')+'<button class="gi" '+(id.indexOf('c_')===0?'data-hef="':'data-hab="')+(id.indexOf('c_')===0?id:detOf(id))+'" aria-label="معلومات">ℹ️</button>'
        +'<button class="gs ok'+(dn?' on':'')+'" data-gs="'+id+'" data-gv="1" aria-label="خلصته">✓</button>'
        +'<button class="gs no'+(v===-2?' on':'')+'" data-gs="'+id+'" data-gv="-2" aria-label="لأ">✗</button>'
        +'<button class="gs lt'+(!dn&&v!==-2?' on':'')+'" data-gs="'+id+'" data-gv="-1" aria-label="بعدين">⏳</button></div>';
@@ -7058,7 +7072,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-30 10:22';
+  var BUILD = '2026-12-30 10:40';
   window.__BUILD = BUILD;
 
   function hard() {
