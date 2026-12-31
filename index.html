@@ -5688,18 +5688,43 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     document.getElementById('lb-x').onclick = close;
   };
 
+  /* seq167: «جهاز مفيهوش بيانات مستخدم» — نفس تعريف التطبيق بالحرف:
+     صفر عناصر في brain.v1 (items+pend) وصفر مفاتيح غير cfg| جوه brain.track.v1.
+     ده اللي بيسمح للاسترجاع يكتب فوق بيانات التأسيس اللي التطبيق بيكتبها لوحده. */
+  function lbEmptyUser() {
+    try {
+      function cnt(x) {
+        if (!x) return 0;
+        if (Array.isArray(x)) return x.length;
+        if (typeof x === 'object') { var n = 0, k; for (k in x) if (x.hasOwnProperty(k)) n++; return n; }
+        return 0;
+      }
+      var b = JSON.parse(localStorage.getItem('brain.v1') || 'null');
+      var t = JSON.parse(localStorage.getItem('brain.track.v1') || 'null');
+      var items = 0;
+      if (b) { items += cnt(b.items); items += cnt(b.pend); }
+      var trk = 0, k;
+      if (t && t.l) for (k in t.l) if (t.l.hasOwnProperty(k) && k.indexOf('cfg|') !== 0) trk++;
+      return items === 0 && trk === 0;
+    } catch (e) { return false; }
+  }
+
   window.lbApply = function (o) {
     var added = 0, skipped = 0, k, err = valid(o);
     if (err) return { added: 0, skipped: 0, error: err };
-    var vaultSkip = 0;
+    var vaultSkip = 0, empty = lbEmptyUser(), over = 0;
+    /* seq167: الرفع بيتوقف من أول لحظة في الاسترجاع لحد ما الصفحة تعمل reload،
+       عشان الحالة الناقصة في نص الاسترجاع ما تتدهسش على النسخة السحابية. */
+    try { window.__RYQ_RESTORING = 1; } catch (e) {}
     for (k in o.keys) {
       if (!Object.prototype.hasOwnProperty.call(o.keys, k)) continue;
       /* بيانات الدخول القديمة غير المشفّرة عمرها ما بتترجع من نسخة: مش بنزرع صافي تاني */
       if (k === 'rayeq.vault.v1') { vaultSkip = 1; skipped++; continue; }
       if (localStorage.getItem(k) === null) { localStorage.setItem(k, o.keys[k]); added++; }
+      else if (empty && k.indexOf('brain.') === 0) { localStorage.setItem(k, o.keys[k]); added++; over++; }
       else skipped++;
     }
-    return { added: added, skipped: skipped, vaultSkip: vaultSkip };
+    return { added: added, skipped: skipped, vaultSkip: vaultSkip, over: over };
   };
 
   function valid(o) {
@@ -5710,13 +5735,18 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
     return '';
   }
   function review(o) {
-    var r = { newKeys: 0, same: 0, blocked: 0, records: 0, vaultSkip: 0 }, k, cur;
+    var r = { newKeys: 0, same: 0, blocked: 0, over: 0, records: 0, vaultSkip: 0 }, k, cur;
+    /* seq167: جهاز مفيهوش بيانات مستخدم → بيانات التأسيس اللي التطبيق كتبها بنفسه
+       (brain.*) بتتكتب فوقها بالنسخة، عشان المصروفات والعادات والإعدادات ترجع.
+       أي جهاز فيه بيانات حقيقية: الحماية زي ما هي، مفيش كتابة فوق أي حاجة. */
+    var empty = lbEmptyUser();
     for (k in o.keys) {
       if (!Object.prototype.hasOwnProperty.call(o.keys, k)) continue;
       if (k === 'rayeq.vault.v1') { r.vaultSkip = 1; continue; }
       cur = localStorage.getItem(k);
       if (cur === null) { r.newKeys++; r.records += countOf(o.keys[k]); }
       else if (cur === o.keys[k]) { r.same++; }
+      else if (empty && k.indexOf('brain.') === 0) { r.newKeys++; r.over++; r.records += countOf(o.keys[k]); }
       else { r.blocked++; }
     }
     return r;
@@ -5745,8 +5775,9 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
       }
       parsed = o;
       var r = review(o);
-      rev.innerHTML = '<b>المراجعة:</b><br>مجموعات جديدة: ' + r.newKeys + ' (' + r.records + ' عنصر)<br>'
-        + 'زي ما هي عندك: ' + r.same + ' · مش هتتكتب (عندك نسخة مختلفة): ' + r.blocked
+      rev.innerHTML = '<b>المراجعة:</b><br>مجموعات جديدة: ' + r.newKeys + ' (' + r.records + ' عنصر)'
+        + (r.over ? '<br>منها ' + r.over + ' هي بيانات التأسيس اللي التطبيق كتبها بنفسه وهتتكتب فوقها بالنسخة (الجهاز لسه مفيهوش حاجة)' : '')
+        + '<br>زي ما هي عندك: ' + r.same + ' · مش هتتكتب (عندك نسخة مختلفة): ' + r.blocked
         + (r.vaultSkip ? '<br><b style="color:#7C4A0E">بيانات الدخول القديمة غير المشفّرة مش هتترجع — هتتساب زي ما هي في النسخة.</b>' : '');
       document.getElementById('lb-ok').style.display = '';
     };
@@ -6051,6 +6082,8 @@ document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}})
 
   var lastUpAt = 0;
   function up(silentMode) {
+    /* seq167: مفيش أي رفع في نص الاسترجاع */
+    if (window.__RYQ_RESTORING) return Promise.resolve(false);
     if (busy || localEmpty()) return Promise.resolve(false);
     /* seq162: أقصى حاجة نسخة كل ٩٠ ثانية — حتى لو حصلت تغييرات كتير ورا بعض */
     if (now() - lastUpAt < 90000) return Promise.resolve(false);
@@ -7142,7 +7175,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
    مبتتمسحش، فمفيش أي حاجة بتضيع. وكمان بيدوّر على نسخة أحدث أول ما يفتح. */
 (function () {
   if (window.__RYQ_BUILD) return; window.__RYQ_BUILD = 1;
-  var BUILD = '2026-12-30 12:55';
+  var BUILD = '2026-12-31 13:10';
   window.__BUILD = BUILD;
 
   function hard() {
@@ -8926,10 +8959,32 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     } catch (e) {}
   }, false);
 
+  /* seq168: «جهاز مفيهوش بيانات مستخدم» — نفس تعريف باقي الموديولات.
+     من غير الفحص ده، جهاز جديد بيبعت نسخة تأسيس (فاضية) للجسر الأصلي،
+     وممكن تدهس نسخة سليمة على درايف. */
+  function cloudEmpty() {
+    try {
+      function cnt(x) {
+        if (!x) return 0;
+        if (Array.isArray(x)) return x.length;
+        if (typeof x === 'object') { var n = 0, k; for (k in x) if (x.hasOwnProperty(k)) n++; return n; }
+        return 0;
+      }
+      var b = JSON.parse(localStorage.getItem('brain.v1') || 'null');
+      var t = JSON.parse(localStorage.getItem('brain.track.v1') || 'null');
+      var items = 0;
+      if (b) { items += cnt(b.items); items += cnt(b.pend); }
+      var trk = 0, k;
+      if (t && t.l) for (k in t.l) if (t.l.hasOwnProperty(k) && k.indexOf('cfg|') !== 0) trk++;
+      return items === 0 && trk === 0;
+    } catch (e) { return false; }
+  }
+
   function backup() {
     var a = api();
     if (!a) return false;
     if (bound === false) return false;
+    if (cloudEmpty()) return false;
     var o = null;
     try { o = (window.__gd && window.__gd.snap) ? window.__gd.snap() : null; } catch (e) { o = null; }
     if (!o || !o.keys || !Object.keys(o.keys).length) return false;
